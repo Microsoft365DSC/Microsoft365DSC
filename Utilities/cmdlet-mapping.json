@@ -97,6 +97,54 @@
       }
     ]
   },
+  "Get-MgBetaAdminEdgeInternetExplorerModeSiteList": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sharedCookies/{browserSharedCookie-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sharedCookies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminEdgeInternetExplorerModeSiteListSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sites/{browserSite-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sites",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaAdminPeopleNamePronunciation": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -3561,6 +3609,39 @@
       }
     ]
   },
+  "New-MgBetaAdminEdgeInternetExplorerModeSiteList": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/admin/edge/internetExplorerMode/siteLists",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sharedCookies",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaAdminEdgeInternetExplorerModeSiteListSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sites",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaAgreement": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
     "ApiVersion": "beta",
@@ -5035,6 +5116,17 @@
       }
     ]
   },
+  "Publish-MgBetaAdminEdgeInternetExplorerModeSiteList": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/publish",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Remove-MgApplicationFederatedIdentityCredential": {
     "SourceModule": "Microsoft.Graph.Applications",
     "ApiVersion": "v1.0",
@@ -5065,6 +5157,39 @@
         "Method": "DELETE",
         "URI": "/applications/{application-id}/tokenLifetimePolicies/{tokenLifetimePolicy-id}/$ref",
         "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Remove-MgBetaAdminEdgeInternetExplorerModeSiteList": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sharedCookies/{browserSharedCookie-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sites/{browserSite-id}",
+        "ApiVersion": "beta"
       }
     ]
   },
@@ -6594,6 +6719,39 @@
         "Method": "PATCH",
         "URI": "/applications/{application-id}/federatedIdentityCredentials/{federatedIdentityCredential-id}",
         "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Update-MgBetaAdminEdgeInternetExplorerModeSiteList": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sharedCookies/{browserSharedCookie-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminEdgeInternetExplorerModeSiteListSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/edge/internetExplorerMode/siteLists/{browserSiteList-id}/sites/{browserSite-id}",
+        "ApiVersion": "beta"
       }
     ]
   },

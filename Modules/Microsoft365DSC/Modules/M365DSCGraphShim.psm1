@@ -1503,6 +1503,298 @@ function Get-MgApplicationOwner
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/v1.0/applications/$($ApplicationId)/owners" -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaAdminEdgeInternetExplorerModeSiteList
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and -not [System.String]::IsNullOrEmpty($BrowserSiteListId)) { "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/edge/internetExplorerMode/siteLists" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSharedCookieId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSharedCookieId') -and [System.String]::IsNullOrEmpty($BrowserSharedCookieId)) { Write-Error -Message "Cannot bind argument to parameter 'BrowserSharedCookieId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('BrowserSharedCookieId') -and -not [System.String]::IsNullOrEmpty($BrowserSharedCookieId)) { "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sharedCookies/$($BrowserSharedCookieId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sharedCookies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaAdminEdgeInternetExplorerModeSiteListSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSiteId') -and [System.String]::IsNullOrEmpty($BrowserSiteId)) { Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('BrowserSiteId') -and -not [System.String]::IsNullOrEmpty($BrowserSiteId)) { "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites/$($BrowserSiteId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaAdminPeopleNamePronunciation
 {
     [CmdletBinding()]
@@ -22310,6 +22602,316 @@ function New-MgApplicationTokenLifetimePolicyByRef
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/applications/$($ApplicationId)/tokenLifetimePolicies/`$ref" -Method 'POST' -ExtraExcludeParams @('ApplicationId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaAdminEdgeInternetExplorerModeSiteList
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $PublishedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $PublishedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Revision,
+
+        [Parameter()]
+        [System.Object]
+        $SharedCookies,
+
+        [Parameter()]
+        [System.Object]
+        $Sites,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $History,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HostOnly,
+
+        [Parameter()]
+        [System.String]
+        $HostOrDomain,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Path,
+
+        [Parameter()]
+        [System.Object]
+        $SourceEnvironment,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sharedCookies" -Method 'POST' -ExtraExcludeParams @('BrowserSiteListId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaAdminEdgeInternetExplorerModeSiteListSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowRedirect,
+
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.Object]
+        $CompatibilityMode,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $History,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $MergeType,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Object]
+        $TargetEnvironment,
+
+        [Parameter()]
+        [System.String]
+        $WebUrl,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites" -Method 'POST' -ExtraExcludeParams @('BrowserSiteListId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaAgreement
 {
     [CmdletBinding()]
@@ -36831,6 +37433,75 @@ function New-MgUser
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/users" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function Publish-MgBetaAdminEdgeInternetExplorerModeSiteList
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Revision,
+
+        [Parameter()]
+        [System.Object]
+        $SharedCookies,
+
+        [Parameter()]
+        [System.Object]
+        $Sites,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/publish" -Method 'POST' -ExtraExcludeParams @('BrowserSiteListId') -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgApplicationFederatedIdentityCredential
 {
     [CmdletBinding()]
@@ -37015,6 +37686,187 @@ function Remove-MgApplicationTokenLifetimePolicyTokenLifetimePolicyByRef
     if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('TokenLifetimePolicyId') -and [System.String]::IsNullOrEmpty($TokenLifetimePolicyId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'TokenLifetimePolicyId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/applications/$($ApplicationId)/tokenLifetimePolicies/$($TokenLifetimePolicyId)/`$ref" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaAdminEdgeInternetExplorerModeSiteList
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSharedCookieId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSharedCookieId') -and [System.String]::IsNullOrEmpty($BrowserSharedCookieId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSharedCookieId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sharedCookies/$($BrowserSharedCookieId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSiteId') -and [System.String]::IsNullOrEmpty($BrowserSiteId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites/$($BrowserSiteId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaAgreement
@@ -45725,6 +46577,335 @@ function Update-MgApplicationFederatedIdentityCredential
     if ($PSBoundParameters.ContainsKey('ApplicationId') -and [System.String]::IsNullOrEmpty($ApplicationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'ApplicationId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('FederatedIdentityCredentialId') -and [System.String]::IsNullOrEmpty($FederatedIdentityCredentialId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'FederatedIdentityCredentialId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/applications/$($ApplicationId)/federatedIdentityCredentials/$($FederatedIdentityCredentialId)" -Method 'PATCH' -ExtraExcludeParams @('ApplicationId', 'FederatedIdentityCredentialId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaAdminEdgeInternetExplorerModeSiteList
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $PublishedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $PublishedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Revision,
+
+        [Parameter()]
+        [System.Object]
+        $SharedCookies,
+
+        [Parameter()]
+        [System.Object]
+        $Sites,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)" -Method 'PATCH' -ExtraExcludeParams @('BrowserSiteListId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSharedCookieId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object]
+        $History,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $HostOnly,
+
+        [Parameter()]
+        [System.String]
+        $HostOrDomain,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $Path,
+
+        [Parameter()]
+        [System.Object]
+        $SourceEnvironment,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSharedCookieId') -and [System.String]::IsNullOrEmpty($BrowserSharedCookieId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSharedCookieId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sharedCookies/$($BrowserSharedCookieId)" -Method 'PATCH' -ExtraExcludeParams @('BrowserSiteListId', 'BrowserSharedCookieId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaAdminEdgeInternetExplorerModeSiteListSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $BrowserSiteId,
+
+        [Parameter()]
+        [System.String]
+        $BrowserSiteListId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $AllowRedirect,
+
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.Object]
+        $CompatibilityMode,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $History,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Object]
+        $LastModifiedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastModifiedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $MergeType,
+
+        [Parameter()]
+        [System.Object]
+        $Status,
+
+        [Parameter()]
+        [System.Object]
+        $TargetEnvironment,
+
+        [Parameter()]
+        [System.String]
+        $WebUrl,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('BrowserSiteListId') -and [System.String]::IsNullOrEmpty($BrowserSiteListId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteListId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('BrowserSiteId') -and [System.String]::IsNullOrEmpty($BrowserSiteId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'BrowserSiteId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/admin/edge/internetExplorerMode/siteLists/$($BrowserSiteListId)/sites/$($BrowserSiteId)" -Method 'PATCH' -ExtraExcludeParams @('BrowserSiteListId', 'BrowserSiteId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaAdminPeopleNamePronunciation
@@ -60906,6 +62087,9 @@ Export-ModuleMember -Function @(
     'Get-MgApplication',
     'Get-MgApplicationFederatedIdentityCredential',
     'Get-MgApplicationOwner',
+    'Get-MgBetaAdminEdgeInternetExplorerModeSiteList',
+    'Get-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie',
+    'Get-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'Get-MgBetaAdminPeopleNamePronunciation',
     'Get-MgBetaAdminPeoplePhotoUpdateSetting',
     'Get-MgBetaAdminPeoplePronoun',
@@ -61141,6 +62325,9 @@ Export-ModuleMember -Function @(
     'New-MgApplicationFederatedIdentityCredential',
     'New-MgApplicationOwnerByRef',
     'New-MgApplicationTokenLifetimePolicyByRef',
+    'New-MgBetaAdminEdgeInternetExplorerModeSiteList',
+    'New-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie',
+    'New-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'New-MgBetaAgreement',
     'New-MgBetaApplication',
     'New-MgBetaDeviceAppManagementAndroidManagedAppProtection',
@@ -61275,9 +62462,13 @@ Export-ModuleMember -Function @(
     'New-MgPlannerTask',
     'New-MgServicePrincipal',
     'New-MgUser',
+    'Publish-MgBetaAdminEdgeInternetExplorerModeSiteList',
     'Remove-MgApplicationFederatedIdentityCredential',
     'Remove-MgApplicationOwnerDirectoryObjectByRef',
     'Remove-MgApplicationTokenLifetimePolicyTokenLifetimePolicyByRef',
+    'Remove-MgBetaAdminEdgeInternetExplorerModeSiteList',
+    'Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie',
+    'Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'Remove-MgBetaAgreement',
     'Remove-MgBetaApplication',
     'Remove-MgBetaDeviceAppManagementAndroidManagedAppProtection',
@@ -61417,6 +62608,9 @@ Export-ModuleMember -Function @(
     'Update-MgAdminSharepointSetting',
     'Update-MgApplication',
     'Update-MgApplicationFederatedIdentityCredential',
+    'Update-MgBetaAdminEdgeInternetExplorerModeSiteList',
+    'Update-MgBetaAdminEdgeInternetExplorerModeSiteListSharedCookie',
+    'Update-MgBetaAdminEdgeInternetExplorerModeSiteListSite',
     'Update-MgBetaAdminPeopleNamePronunciation',
     'Update-MgBetaAdminPeoplePhotoUpdateSetting',
     'Update-MgBetaAdminPeoplePronoun',
