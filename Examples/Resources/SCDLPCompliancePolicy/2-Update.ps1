@@ -33,6 +33,7 @@ Configuration Example
             ExchangeLocation                      = @("All")
             ExchangeSenderMemberOfException       = @("SalesandMarketing@$TenantId")
             Mode                                  = "TestWithoutNotifications"
+            PolicyRBACScopes                      = @("New York Office")
             Ensure                                = "Present"
             ApplicationId                         = $ApplicationId
             TenantId                              = $TenantId

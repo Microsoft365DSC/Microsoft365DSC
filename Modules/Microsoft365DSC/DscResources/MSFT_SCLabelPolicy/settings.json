@@ -23,14 +23,29 @@
   "permissions": {
     "graph": {
       "delegated": {
-        "read": [],
-        "update": []
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ]
       },
       "application": {
-        "read": [],
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
         "update": [
           {
             "name": "GroupMember.Read.All"
+          },
+          {
+            "name": "AdministrativeUnit.Read.All"
           }
         ]
       }
@@ -51,7 +66,8 @@
     }
   },
   "requiredModules": [
-    "Microsoft.Graph.Groups"
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Identity.DirectoryManagement"
   ],
   "supportedEnvironments": [
     "Global",
@@ -73,6 +89,12 @@
       "module": "Microsoft.Graph.Groups",
       "cmdlets": [
         "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryAdministrativeUnit"
       ]
     }
   ]

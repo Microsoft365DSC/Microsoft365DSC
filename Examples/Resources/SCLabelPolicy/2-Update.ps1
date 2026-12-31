@@ -41,6 +41,7 @@ Configuration Example
                     Value = "Automatic"
                 }
             )
+            PolicyRBACScopes             = @("New York Office")
             Ensure                       = "Present"
             ApplicationId                = $ApplicationId
             TenantId                     = $TenantId

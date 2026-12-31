@@ -52,6 +52,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -CommandName Get-MgDirectoryAdministrativeUnit -ModuleName M365DSCPrincipalUtil -MockWith {
+                return @{
+                    Id          = '11111111-1111-1111-1111-111111111111'
+                    DisplayName = 'New York Office'
+                }
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -101,20 +108,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Label policy already exists' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name       = 'TestLabelPolicy'
-                    Comment    = 'This is a test label policy'
-                    Labels     = @('Personal', 'General')
-                    Credential = $Credential
-                    Ensure     = 'Present'
+                    PolicyRBACScopes = @('New York Office')
+                    Name             = 'TestLabelPolicy'
+                    Comment          = 'This is a test label policy'
+                    Labels           = @('Personal', 'General')
+                    Credential       = $Credential
+                    Ensure           = 'Present'
                 }
 
                 Mock -CommandName Get-LabelPolicy -MockWith {
                     return @{
-                        Name       = 'TestLabelPolicy'
-                        Comment    = 'This is a test label policy'
-                        Labels     = @('Personal', 'General')
-                        Credential = $Credential
-                        Ensure     = 'Present'
+                        PolicyRBACScopes = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
+                        Name             = 'TestLabelPolicy'
+                        Comment          = 'This is a test label policy'
+                        Labels           = @('Personal', 'General')
+                        Credential       = $Credential
+                        Ensure           = 'Present'
                     }
                 }
             }
@@ -129,6 +138,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return Present from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+            }
+
+            It 'Should return the name of the administrative unit from the Get method' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Get()
+                $result.PolicyRBACScopes | Should -Be @('New York Office')
+            }
+
+            It 'Should pass the id of the administrative unit from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-LabelPolicy -Exactly 1 -ParameterFilter {
+                    $PolicyRBACScopes -contains '11111111-1111-1111-1111-111111111111'
+                }
             }
         }
 

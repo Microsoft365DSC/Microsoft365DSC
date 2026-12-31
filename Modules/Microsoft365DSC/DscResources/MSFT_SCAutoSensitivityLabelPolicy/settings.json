@@ -10,7 +10,13 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "AutoEnableAfter",
+      "reason": "NotConfigurable",
+      "note": "Purview removes the value with every later change of the policy."
+    }
+  ],
   "description": "This resource configures an Auto Sensitivity Label Policy in Purview.",
   "roles": {
     "read": [
@@ -21,6 +27,32 @@
     ]
   },
   "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ]
+      }
+    },
     "Office 365 Exchange Online": {
       "application": {
         "read": [
@@ -36,7 +68,9 @@
       }
     }
   },
-  "requiredModules": [],
+  "requiredModules": [
+    "Microsoft.Graph.Identity.DirectoryManagement"
+  ],
   "supportedEnvironments": [
     "Global",
     "USGov"
@@ -50,6 +84,12 @@
         "New-AutoSensitivityLabelPolicy",
         "Remove-AutoSensitivityLabelPolicy",
         "Set-AutoSensitivityLabelPolicy"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryAdministrativeUnit"
       ]
     }
   ]

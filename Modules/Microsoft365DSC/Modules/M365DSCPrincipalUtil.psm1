@@ -181,10 +181,10 @@ function Get-M365DSCUserPrincipalNameById
 
 <#
 .SYNOPSIS
-    Resolves the name of a user, group or service principal from its id.
+    Resolves the name of a user, group, service principal or administrative unit from its id.
 
 .DESCRIPTION
-    Returns the user principal name of a user, or the display name of a group or service principal.
+    Returns the user principal name of a user, or the display name of any other object.
     Writes a warning and returns $null when no object of the given types has the id.
     During an export, names are cached until Clear-M365DSCDirectoryNameCache is called.
 
@@ -214,7 +214,7 @@ function Get-M365DSCPrincipalNameById
         $PrincipalId,
 
         [Parameter()]
-        [ValidateSet('User', 'Group', 'ServicePrincipal')]
+        [ValidateSet('User', 'Group', 'ServicePrincipal', 'AdministrativeUnit')]
         [System.String[]]
         $Type = @('User', 'Group')
     )
@@ -238,6 +238,11 @@ function Get-M365DSCPrincipalNameById
         {
             $group = Invoke-M365DSCCommand -ScriptBlock { Get-MgGroup -GroupId $PrincipalId -Property DisplayName -ErrorAction Stop } -SuppressNotFoundError
             $name = $group.DisplayName
+        }
+        elseif ($currentType -eq 'AdministrativeUnit')
+        {
+            $administrativeUnit = Invoke-M365DSCCommand -ScriptBlock { Get-MgDirectoryAdministrativeUnit -AdministrativeUnitId $PrincipalId -Property DisplayName -ErrorAction Stop } -SuppressNotFoundError
+            $name = $administrativeUnit.DisplayName
         }
         else
         {
@@ -265,10 +270,10 @@ function Get-M365DSCPrincipalNameById
 
 <#
 .SYNOPSIS
-    Finds a user, group or service principal by its name.
+    Finds a user, group, service principal or administrative unit by its name.
 
 .DESCRIPTION
-    Users are found by their user principal name, groups and service principals by their display name.
+    Users are found by their user principal name, all other objects by their display name.
     The first type with a match wins. Writes a warning and returns $null when nothing or several objects
     of one type have the name.
 
@@ -298,7 +303,7 @@ function Get-M365DSCPrincipalByName
         $Name,
 
         [Parameter()]
-        [ValidateSet('User', 'Group', 'ServicePrincipal')]
+        [ValidateSet('User', 'Group', 'ServicePrincipal', 'AdministrativeUnit')]
         [System.String[]]
         $Type = @('User', 'Group')
     )
@@ -313,6 +318,10 @@ function Get-M365DSCPrincipalByName
         elseif ($currentType -eq 'Group')
         {
             $principals = @(Get-MgGroup -Filter "displayName eq '$escapedName'" -Property 'id,displayName' -ErrorAction Stop)
+        }
+        elseif ($currentType -eq 'AdministrativeUnit')
+        {
+            $principals = @(Get-MgDirectoryAdministrativeUnit -Filter "displayName eq '$escapedName'" -Property 'id,displayName' -ErrorAction Stop)
         }
         else
         {
@@ -341,6 +350,118 @@ function Get-M365DSCPrincipalByName
 
     Write-Warning -Message "Could not find a $($Type -join ' or ') with name {$Name}."
     return $null
+}
+
+<#
+.SYNOPSIS
+    Returns the display names of administrative units.
+
+.DESCRIPTION
+    An id stays as it is when the configuration specifies the id, or when its name cannot be read.
+
+.PARAMETER CurrentValues
+    Specifies the ids of the administrative units.
+
+.PARAMETER DesiredValues
+    Specifies the names or ids in the configuration.
+
+.OUTPUTS
+    System.String[]
+
+.EXAMPLE
+    PS> Resolve-M365DSCAdministrativeUnitName -CurrentValues $policy.PolicyRBACScopes -DesiredValues $this.PolicyRBACScopes
+
+.FUNCTIONALITY
+    Internal
+#>
+function Resolve-M365DSCAdministrativeUnitName
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $CurrentValues,
+
+        [Parameter()]
+        [System.String[]]
+        $DesiredValues
+    )
+
+    $unitNames = @()
+    foreach ($unitId in $CurrentValues)
+    {
+        $unitName = $unitId
+        if ($unitId -notin $DesiredValues)
+        {
+            try
+            {
+                $displayName = Get-M365DSCPrincipalNameById -PrincipalId $unitId -Type 'AdministrativeUnit'
+                if (-not [System.String]::IsNullOrEmpty($displayName))
+                {
+                    $unitName = $displayName
+                }
+            }
+            catch
+            {
+                Write-Warning -Message "Could not read the name of the administrative unit with id {$unitId}: $($_.Exception.Message)"
+            }
+        }
+        $unitNames += $unitName
+    }
+
+    return , $unitNames
+}
+
+<#
+.SYNOPSIS
+    Returns the ids of administrative units.
+
+.DESCRIPTION
+    Accepts display names and ids. Throws when no administrative unit or several of them have the name.
+
+.PARAMETER Values
+    Specifies the names or ids in the configuration.
+
+.OUTPUTS
+    System.String[]
+
+.EXAMPLE
+    PS> Resolve-M365DSCAdministrativeUnitId -Values $this.PolicyRBACScopes
+
+.FUNCTIONALITY
+    Internal
+#>
+function Resolve-M365DSCAdministrativeUnitId
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $Values
+    )
+
+    $unitIds = @()
+    foreach ($nameOrId in $Values)
+    {
+        if ([System.Guid]::TryParse($nameOrId, [ref] [System.Guid]::Empty))
+        {
+            $unitIds += $nameOrId
+            continue
+        }
+
+        $administrativeUnit = Get-M365DSCPrincipalByName -Name $nameOrId -Type 'AdministrativeUnit'
+        if ($null -eq $administrativeUnit)
+        {
+            throw "Could not resolve the administrative unit {$nameOrId}. Specify an existing unique display name or the id."
+        }
+        $unitIds += $administrativeUnit.Id
+    }
+
+    return , $unitIds
 }
 
 <#
@@ -641,5 +762,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCPrincipalNameById',
     'Get-M365DSCUserIdByPrincipalName',
     'Get-M365DSCUserPrincipalNameById',
+    'Resolve-M365DSCAdministrativeUnitId',
+    'Resolve-M365DSCAdministrativeUnitName',
     'Update-M365DSCAuthenticationTargets'
 )

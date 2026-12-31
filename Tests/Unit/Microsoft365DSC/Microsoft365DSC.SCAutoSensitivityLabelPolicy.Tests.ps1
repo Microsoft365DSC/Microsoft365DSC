@@ -56,6 +56,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @(Get-AutoSensitivityLabelPolicy)
             }
 
+            Mock -CommandName Get-MgDirectoryAdministrativeUnit -ModuleName M365DSCPrincipalUtil -MockWith {
+                return @{
+                    Id          = '11111111-1111-1111-1111-111111111111'
+                    DisplayName = 'New York Office'
+                }
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -162,6 +169,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExchangeSenderMemberOf            = @('sales@contoso.com')
                     ExchangeSenderMemberOfException   = @('marketing@contoso.com')
                     Mode                              = 'Enable'
+                    OneDriveSharedBy                  = @('AdeleV@contoso.com')
+                    PolicyRBACScopes                  = @('New York Office')
                     Name                              = 'TestPolicy'
                     Priority                          = 0
                 }
@@ -177,6 +186,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         ExchangeSenderMemberOf            = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"sales@contoso.com","DisplayName":"Sales"}')
                         ExchangeSenderMemberOfException   = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"marketing@contoso.com","DisplayName":"Marketing"}')
                         Mode                              = 'Enable'
+                        OneDriveSharedBy                  = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"AdeleV@contoso.com","DisplayName":"Adele Vance"}')
+                        PolicyRBACScopes                  = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
                         Name                              = 'TestPolicy'
                         Priority                          = 0
                     }
@@ -191,6 +202,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 ((New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
             }
 
+            It 'Should return the name of the administrative unit from the Get method' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Get()
+                $result.PolicyRBACScopes | Should -Be @('New York Office')
+            }
+
+            It 'Should pass the id of the administrative unit from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-AutoSensitivityLabelPolicy -Exactly 1 -ParameterFilter {
+                    $PolicyRBACScopes -contains '11111111-1111-1111-1111-111111111111'
+                }
+            }
         }
 
         Context -Name 'Policy should not exist' -Fixture {

@@ -81,6 +81,10 @@ class SCLabelPolicy : M365DSCResourceBase
     [System.String[]] $RemoveLabels
 
     [DscProperty()]
+    [System.ComponentModel.Description('The PolicyRBACScopes parameter specifies the administrative units to assign to the policy. A valid value is the display name or the Microsoft Entra ObjectID (GUID value) of the administrative unit.')]
+    [System.String[]] $PolicyRBACScopes
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -180,6 +184,14 @@ class SCLabelPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Purview Label Policy with Name {$($this.Name)}"
+
+            $policyRBACScopesValue = @()
+            if ($policy.PolicyRBACScopes.Count -gt 0)
+            {
+                $null = $this.Connect('MicrosoftGraph')
+                $policyRBACScopesValue = Resolve-M365DSCAdministrativeUnitName -CurrentValues $policy.PolicyRBACScopes -DesiredValues $this.PolicyRBACScopes
+            }
+
             $result = @{
                 Name                         = $policy.Name
                 Comment                      = $policy.Comment
@@ -190,6 +202,7 @@ class SCLabelPolicy : M365DSCResourceBase
                 ExchangeLocationException    = $this.GetLocationIdentities($policy.ExchangeLocationException)
                 ModernGroupLocation          = $this.GetLocationIdentities($policy.ModernGroupLocation)
                 ModernGroupLocationException = $this.GetLocationIdentities($policy.ModernGroupLocationException)
+                PolicyRBACScopes             = $policyRBACScopesValue
             }
 
             return $this.AsResult($result)
@@ -282,6 +295,12 @@ class SCLabelPolicy : M365DSCResourceBase
         if ($this.Ensure -eq 'Present')
         {
             $this.ResolveLocationIdentities($boundParams)
+
+            if ($boundParams.ContainsKey('PolicyRBACScopes'))
+            {
+                $null = $this.Connect('MicrosoftGraph')
+                $boundParams.PolicyRBACScopes = Resolve-M365DSCAdministrativeUnitId -Values $this.PolicyRBACScopes
+            }
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')

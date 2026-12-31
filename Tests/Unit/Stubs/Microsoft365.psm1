@@ -10850,6 +10850,10 @@ function New-ReportSubmissionPolicy
         $PreSubmitMessageTitleForJunk,
 
         [Parameter()]
+        [System.Object]
+        $ReportChatMessageAddresses,
+
+        [Parameter()]
         [System.Boolean]
         $ReportChatMessageEnabled,
 
@@ -19126,6 +19130,10 @@ function Set-ReportSubmissionPolicy
         [Parameter()]
         [System.String]
         $PreSubmitMessageTitleForJunk,
+
+        [Parameter()]
+        [System.Object]
+        $ReportChatMessageAddresses,
 
         [Parameter()]
         [System.Boolean]

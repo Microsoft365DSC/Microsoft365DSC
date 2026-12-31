@@ -82,6 +82,14 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     [System.String[]] $OneDriveLocationException
 
     [DscProperty()]
+    [System.ComponentModel.Description('The OneDriveSharedBy parameter specifies the users to include in the policy (the sites of the OneDrive user accounts are included in the policy). You identify the users by UPN. You can''t use this parameter with the ExceptIfOneDriveSharedBy parameter.')]
+    [System.String[]] $OneDriveSharedBy
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfOneDriveSharedBy parameter specifies the users to exclude from the policy (the sites of the OneDrive user accounts are included in the policy). You identify the users by UPN. You can''t use this parameter with the OneDriveSharedBy parameter.')]
+    [System.String[]] $ExceptIfOneDriveSharedBy
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Priority parameter specifies the priority of the policy. The highest priority policy will take action over lower priority policies if two policies are applicable for a file.')]
     [System.Nullable[System.UInt32]] $Priority
 
@@ -108,6 +116,10 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The RemoveSharePointLocation parameter specifies the SharePoint Online sites to remove from the list of included sites when you aren''t using the value All for the SharePointLocation parameter.')]
     [System.String[]] $RemoveSharePointLocation
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The PolicyRBACScopes parameter specifies the administrative units to assign to the policy. A valid value is the display name or the Microsoft Entra ObjectID (GUID value) of the administrative unit.')]
+    [System.String[]] $PolicyRBACScopes
 
     [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
@@ -182,6 +194,14 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             }
 
             Write-Verbose -Message "Found the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
+
+            $policyRBACScopesValue = @()
+            if ($policy.PolicyRBACScopes.Count -gt 0)
+            {
+                $null = $this.Connect('MicrosoftGraph')
+                $policyRBACScopesValue = Resolve-M365DSCAdministrativeUnitName -CurrentValues $policy.PolicyRBACScopes -DesiredValues $this.PolicyRBACScopes
+            }
+
             $result = @{
                 Name                              = $policy.Name
                 Comment                           = $policy.Comment
@@ -200,8 +220,11 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
                 AddOneDriveLocation               = $policy.AddOneDriveLocation
                 RemoveOneDriveLocation            = $policy.RemoveOneDriveLocation
                 OneDriveLocationException         = $policy.OneDriveLocationException.Name
+                OneDriveSharedBy                  = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.OneDriveSharedBy)
+                ExceptIfOneDriveSharedBy          = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExceptIfOneDriveSharedBy)
                 AddOneDriveLocationException      = $policy.AddOneDriveLocationException.Name
                 RemoveOneDriveLocationException   = $policy.RemoveOneDriveLocationException.Name
+                PolicyRBACScopes                  = $policyRBACScopesValue
                 Priority                          = $policy.Priority
                 SharePointLocation                = $policy.SharePointLocation.Name
                 SharePointLocationException       = $policy.SharePointLocationException.Name
@@ -255,6 +278,12 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
         if ($boundParameters.ContainsKey('ExternalMailRightsManagementOwner') -and [System.String]::IsNullOrEmpty($this.ExternalMailRightsManagementOwner))
         {
             $boundParameters.ExternalMailRightsManagementOwner = $null
+        }
+
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('PolicyRBACScopes'))
+        {
+            $null = $this.Connect('MicrosoftGraph')
+            $boundParameters.PolicyRBACScopes = Resolve-M365DSCAdministrativeUnitId -Values $this.PolicyRBACScopes
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
