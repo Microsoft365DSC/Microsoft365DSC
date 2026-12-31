@@ -60,6 +60,8 @@ Configuration Example
                 }
             );
             DisplayName                                = "Corporate iOS Device Features";
+            IdentityCertificateForClientAuthentication = "User Authentication Certificate";
+            SingleSignOnExtensionPkinitCertificate     = "User Authentication Certificate";
             Ensure                                     = "Present";
             HomeScreenDockIcons                        = @(
                 MSFT_iosHomeScreenApp{

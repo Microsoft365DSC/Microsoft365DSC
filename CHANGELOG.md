@@ -337,6 +337,11 @@
 * IntuneDeviceConfigurationSCEPCertificatePolicyWindows10
   * Fixed an issue where a policy without a root certificate could not be created,
     updated or exported.
+* IntuneDeviceConfigurationVpnPolicyWindows10
+  * Added property `IdentityCertificate`.
+* IntuneDeviceConfigurationWiredNetworkPolicyMacOS
+  * Added properties `IdentityCertificateForClientAuthentication` and
+    `RootCertificateForServerValidation`.
 * IntuneDeviceConfigurationWiredNetworkPolicyWindows10
   * Fixed an issue where certificates with only a display name were not applied.
   * Fixed an issue where certificates could not be removed from a policy.
@@ -347,11 +352,14 @@
     blocked.
   * Fixed an issue where an empty priority was sent when `Priority` was not specified.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
+  * Added properties `IdentityCertificateForClientAuthentication` and
+    `SingleSignOnExtensionPkinitCertificate`.
   * Fixed an issue where `RoleScopeTagIds` was not returned.
   * Fixed an issue where a policy with `WallpaperImage` or an applicability rule could not be
     created or updated.
   * Fixed an issue where the applicability rules were not returned.
 * IntuneDeviceFeaturesConfigurationPolicyMacOS
+  * Added property `SingleSignOnExtensionPkinitCertificate`.
   * Fixed an issue where `Configurations` in `MacOSSingleSignOnExtension` and
     `SingleSignOnExtension` were exported incorrectly.
 * IntuneDeviceManagementDeviceDiagnosticSettings
@@ -392,6 +400,17 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
+* IntuneVPNConfigurationPolicyAndroidDeviceOwner
+  * Added property `IdentityCertificate`.
+* IntuneVPNConfigurationPolicyAndroidWork
+  * Added property `IdentityCertificate`.
+* IntuneVPNConfigurationPolicyIOS
+  * Added property `IdentityCertificate`.
+* IntuneVPNConfigurationPolicyMacOS
+  * Added property `IdentityCertificate`.
+* IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner
+  * Added properties `IdentityCertificateForClientAuthentication` and
+    `RootCertificateForServerValidation`.
 * IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwnerBasic
   * Initial release.
 * IntuneWifiEnterpriseConfigurationPolicyWindows10

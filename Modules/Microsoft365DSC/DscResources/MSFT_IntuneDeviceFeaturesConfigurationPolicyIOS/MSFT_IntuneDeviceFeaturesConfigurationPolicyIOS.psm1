@@ -129,6 +129,14 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
     [System.ComponentModel.Description('Gets or sets a single sign-on extension profile.')]
     [MSFT_iosSingleSignOnExtension[]] $IosSingleSignOnExtension
 
+    [DscProperty()]
+    [System.ComponentModel.Description('Identity Certificate for the renewal of Kerberos ticket used in single sign-on settings.')]
+    [System.String] $IdentityCertificateForClientAuthentication
+
+    [DscProperty()]
+    [System.ComponentModel.Description('PKINIT Certificate for the authentication with single sign-on extension settings.')]
+    [System.String] $SingleSignOnExtensionPkinitCertificate
+
     [System.String] $Filter
 
     [IntuneDeviceFeaturesConfigurationPolicyIOS] Get()
@@ -229,6 +237,8 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
                 WallpaperDisplayLocation                    = $getValue.wallpaperDisplayLocation
                 WallpaperImage                              = $this.ConvertComplexObjectToHashtableArray($getValue.wallpaperImage)
                 IosSingleSignOnExtension                    = $complexIosSingleSignonExtension
+                IdentityCertificateForClientAuthentication  = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.iosDeviceFeaturesConfiguration' -Name 'identityCertificateForClientAuthentication' -DesiredValues $this.IdentityCertificateForClientAuthentication
+                SingleSignOnExtensionPkinitCertificate      = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.iosDeviceFeaturesConfiguration' -Name 'singleSignOnExtensionPkinitCertificate' -DesiredValues $this.SingleSignOnExtensionPkinitCertificate
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
@@ -269,12 +279,29 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $certificateTypes = @(
+            '#microsoft.graph.iosPkcsCertificateProfile'
+            '#microsoft.graph.iosScepCertificateProfile'
+        )
+        $certificateIds = @{}
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('IdentityCertificateForClientAuthentication'))
+        {
+            $certificateIds['identityCertificateForClientAuthentication'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.IdentityCertificateForClientAuthentication -ODataType $certificateTypes
+        }
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('SingleSignOnExtensionPkinitCertificate'))
+        {
+            $certificateIds['singleSignOnExtensionPkinitCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.SingleSignOnExtensionPkinitCertificate -ODataType $certificateTypes
+        }
+        $boundParameters.Remove('IdentityCertificateForClientAuthentication') | Out-Null
+        $boundParameters.Remove('SingleSignOnExtensionPkinitCertificate') | Out-Null
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
             $createParameters = $this.GetPolicyParameters($boundParameters)
 
             #region resource generator code
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
 
@@ -295,6 +322,9 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
             #region resource generator code
             Update-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $updateParameters `
                 -DeviceConfigurationId $currentInstance.Id
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.iosDeviceFeaturesConfiguration' `
+                -CertificateIds $certificateIds
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments

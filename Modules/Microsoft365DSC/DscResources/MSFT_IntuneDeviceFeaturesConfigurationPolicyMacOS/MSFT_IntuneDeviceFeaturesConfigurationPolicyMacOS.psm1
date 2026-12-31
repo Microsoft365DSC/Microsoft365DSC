@@ -192,6 +192,10 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
     [MSFT_MicrosoftGraphSingleSignOnExtension] $SingleSignOnExtension
 
     [DscProperty()]
+    [System.ComponentModel.Description('PKINIT Certificate for the authentication with single sign-on extensions.')]
+    [System.String] $SingleSignOnExtensionPkinitCertificate
+
+    [DscProperty()]
     [System.ComponentModel.Description('Whether to hide the Sleep menu item on the login window.')]
     [System.Nullable[System.Boolean]] $SleepDisabled
 
@@ -341,6 +345,7 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
                 ShutDownDisabled                         = $getValue.shutDownDisabled
                 ShutDownDisabledWhileLoggedIn            = $getValue.shutDownDisabledWhileLoggedIn
                 SingleSignOnExtension                    = $this.GetComplexValue($getValue, 'SingleSignOnExtension')
+                SingleSignOnExtensionPkinitCertificate   = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.macOSDeviceFeaturesConfiguration' -Name 'singleSignOnExtensionPkinitCertificate' -DesiredValues $this.SingleSignOnExtensionPkinitCertificate
                 SleepDisabled                            = $getValue.sleepDisabled
                 Ensure                                   = 'Present'
             }
@@ -445,11 +450,24 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
                     '#microsoft.graph.kerberosSingleSignOnExtension'        = $kerberosProperties
                 })
 
+            $certificateTypes = @(
+                '#microsoft.graph.macOSImportedPFXCertificateProfile'
+                '#microsoft.graph.macOSPkcsCertificateProfile'
+                '#microsoft.graph.macOSScepCertificateProfile'
+            )
+            $certificateIds = @{}
+            if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('SingleSignOnExtensionPkinitCertificate'))
+            {
+                $certificateIds['singleSignOnExtensionPkinitCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.SingleSignOnExtensionPkinitCertificate -ODataType $certificateTypes
+            }
+            $boundParameters.Remove('SingleSignOnExtensionPkinitCertificate') | Out-Null
+
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
                 Write-Verbose -Message "Creating the Intune Device Features Configuration Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
+                $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
 
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
@@ -467,6 +485,9 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.macOSDeviceFeaturesConfiguration' `
+                    -CertificateIds $certificateIds
 
                 if ($this.GetBoundParameters().ContainsKey('Assignments'))
                 {

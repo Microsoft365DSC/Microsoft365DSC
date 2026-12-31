@@ -775,6 +775,14 @@ Describe 'Intune certificate references' {
         Get-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' | Should -BeNullOrEmpty
     }
 
+    It 'Should return the display names, and the id when the configuration contains it' {
+        $certificateNames = Get-M365DSCIntuneCertificateName @referenceParameters -Name 'rootCertificatesForServerValidation' -DesiredValues 'root2'
+        $certificateNames | Should -Be @('Root 1', 'root2')
+
+        $Script:reference = @{ id = 'identity1'; displayName = 'Identity 1' }
+        Get-M365DSCIntuneCertificateName @referenceParameters -Name 'identityCertificateForClientAuthentication' | Should -Be 'Identity 1'
+    }
+
     It 'Should find a certificate by id, by display name and throw when it does not exist' {
         $type = '#microsoft.graph.windows81TrustedRootCertificate'
         Resolve-M365DSCIntuneCertificateId -Certificate $Script:PolicyId -ODataType $type | Should -Be 'known'
@@ -799,7 +807,7 @@ Describe 'Intune certificate references' {
     }
 
     It 'Should add and remove certificates of a list' {
-        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'rootCertificatesForServerValidation' -CertificateId @('root2', 'root3')
+        Update-M365DSCIntuneCertificateReference @referenceParameters -CertificateIds @{ rootCertificatesForServerValidation = @('root2', 'root3') }
 
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'POST' -and $Body -like "*('root3')*" }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'DELETE' -and $Uri -like '*/rootCertificatesForServerValidation/root1/$ref' }
@@ -808,11 +816,11 @@ Describe 'Intune certificate references' {
 
     It 'Should replace and remove a single certificate' {
         $Script:reference = @{ id = 'identity1'; displayName = 'Identity 1' }
-        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' -CertificateId 'identity2'
+        Update-M365DSCIntuneCertificateReference @referenceParameters -CertificateIds @{ identityCertificateForClientAuthentication = @('identity2') }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'PUT' -and $Body -like "*('identity2')*" }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 0 -ParameterFilter { $Method -eq 'DELETE' }
 
-        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' -CertificateId @()
+        Update-M365DSCIntuneCertificateReference @referenceParameters -CertificateIds @{ identityCertificateForClientAuthentication = @() }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'DELETE' -and $Uri -like "*`$ref?`$id=*('identity1')" }
     }
 }

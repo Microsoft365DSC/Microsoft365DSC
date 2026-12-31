@@ -359,13 +359,9 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
             }
             #endregion
 
-            if ($isCertificateSpecified)
-            {
-                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
-                    -ODataType 'microsoft.graph.windows81SCEPCertificateProfile' `
-                    -Name 'rootCertificate' `
-                    -CertificateId $certificateIds['rootCertificate']
-            }
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.windows81SCEPCertificateProfile' `
+                -CertificateIds $certificateIds
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {

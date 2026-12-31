@@ -61,6 +61,7 @@ Configuration Example
             DisplayName                    = "Corporate VPN - iOS";
             enablePerApp                   = $true;
             enableSplitTunneling           = $false;
+            identityCertificate            = "User Authentication Certificate";
             Ensure                         = "Present";
             excludedDomains                = @("cdn.contoso.com", "status.contoso.com");
             excludeList                    = @("updates.contoso.com");

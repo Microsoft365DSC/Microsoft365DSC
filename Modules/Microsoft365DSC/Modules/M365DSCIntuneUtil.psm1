@@ -2759,6 +2759,78 @@ function Get-M365DSCIntuneCertificateReference
 
 <#
 .SYNOPSIS
+    Returns the display names of the certificate profiles that an Intune device configuration policy references.
+
+.DESCRIPTION
+    Returns the id of a certificate profile when DesiredValues contains this id.
+    Returns a list for rootCertificatesForServerValidation and a single value for every other reference.
+
+.PARAMETER PolicyId
+    Specifies the id of the device configuration policy.
+
+.PARAMETER ODataType
+    Specifies the type of the policy, for example microsoft.graph.windowsWifiEnterpriseEAPConfiguration.
+
+.PARAMETER Name
+    Specifies the name of the reference, for example rootCertificatesForServerValidation.
+
+.PARAMETER DesiredValues
+    Specifies the ids or display names of the configuration.
+
+.OUTPUTS
+    System.String[]
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneCertificateName -PolicyId $policy.Id -ODataType 'microsoft.graph.iosVpnConfiguration' -Name 'identityCertificate' -DesiredValues $this.IdentityCertificate
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCIntuneCertificateName
+{
+    [CmdletBinding()]
+    [OutputType([System.String[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $PolicyId,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ODataType,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.String[]]
+        $DesiredValues = @()
+    )
+
+    $certificateNames = @()
+    $references = Get-M365DSCIntuneCertificateReference -PolicyId $PolicyId -ODataType $ODataType -Name $Name
+    foreach ($reference in $references)
+    {
+        $certificateName = $reference.displayName
+        if ($reference.id -in $DesiredValues)
+        {
+            $certificateName = $reference.id
+        }
+        $certificateNames += $certificateName
+    }
+
+    if ($Name -eq 'rootCertificatesForServerValidation')
+    {
+        return , $certificateNames
+    }
+
+    return $certificateNames | Select-Object -First 1
+}
+
+<#
+.SYNOPSIS
     Returns the request properties that bind certificate profiles to a new Intune device configuration policy.
 
 .PARAMETER CertificateIds
@@ -2902,6 +2974,7 @@ function Resolve-M365DSCIntuneCertificateId
 
 .DESCRIPTION
     Adds the missing certificate profiles and removes the profiles that are not specified.
+    References that are not in CertificateIds stay unchanged.
 
 .PARAMETER PolicyId
     Specifies the id of the device configuration policy.
@@ -2909,14 +2982,11 @@ function Resolve-M365DSCIntuneCertificateId
 .PARAMETER ODataType
     Specifies the type of the policy, for example microsoft.graph.windowsWifiEnterpriseEAPConfiguration.
 
-.PARAMETER Name
-    Specifies the name of the reference, for example rootCertificatesForServerValidation.
-
-.PARAMETER CertificateId
-    Specifies the ids of the certificate profiles. An empty list removes all of them.
+.PARAMETER CertificateIds
+    Specifies the ids of the certificate profiles for each reference name. An empty list removes all profiles of the reference.
 
 .EXAMPLE
-    PS> Update-M365DSCIntuneCertificateReference -PolicyId $policy.Id -ODataType 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration' -Name 'rootCertificatesForServerValidation' -CertificateId $certificateIds
+    PS> Update-M365DSCIntuneCertificateReference -PolicyId $policy.Id -ODataType 'microsoft.graph.iosVpnConfiguration' -CertificateIds @{ identityCertificate = @($certificateId) }
 
 .FUNCTIONALITY
     Internal
@@ -2935,45 +3005,45 @@ function Update-M365DSCIntuneCertificateReference
         $ODataType,
 
         [Parameter(Mandatory = $true)]
-        [System.String]
-        $Name,
-
-        [Parameter()]
-        [System.String[]]
-        $CertificateId = @()
+        [System.Collections.Hashtable]
+        $CertificateIds
     )
 
-    $isCollection = $Name -eq 'rootCertificatesForServerValidation'
-    $uri = "/beta/deviceManagement/deviceConfigurations/$PolicyId/$ODataType/$Name"
     $resourceUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
-    $currentIds = @((Get-M365DSCIntuneCertificateReference -PolicyId $PolicyId -ODataType $ODataType -Name $Name).id)
-
-    $method = 'PUT'
-    if ($isCollection)
+    foreach ($name in $CertificateIds.Keys)
     {
-        $method = 'POST'
-    }
+        $isCollection = $name -eq 'rootCertificatesForServerValidation'
+        $uri = "/beta/deviceManagement/deviceConfigurations/$PolicyId/$ODataType/$name"
+        $desiredIds = $CertificateIds[$name]
+        $currentIds = @((Get-M365DSCIntuneCertificateReference -PolicyId $PolicyId -ODataType $ODataType -Name $name).id)
 
-    $idsToAdd = $CertificateId | Where-Object -FilterScript { $_ -notin $currentIds }
-    foreach ($id in $idsToAdd)
-    {
-        $body = @{
-            '@odata.id' = "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$id')"
-        }
-        $null = Invoke-M365DSCGraphRequest -Method $method -Uri "$uri/`$ref" -Body ($body | ConvertTo-Json) -ErrorAction Stop
-    }
-
-    $idsToRemove = $currentIds | Where-Object -FilterScript { $_ -notin $CertificateId }
-    foreach ($id in $idsToRemove)
-    {
+        $method = 'PUT'
         if ($isCollection)
         {
-            $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri "$uri/$id/`$ref" -ErrorAction Stop
+            $method = 'POST'
         }
-        elseif ($CertificateId.Count -eq 0)
+
+        $idsToAdd = $desiredIds | Where-Object -FilterScript { $_ -notin $currentIds }
+        foreach ($id in $idsToAdd)
         {
-            $reference = "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$id')"
-            $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri "$uri/`$ref?`$id=$reference" -ErrorAction Stop
+            $body = @{
+                '@odata.id' = "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$id')"
+            }
+            $null = Invoke-M365DSCGraphRequest -Method $method -Uri "$uri/`$ref" -Body ($body | ConvertTo-Json) -ErrorAction Stop
+        }
+
+        $idsToRemove = $currentIds | Where-Object -FilterScript { $_ -notin $desiredIds }
+        foreach ($id in $idsToRemove)
+        {
+            if ($isCollection)
+            {
+                $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri "$uri/$id/`$ref" -ErrorAction Stop
+            }
+            elseif ($desiredIds.Count -eq 0)
+            {
+                $reference = "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$id')"
+                $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri "$uri/`$ref?`$id=$reference" -ErrorAction Stop
+            }
         }
     }
 }
@@ -2995,6 +3065,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCIntuneApplicabilityRules',
     'Get-M365DSCIntuneAssignments',
     'Get-M365DSCIntuneBaselineTemplateId',
+    'Get-M365DSCIntuneCertificateName',
     'Get-M365DSCIntuneCertificateReference',
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',

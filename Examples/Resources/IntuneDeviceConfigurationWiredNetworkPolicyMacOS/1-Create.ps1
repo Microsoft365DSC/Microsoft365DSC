@@ -26,7 +26,7 @@ Configuration Example
     {
         IntuneDeviceConfigurationWiredNetworkPolicyMacOS 'IntuneDeviceConfigurationWiredNetworkPolicyMacOS-Example'
         {
-            Assignments                          = @(
+            Assignments                                = @(
                 MSFT_DeviceManagementConfigurationPolicyAssignments{
                     dataType                                   = "#microsoft.graph.allDevicesAssignmentTarget"
                     deviceAndAppManagementAssignmentFilterType = "none"
@@ -37,21 +37,23 @@ Configuration Example
                     groupDisplayName                           = "Intune Excluded Devices"
                 }
             );
-            AuthenticationMethod                 = "usernameAndPassword";
-            DeploymentChannel                    = "deviceChannel";
-            Description                          = "802.1X wired access for managed Macs";
-            DisplayName                          = "macOS Wired Network";
-            EapType                              = "eapTtls";
-            EnableOuterIdentityPrivacy           = "anonymous";
-            NetworkInterface                     = "anyEthernet";
-            NetworkName                          = "Contoso Wired";
-            NonEapAuthenticationMethodForEapTtls = "microsoftChapVersionTwo";
-            RoleScopeTagIds                      = @("0");
-            TrustedServerCertificateNames        = @("radius01.contoso.com", "radius02.contoso.com");
-            Ensure                               = "Present";
-            ApplicationId                        = $ApplicationId;
-            TenantId                             = $TenantId;
-            CertificateThumbprint                = $CertificateThumbprint;
+            AuthenticationMethod                       = "usernameAndPassword";
+            DeploymentChannel                          = "deviceChannel";
+            Description                                = "802.1X wired access for managed Macs";
+            DisplayName                                = "macOS Wired Network";
+            EapType                                    = "eapTtls";
+            EnableOuterIdentityPrivacy                 = "anonymous";
+            NetworkInterface                           = "anyEthernet";
+            NetworkName                                = "Contoso Wired";
+            NonEapAuthenticationMethodForEapTtls       = "microsoftChapVersionTwo";
+            RoleScopeTagIds                            = @("0");
+            RootCertificateForServerValidation         = "Contoso Root CA Trust";
+            TrustedServerCertificateNames              = @("radius01.contoso.com", "radius02.contoso.com");
+            IdentityCertificateForClientAuthentication = "User Authentication Certificate";
+            Ensure                                     = "Present";
+            ApplicationId                              = $ApplicationId;
+            TenantId                                   = $TenantId;
+            CertificateThumbprint                      = $CertificateThumbprint;
         }
     }
 }

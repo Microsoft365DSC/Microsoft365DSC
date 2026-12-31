@@ -136,16 +136,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-M365DSCIntuneCertificateReference -MockWith {
+            Mock -CommandName Get-M365DSCIntuneCertificateName -MockWith {
                 if ($Name -eq 'rootCertificateForClientValidation')
                 {
                     return $null
                 }
 
-                return @{
-                    id          = "$Name-id"
-                    displayName = "$Name-name"
-                }
+                return "$Name-name"
             }
 
             Mock -CommandName Resolve-M365DSCIntuneCertificateId -MockWith {
@@ -488,7 +485,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneWifiEnterpriseConfigurationPolicyWindows10' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
-                Should -Invoke -CommandName 'Update-M365DSCIntuneCertificateReference' -Exactly 2
+                Should -Invoke -CommandName 'Update-M365DSCIntuneCertificateReference' -Exactly 1 -ParameterFilter { $CertificateIds.Count -eq 2 }
             }
         }
 

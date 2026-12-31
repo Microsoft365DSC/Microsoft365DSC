@@ -154,6 +154,7 @@ Configuration Example
             ShutDownDisabled                         = $false;
             ShutDownDisabledWhileLoggedIn            = $false;
             SleepDisabled                            = $false;
+            SingleSignOnExtensionPkinitCertificate   = "User Authentication Certificate";
             Ensure                                   = "Present";
             ApplicationId                            = $ApplicationId;
             TenantId                                 = $TenantId;

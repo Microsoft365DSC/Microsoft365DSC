@@ -43,6 +43,7 @@ Configuration Example
             connectionType        = "microsoftProtect";
             Description           = "Always-on VPN for fully managed Android devices";
             DisplayName           = "Android Fully Managed Corporate VPN";
+            identityCertificate   = "User Authentication Certificate";
             Ensure                = "Present";
             customData            = @(
                 MSFT_CustomData{

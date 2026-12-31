@@ -63,6 +63,7 @@ Configuration Example
             EnableSplitTunneling           = $false;
             ExcludedDomains                = @("guest.contoso.com", "cdn.contoso.com");
             Identifier                     = "com.contoso.vpnclient";
+            IdentityCertificate            = "User Authentication Certificate";
             IncludeAllNetworks             = $false;
             OnDemandRules                  = @(
                 MSFT_MicrosoftGraphVpnOnDemandRule{

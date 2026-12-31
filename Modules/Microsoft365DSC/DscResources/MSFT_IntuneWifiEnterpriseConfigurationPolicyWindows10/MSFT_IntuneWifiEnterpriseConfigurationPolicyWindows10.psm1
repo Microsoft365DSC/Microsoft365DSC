@@ -295,24 +295,10 @@ class IntuneWifiEnterpriseConfigurationPolicyWindows10 : M365DSCIntuneResourceBa
 
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
-            $certificates = @{}
-            foreach ($certificateName in [IntuneWifiEnterpriseConfigurationPolicyWindows10]::GetCertificateTypes().Keys)
-            {
-                $certificates[$certificateName] = @()
-                $references = Get-M365DSCIntuneCertificateReference -PolicyId $getValue.Id `
-                    -ODataType 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration' `
-                    -Name $certificateName
-                foreach ($reference in $references)
-                {
-                    $certificate = $reference.displayName
-                    if ($reference.id -in @($this.$certificateName))
-                    {
-                        $certificate = $reference.id
-                    }
-                    $certificates[$certificateName] += $certificate
-                }
+            $certificateParameters = @{
+                PolicyId  = $getValue.Id
+                ODataType = 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration'
             }
-
             $result = @{
                 AuthenticationMethod                         = $getValue.authenticationMethod
                 AuthenticationPeriodInSeconds                = $getValue.authenticationPeriodInSeconds
@@ -334,7 +320,7 @@ class IntuneWifiEnterpriseConfigurationPolicyWindows10 : M365DSCIntuneResourceBa
                 EnablePreAuthentication                      = $getValue.enablePreAuthentication
                 ForceFIPSCompliance                          = $getValue.forceFIPSCompliance
                 Id                                           = $getValue.Id
-                IdentityCertificateForClientAuthentication   = $certificates.identityCertificateForClientAuthentication | Select-Object -First 1
+                IdentityCertificateForClientAuthentication   = Get-M365DSCIntuneCertificateName @certificateParameters -Name 'identityCertificateForClientAuthentication' -DesiredValues $this.IdentityCertificateForClientAuthentication
                 InnerAuthenticationProtocolForEAPTTLS        = $getValue.innerAuthenticationProtocolForEAPTTLS
                 MaximumAuthenticationFailures                = $getValue.maximumAuthenticationFailures
                 MaximumAuthenticationTimeoutInSeconds        = $getValue.maximumAuthenticationTimeoutInSeconds
@@ -354,8 +340,8 @@ class IntuneWifiEnterpriseConfigurationPolicyWindows10 : M365DSCIntuneResourceBa
                 ProxySetting                                 = $getValue.proxySetting
                 RequireCryptographicBinding                  = $getValue.requireCryptographicBinding
                 RoleScopeTagIds                              = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                RootCertificateForClientValidation           = $certificates.rootCertificateForClientValidation | Select-Object -First 1
-                RootCertificatesForServerValidation          = $certificates.rootCertificatesForServerValidation
+                RootCertificateForClientValidation           = Get-M365DSCIntuneCertificateName @certificateParameters -Name 'rootCertificateForClientValidation' -DesiredValues $this.RootCertificateForClientValidation
+                RootCertificatesForServerValidation          = Get-M365DSCIntuneCertificateName @certificateParameters -Name 'rootCertificatesForServerValidation' -DesiredValues $this.RootCertificatesForServerValidation
                 Ssid                                         = $getValue.ssid
                 TrustedServerCertificateNames                = $getValue.trustedServerCertificateNames
                 UserBasedVirtualLan                          = $getValue.userBasedVirtualLan
@@ -467,13 +453,9 @@ class IntuneWifiEnterpriseConfigurationPolicyWindows10 : M365DSCIntuneResourceBa
 
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
 
-                foreach ($certificateName in $certificateIds.Keys)
-                {
-                    Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
-                        -ODataType 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration' `
-                        -Name $certificateName `
-                        -CertificateId $certificateIds[$certificateName]
-                }
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration' `
+                    -CertificateIds $certificateIds
 
                 if ($this.GetBoundParameters().ContainsKey('Assignments'))
                 {
