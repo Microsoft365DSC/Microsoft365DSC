@@ -138,9 +138,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Ensure             = 'Present'
                     Credential         = $Credential
                 }
+
+                Mock -CommandName Get-ApplicationAccessPolicy -ParameterFilter { $Identity -eq 'OtherTenantPolicy' } -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-Group -ParameterFilter { $Identity -eq 'engineering@contoso.com' } -MockWith {
+                    return @{
+                        Identity            = 'Engineering Staff'
+                        WindowsEmailAddress = 'engineering@contoso.com'
+                    }
+                }
             }
 
             It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXOApplicationAccessPolicy' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.PolicyScopeGroupId = 'engineering@contoso.com'
+                (New-M365DSCResourceInstance -ResourceName 'EXOApplicationAccessPolicy' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.Identity = 'OtherTenantPolicy'
                 (New-M365DSCResourceInstance -ResourceName 'EXOApplicationAccessPolicy' -Property $testParams).Test() | Should -Be $true
             }
 

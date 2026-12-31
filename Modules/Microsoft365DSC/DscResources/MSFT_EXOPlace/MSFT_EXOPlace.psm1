@@ -159,14 +159,22 @@ class EXOPlace : M365DSCResourceBase
                 $place = Invoke-M365DSCCommand -ScriptBlock { Get-Place -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $place)
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
+                    # Get-Place finds buildings, floors, sections and desks only in the list
+                    $allPlaces = Get-Place -ResultSize 'Unlimited' -ErrorAction Stop
+                    $place = $allPlaces | Where-Object -Property Identity -EQ -Value $this.Identity
+                    if ($null -eq $place -and -not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         Write-Verbose -Message "Couldn't retrieve place by Id {$($this.Identity)}. Trying by DisplayName"
-                        $place = Get-Place -ResultSize 'Unlimited' | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
-                        if ($null -ne $place)
+                        $place = $allPlaces | Where-Object -Property DisplayName -EQ -Value $this.DisplayName
+                        if (@($place).Count -gt 1)
                         {
-                            $place = Invoke-M365DSCCommand -ScriptBlock { Get-Place -Identity $place.Identity -ErrorAction Stop } -SuppressNotFoundError
+                            throw "Multiple Exchange Online Places with DisplayName {$($this.DisplayName)} exist. Specify the Identity of the place."
                         }
+                    }
+
+                    if ($place.Identity -like '*@*')
+                    {
+                        $place = Invoke-M365DSCCommand -ScriptBlock { Get-Place -Identity $place.Identity -ErrorAction Stop } -SuppressNotFoundError
                     }
 
                     if ($null -eq $place)

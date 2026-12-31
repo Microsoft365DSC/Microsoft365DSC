@@ -88,31 +88,25 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
                 $ApplicationAccessPolicy = $null
                 [Array]$ApplicationAccessPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-ApplicationAccessPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
-                $ScopeIdentityValue = $null
-                if ($null -ne $ApplicationAccessPolicy)
+                $ScopeIdentityValue = $ApplicationAccessPolicy.ScopeIdentity
+                if (-not [System.String]::IsNullOrEmpty($this.PolicyScopeGroupId) -and $this.PolicyScopeGroupId -ne $ScopeIdentityValue)
                 {
-                    $ScopeIdentityValue = $ApplicationAccessPolicy.ScopeIdentity
-                }
-                elseif (-not [System.String]::IsNullOrEmpty($this.PolicyScopeGroupId))
-                {
-                    $scopeIdentityGroup = $null
                     $scopeIdentityGroup = Invoke-M365DSCCommand -ScriptBlock { Get-Group -Identity $this.PolicyScopeGroupId -ErrorAction Stop } -SuppressNotFoundError
 
-                    if ($null -ne $scopeIdentityGroup)
-                    {
-                        $ScopeIdentityValue = $scopeIdentityGroup.WindowsEmailAddress
-                        $ApplicationAccessPolicy = Invoke-M365DSCCommand -ScriptBlock {
-                            Get-ApplicationAccessPolicy -ErrorAction Stop
-                        } -SuppressNotFoundError | Where-Object -FilterScript { $this.AppID -eq $_.AppId -and $_.ScopeIdentity -eq $scopeIdentityGroup }
-                    }
-                    else
+                    if ($null -eq $scopeIdentityGroup)
                     {
                         Write-Verbose -Message "Could not find Group with Identity {$($this.PolicyScopeGroupId)}"
                     }
+                    elseif ($null -eq $ApplicationAccessPolicy)
+                    {
+                        $allPolicies = Invoke-M365DSCCommand -ScriptBlock { Get-ApplicationAccessPolicy -ErrorAction Stop } -SuppressNotFoundError
+                        [Array]$ApplicationAccessPolicy = $allPolicies | Where-Object -FilterScript { $_.AppId -eq $this.AppID -and $_.ScopeIdentity -eq $scopeIdentityGroup.Identity }
+                    }
 
-                    if ($null -ne $ApplicationAccessPolicy)
+                    if ($null -ne $scopeIdentityGroup -and $ApplicationAccessPolicy.ScopeIdentity -eq $scopeIdentityGroup.Identity)
                     {
                         Write-Verbose -Message "Found Application Access Policy by Scope {$($this.PolicyScopeGroupId)}"
+                        $ScopeIdentityValue = $this.PolicyScopeGroupId
                     }
                 }
 
@@ -196,7 +190,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentApplicationAccessPolicyConfig.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
-            Remove-ApplicationAccessPolicy -Identity $this.Identity -Confirm:$false
+            Remove-ApplicationAccessPolicy -Identity $currentApplicationAccessPolicyConfig.Identity -Confirm:$false
         }
         # CASE: Application Access Policy exists and it should, but Description attribute has different values than desired (Set-ApplicationAccessPolicy is only able to change description attribute)
         elseif ($this.Ensure -eq 'Present' -and $currentApplicationAccessPolicyConfig.Ensure -eq 'Present' -and $currentApplicationAccessPolicyConfig.Description -ne $this.Description)

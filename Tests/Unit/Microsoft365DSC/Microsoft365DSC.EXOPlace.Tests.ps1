@@ -90,6 +90,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property $testParams).Test() | Should -Be $true
+
+                Mock -CommandName Get-Place -ParameterFilter { $Identity -like 'Building_*' } -MockWith {
+                    return $null
+                }
+                Mock -CommandName Get-Place -ParameterFilter { $ResultSize -eq 'Unlimited' } -MockWith {
+                    return @{
+                        DisplayName = 'Building 1'
+                        Identity    = 'Building_1'
+                    }
+                }
+                foreach ($building in @(@{ Identity = 'Building_1' }, @{ Identity = 'Building_2'; DisplayName = 'Building 1' }))
+                {
+                    (New-M365DSCResourceInstance -ResourceName 'EXOPlace' -Property ($building + @{ Ensure = 'Present'; Credential = $Credential })).Test() | Should -Be $true
+                }
             }
 
             It 'Should not update anything in the Set Method' {

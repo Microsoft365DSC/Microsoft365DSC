@@ -201,7 +201,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
             }
 
-            It 'Should only read single mailboxes that are missing in the list of all permissions' {
+            It 'Should only read single mailboxes that are missing in the list of all permissions and report a failed read' {
                 Mock -CommandName Get-Mailbox -MockWith {
                     return @(
                         @{
@@ -244,6 +244,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 [regex]::Matches($result, 'Deny\s+= \$False').Count | Should -Be 2
                 Should -Invoke -CommandName Get-MailboxPermission -Exactly 1
                 Should -Invoke -CommandName Get-MailboxPermission -Exactly 1 -ParameterFilter { $Identity -eq 'jane.doe@contoso.com' }
+
+                Mock -CommandName Get-MailboxPermission -MockWith {
+                    if ($PesterBoundParameters.ErrorAction -eq 'Stop')
+                    {
+                        throw 'The mailbox cannot be read.'
+                    }
+                }
+                { Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxPermission' -MethodName 'Export' -Parameters $testParams } | Should -Throw '*cannot be read*'
             }
         }
     }

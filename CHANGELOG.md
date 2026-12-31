@@ -215,6 +215,9 @@
   * Fixed an issue where `AntiPhishPolicy` was ignored without an error when another rule
     already uses the policy.
   * Fixed an issue where `Enabled = $false` was always reported as drift.
+* EXOApplicationAccessPolicy
+  * Fixed an issue where a policy was not found by `AppID` and `PolicyScopeGroupId`.
+  * Fixed an issue where `PolicyScopeGroupId` with an email address was reported as drift.
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
@@ -232,6 +235,7 @@
 * EXOMailboxPermission
   * Fixed an issue where a permission with a different `Deny` or `InheritanceType` was
     returned.
+  * Fixed an issue where the export left out mailboxes that could not be read.
 * EXOMailboxSettings
   * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
     `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,
@@ -284,6 +288,8 @@
   * Deprecated the property `ParentType`.
   * Added room mailbox creation (`New-Mailbox -Room`) and removal (`Remove-Mailbox`)
     support in `Set()` based on `Ensure`. ([#4121](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/4121))
+  * Fixed an issue where existing buildings, floors, sections and desks were reported as
+    missing.
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
 * EXORetentionPolicyTag
