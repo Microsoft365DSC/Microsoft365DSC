@@ -69,6 +69,7 @@
   },
   "requiredModules": [
     "Microsoft.Graph.Applications",
+    "Microsoft.Graph.Beta.Applications",
     "Microsoft.Graph.Beta.Identity.Governance"
   ],
   "supportedEnvironments": [
@@ -79,7 +80,13 @@
     {
       "module": "Microsoft.Graph.Applications",
       "cmdlets": [
-        "Get-MgApplication"
+        "Get-MgServicePrincipal"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication"
       ]
     },
     {

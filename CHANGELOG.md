@@ -1889,6 +1889,11 @@
     argument to parameter 'GroupId' because it is an empty string".
 * AADIdentityGovernanceLifecycleWorkflow
   * Added support for the `AdministrationScopeTargets` property.
+* AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension
+  * Fixed an issue where a custom task extension with a `CallbackConfiguration` could
+    not be read or exported.
+  * Fixed an issue where `AuthorizedApps` was written with the object id instead of the
+    application id.
 * AADIdentityGovernanceProgram
   * [BREAKING CHANGE] Removed resource. Please use the resources
     `AADAccessReview[Definition|Policy]` instead.

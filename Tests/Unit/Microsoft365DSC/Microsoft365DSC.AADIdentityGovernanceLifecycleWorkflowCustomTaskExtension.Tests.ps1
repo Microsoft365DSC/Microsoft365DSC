@@ -41,9 +41,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             Mock -CommandName Update-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension -MockWith {
             }
-            Mock -CommandName Get-MgApplication -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
                 return @{
-                    id = '12345-12345-12345-12345-12345'
+                    AppId       = '12345-12345-12345-12345-12345'
+                    DisplayName = 'M365DSC'
+                }
+            }
+
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
+                return @{
+                    AppId       = '12345-12345-12345-12345-12345'
                     DisplayName = 'M365DSC'
                 }
             }
@@ -55,9 +62,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         "@odata.type" = "#microsoft.graph.azureAdPopTokenAuthentication"
                     }
                     CallbackConfiguration = @{
-                        TimeoutDuration = @{
-                            Minutes = '34'
-                        }
+                        TimeoutDuration = 'PT34M'
                         "@odata.type" = "#microsoft.graph.identityGovernance.customTaskExtensionCallbackConfiguration"
                         authorizedApps = @(
                             @{
@@ -194,9 +199,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             "@odata.type" = "#microsoft.graph.azureAdPopTokenAuthentication"
                         }
                         CallbackConfiguration = @{
-                            TimeoutDuration = @{
-                                Minutes = '34'
-                            }
+                            TimeoutDuration = 'PT34M'
                             "@odata.type" = "#microsoft.graph.identityGovernance.customTaskExtensionCallbackConfiguration"
                             authorizedApps = @(
                                 @{
