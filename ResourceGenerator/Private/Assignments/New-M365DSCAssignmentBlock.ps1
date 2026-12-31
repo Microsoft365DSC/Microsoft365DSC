@@ -35,9 +35,15 @@ function New-M365DSCAssignmentsGetBlock
         $sourceArgument = ' -MobileApp'
     }
 
+    $assignmentSource = '$getValue.Assignments'
+    if (-not [System.String]::IsNullOrEmpty($cmdlets.AssignmentCmdlet))
+    {
+        $assignmentSource = "$($cmdlets.AssignmentCmdlet) -$($cmdlets.AssignmentKeyParameter) `$getValue.Id -ErrorAction SilentlyContinue"
+    }
+
     $null = $builder.AppendLine('')
     $null = $builder.AppendLine("$indent`$assignmentResult = Get-M365DSCIntuneAssignments$sourceArgument -ScriptBlock {")
-    $null = $builder.AppendLine("$indent    $($cmdlets.AssignmentCmdlet) -$($cmdlets.AssignmentKeyParameter) `$getValue.Id -ErrorAction SilentlyContinue")
+    $null = $builder.AppendLine("$indent    $assignmentSource")
     $null = $builder.AppendLine("$indent}")
     $null = $builder.Append("$indent`$result.Add('Assignments', `$assignmentResult)")
 
@@ -107,7 +113,15 @@ function New-M365DSCAssignmentsSetBlock
         $null = $builder.AppendLine("$indent    Update-DeviceConfigurationPolicyAssignment ``")
         $null = $builder.AppendLine("$indent        -DeviceConfigurationPolicyId $PolicyIdExpression ``")
         $null = $builder.AppendLine("$indent        -Targets `$assignmentsHash ``")
-        $null = $builder.AppendLine("$indent        -Repository '$($cmdlets.AssignmentRepository)'")
+        if ([System.String]::IsNullOrEmpty($cmdlets.AssignmentRootIdentifier))
+        {
+            $null = $builder.AppendLine("$indent        -Repository '$($cmdlets.AssignmentRepository)'")
+        }
+        else
+        {
+            $null = $builder.AppendLine("$indent        -Repository '$($cmdlets.AssignmentRepository)' ``")
+            $null = $builder.AppendLine("$indent        -RootIdentifier '$($cmdlets.AssignmentRootIdentifier)'")
+        }
     }
 
     if ($RequireBoundAssignments)

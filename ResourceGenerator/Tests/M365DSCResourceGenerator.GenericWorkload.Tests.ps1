@@ -425,6 +425,7 @@ function Set-MgFakePartnerSync
         It 'Creates through the Set cmdlet and its key parameters' {
             $info = Get-M365DSCGraphCmdletInfo -CmdLetNoun 'MgFakePartnerSync' -AllowPrompt $false -WarningAction SilentlyContinue
             $info.SupportsNew | Should -BeFalse
+            $info.SupportsRemove | Should -BeFalse
             $info.NewCmdlet | Should -Be 'Set-MgFakePartnerSync'
             $info.NewKeyParameters | Should -Be @('CrossTenantAccessPolicyConfigurationPartnerTenantId')
             @($info.Warnings | Where-Object -FilterScript { $_ -like "Cmdlet 'New-MgFakePartnerSync'*" }).Count | Should -Be 1
@@ -703,6 +704,24 @@ function Set-MgFakePartnerSync
             $added | Should -Be @('Get-ContosoGadget', 'New-ContosoWidget')
             $functions = @(Get-Content -Path $script:stubFile | Where-Object -FilterScript { $_ -like 'function *' })
             $functions | Should -Be @('function Get-ContosoGadget', 'function New-ContosoWidget')
+        }
+
+        It 'Adds the stub of a custom Graph shim cmdlet to the region of its source module' {
+            $shim = New-Module -Name 'M365DSCGraphShim' -ScriptBlock { function Get-MgBetaFakeSetting { [CmdletBinding()] param([Parameter()] [System.String] $FakeSettingId) } }
+            Mock -CommandName Get-M365DSCCustomShimCmdlet -MockWith {
+                if ($Name -eq 'Get-MgBetaFakeSetting')
+                {
+                    return [PSCustomObject] @{ SourceModule = 'Microsoft.Graph.Beta.Fake' }
+                }
+            }
+            Mock -CommandName Import-M365DSCCustomShimCmdlet -MockWith { Import-Module -ModuleInfo $shim -Global }
+            Add-Content -Path (Join-Path -Path $script:resourceRoot -ChildPath 'MSFT_FakeResource/MSFT_FakeResource.psm1') -Value 'Get-MgBetaFakeSetting -FakeSettingId "x"'
+
+            Update-M365DSCResourceStub -ResourceName 'FakeResource' -Path $script:resourceRoot -StubFilePath $script:stubFile |
+                Should -Contain 'Get-MgBetaFakeSetting'
+            Get-Content -Path $script:stubFile -Raw | Should -Match '(?s)#region Microsoft\.Graph\.Beta\.Fake\r?\nfunction Get-MgBetaFakeSetting'
+
+            Remove-Module -ModuleInfo $shim
         }
 
         It 'Adds nothing on a second run' {

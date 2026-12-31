@@ -332,7 +332,7 @@ function Resolve-M365DSCMobileAppAssignmentSettingsType
             return ''
         }
 
-        $current = [System.String] $entity.BaseType -replace '^.*\.', ''
+        $current = $entity.BaseType -replace '^.*\.', ''
     }
 
     return ''

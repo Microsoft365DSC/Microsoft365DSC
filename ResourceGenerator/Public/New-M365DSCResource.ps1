@@ -59,6 +59,7 @@
     hashtable with Name, Reason and Note that settings.json records for the left out property,
     for example @{ Name = 'InboundBlockedNumberPatterns'; Reason = 'OwnedByOtherResource';
     Note = 'TeamsInboundBlockedNumberPattern manages each blocked number pattern.' }.
+    A name such as 'Sites.History' leaves out a member of a complex property at every depth.
 
 .PARAMETER CreateOnlyProperties
     Specifies property names the service accepts on create and rejects on update, such as the
@@ -73,6 +74,7 @@
 
 .PARAMETER FixActualType
     Specifies the Graph entity type explicitly when it cannot be derived from the cmdlet output type.
+    A type outside of microsoft.graph needs its sub-namespace, for example 'networkaccess.conditionalAccessSettings'.
 
 .PARAMETER IncludeNavigationProperties
     Indicates that Graph navigation properties (relationships) are included. Use with caution:
@@ -250,6 +252,17 @@ function New-M365DSCResource
 
         $schema = Get-M365DSCGraphCsdlMetadata -APIVersion $cmdletInfo.APIVersion
 
+        if ($cmdletInfo.IsCustomShim -and $Workload -eq 'Intune')
+        {
+            $assignmentInfo = Get-M365DSCCustomShimAssignmentInfo -Schema $schema `
+                -EntityType $cmdletInfo.ActualType `
+                -GetEntry (Get-M365DSCCustomShimCmdlet -Name $cmdletInfo.GetCmdlet)
+            foreach ($key in $assignmentInfo.Keys)
+            {
+                $cmdletInfo[$key] = $assignmentInfo[$key]
+            }
+        }
+
         $subtypeInfo = Resolve-M365DSCGraphODataSubtype -Schema $schema `
             -ActualType $cmdletInfo.ActualType `
             -ResourceName $ResourceName `
@@ -395,10 +408,6 @@ function New-M365DSCResource
         if (Test-Path -Path $stubFilePath)
         {
             $stubRegion = (Get-M365DSCWorkloadDefault -Workload $Workload).StubRegion
-            if ($null -ne $cmdletInfo -and $cmdletInfo.IsCustomShim)
-            {
-                $stubRegion = $cmdletInfo.GraphModule
-            }
             Update-M365DSCStubFile -CmdletNoun $CmdLetNoun -StubFilePath $stubFilePath -RegionName $stubRegion
         }
 

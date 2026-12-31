@@ -22,30 +22,30 @@ class <ResourceName> : <BaseClassName>
 
         try
         {
-            $null = $this.Connect('<Workload>')
-
-            Confirm-M365DSCDependencies
-
-            $this.AddTelemetry('Get')
-
-            $nullResult = $this.GetBoundParameters()
-<#IF HasEnsure#>
-            $nullResult.Ensure = 'Absent'
-<#ENDIF HasEnsure#>
-
             if (<ExportedInstanceCondition>)
             {
+                $null = $this.Connect('<Workload>')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullResult = $this.GetBoundParameters()
+<#IF HasEnsure#>
+                $nullResult.Ensure = 'Absent'
+<#ENDIF HasEnsure#>
+
 <GetInstanceBlock>
+
+                if ($null -eq $getValue)
+                {
+                    Write-Verbose -Message "Could not find the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+                    return $this.AsResult($nullResult)
+                }
             }
             else
             {
                 $getValue = $this.ExportedInstance
-            }
-
-            if ($null -eq $getValue)
-            {
-                Write-Verbose -Message "Could not find the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
-                return $this.AsResult($nullResult)
             }
 
             Write-Verbose -Message "Found the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"

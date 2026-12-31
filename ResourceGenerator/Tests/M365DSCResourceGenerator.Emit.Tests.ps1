@@ -138,12 +138,21 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
     }
     Describe 'New-M365DSCComplexConversionBlock' {
-        It 'converts a complex property inline instead of calling a helper method' {
+        It 'reads a complex property of a Graph resource with the base class method' {
             $script:classContent | Should -Not -Match 'AsHashtable'
-            $script:classContent | Should -Match '\$complexRules = @\(\)'
-            $script:classContent | Should -Match 'foreach \(\$currentRules in \$getValue\.Rules\)'
-            $script:classContent | Should -Match "\`$myRules\.Add\('Name', \`$currentRules\.name\)"
-            $script:classContent | Should -Match "\`$myRules\.values\.Where\(\{ \`$null -ne \`$_ \}\)\.Count -gt 0"
+            $script:classContent | Should -Not -Match '\$complexRules'
+            $script:classContent | Should -Match "Rules\s+= \`$this\.GetComplexValue\(\`$getValue, 'Rules'\)"
+        }
+
+        It 'converts a complex property with a date inline' {
+            $dateMember = New-M365DSCPropertyModel -Name 'StartDate' -Type 'Edm.DateTimeOffset' -Description 'The start date.'
+            $property = [PSCustomObject] @{
+                Name      = 'Rules'
+                GraphName = 'Rules'
+                Members   = @($dateMember)
+            }
+
+            Test-M365DSCComplexValueSupport -Property $property | Should -BeFalse
         }
 
         It 'maps a Graph enum straight from the returned value' {
@@ -244,7 +253,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $removeContent | Should -Not -Match 'IsEnabled'
         }
 
-        It 'names the string placeholder after its property instead of reusing one word' {
+        It 'uses the property name in the string placeholder instead of one word for all' {
             $createContent = Get-Content -Path (Join-Path $script:exampleFolder '1-Create.ps1') -Raw
 
             $createContent | Should -Match 'M365DSC-DisplayName'
@@ -425,6 +434,8 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
                 NewKeyParameters    = @('CopilotPolicySettingId')
                 UpdateKeyParameters = @('CopilotPolicySettingId')
                 RemoveKeyParameters = @()
+                SupportsNew         = $false
+                SupportsRemove      = $false
                 IsCustomShim        = $true
                 SingletonId         = 'microsoft.copilot.allowwebsearch'
                 ComplexPropertyType = @{ valueObject = 'copilotPolicySettingAgentUserAccessValueObject' }
@@ -447,6 +458,16 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:singletonContent | Should -Match "\`$getValue = Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -ErrorAction Stop"
             $script:singletonContent | Should -Match "Update-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch' -BodyParameter"
             $script:singletonContent | Should -Match "return Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch'"
+        }
+
+        It 'has no export key, because the base class does not ask a single instance resource for it' {
+            $script:singletonContent | Should -Not -Match 'GetExportKey'
+        }
+
+        It 'mocks each existing cmdlet once in the unit test' {
+            $testContent = New-M365DSCUnitTestFile -ResourceModel $script:singletonModel
+            [System.Text.RegularExpressions.Regex]::Matches($testContent, 'Mock -CommandName Update-MgBetaCopilotAdminPolicySetting ').Count | Should -Be 1
+            $testContent | Should -Not -Match 'Remove-MgBetaCopilotAdminPolicySetting'
         }
 
         It 'records the custom module, the declared permissions and the origin in settings.json' {

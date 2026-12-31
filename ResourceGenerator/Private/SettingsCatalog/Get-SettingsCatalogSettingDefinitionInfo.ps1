@@ -69,9 +69,16 @@ function Get-SettingsCatalogSettingDefinitionValueOption
     $options = @()
     foreach ($option in $SettingDefinition.options)
     {
+        $optionId = $option.optionValue.value
+        # The module uses the end of the option id for values such as '<rule id>=1'.
+        if ($optionId -match '=|\{.*\}')
+        {
+            $optionId = $option.itemId.Substring($SettingDefinition.id.Length + 1)
+        }
+
         $options += @{
             Name        = $option.name
-            Id          = $option.optionValue.value
+            Id          = $optionId
             Type        = $option.optionValue.'@odata.type'.Replace($SettingDefinitionOdataTypeBase, '').Replace('SettingValue', '')
             DisplayName = $option.displayName
         }
@@ -249,6 +256,11 @@ function New-SettingsCatalogSettingDefinitionSettingsFromTemplate
     $valueRestriction = Get-SettingsCatalogSettingDefinitionValueDefinition -SettingDefinition $SettingDefinition -SettingDefinitionOdataTypeBase $settingDefinitionOdataTypeBase
 
     $settingName = Get-SettingsCatalogSettingName -SettingDefinition $SettingDefinition -AllSettingDefinitions $AllSettingDefinitions
+    if ($type -like 'GroupCollection*')
+    {
+        # The module returns a group with the name of its parent only once.
+        $settingName = $settingName -replace '^(.+)_(\1)$', '$2'
+    }
 
     $childSettings = @()
     $childSettings += $SettingTemplate.SettingDefinitions | Where-Object -FilterScript {
@@ -267,13 +279,21 @@ function New-SettingsCatalogSettingDefinitionSettingsFromTemplate
     $innerChildSettings = @()
     foreach ($childSetting in $childSettings)
     {
-        $innerChildSettings += New-SettingsCatalogSettingDefinitionSettingsFromTemplate `
+        $innerChildSetting = New-SettingsCatalogSettingDefinitionSettingsFromTemplate `
             -SettingTemplate $SettingTemplate `
             -SettingDefinition $childSetting `
             -SettingDefinitionIdPrefix $SettingDefinitionIdPrefix `
             -Level ($Level + 1) `
             -ParentInstanceName $instanceName `
             -AllSettingDefinitions $AllSettingDefinitions
+
+        # The members of a key and value list use the last part of their id as name.
+        if ($type -eq 'GroupCollectionCollection' -and $childSettings.Count -gt 1 -and
+            $childSetting.id -in "$($SettingDefinition.id)_key", "$($SettingDefinition.id)_value")
+        {
+            $innerChildSetting.Name = $childSetting.id.Split('_')[-1]
+        }
+        $innerChildSettings += $innerChildSetting
     }
 
     $setting = [ordered]@{

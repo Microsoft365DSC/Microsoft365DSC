@@ -212,11 +212,17 @@ function New-M365DSCGetInstanceBlock
         $keyArguments = "-Identity `$this.$primaryKey"
     }
 
+    $expandsAssignments = $ResourceModel.HasAssignments -and [System.String]::IsNullOrEmpty($cmdlets.AssignmentCmdlet)
+
     # Class methods parse-check variable assignment, so $getValue must exist unconditionally.
     $null = $builder.AppendLine("$indent`$getValue = `$null")
     $null = $builder.AppendLine("${indent}if (-not [System.String]::IsNullOrEmpty(`$this.$primaryKey))")
     $null = $builder.AppendLine("$indent{")
     $null = $builder.AppendLine("$indent    `$getValue = $getCmdlet $keyArguments ``")
+    if ($expandsAssignments)
+    {
+        $null = $builder.AppendLine("$indent        -ExpandProperty 'assignments' ``")
+    }
     $null = $builder.AppendLine("$indent        -ErrorAction SilentlyContinue")
     $null = $builder.AppendLine("$indent}")
 
@@ -239,6 +245,10 @@ function New-M365DSCGetInstanceBlock
 
             $null = $builder.AppendLine("$indent    `$getValue = $getCmdlet ``")
             $null = $builder.AppendLine("$indent        -Filter `"$filterExpression`" ``")
+            if ($expandsAssignments)
+            {
+                $null = $builder.AppendLine("$indent        -ExpandProperty 'assignments' ``")
+            }
             $null = $builder.AppendLine("$indent        -ErrorAction SilentlyContinue | Select-Object -First 1")
         }
         else
@@ -734,6 +744,9 @@ function New-M365DSCExportPagedGetAllBlock
 <#
 .SYNOPSIS
     Renders GetExportKey(), or nothing when the method of the base class returns the same values.
+
+.DESCRIPTION
+    The base class does not call the method for a single instance resource.
 #>
 function New-M365DSCExportKeyBlock
 {
@@ -745,6 +758,11 @@ function New-M365DSCExportKeyBlock
         [System.Object]
         $ResourceModel
     )
+
+    if ($ResourceModel.IsSingleInstance)
+    {
+        return ''
+    }
 
     $entries = [ordered]@{}
     $entries[$ResourceModel.PrimaryKey] = "`$Instance.$($ResourceModel.PrimaryKey)"
@@ -763,11 +781,6 @@ function New-M365DSCExportKeyBlock
     if ($null -ne $ResourceModel.Cmdlets.IdentityPrefix -and $ResourceModel.PrimaryKey -eq 'Identity')
     {
         $entries['Identity'] = "`$Instance.Identity.Replace('$($ResourceModel.Cmdlets.IdentityPrefix)', '')"
-        $usesBaseClassKeys = $false
-    }
-    if ($ResourceModel.IsSingleInstance)
-    {
-        $entries['IsSingleInstance'] = "'Yes'"
         $usesBaseClassKeys = $false
     }
 

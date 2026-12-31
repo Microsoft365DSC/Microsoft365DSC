@@ -107,6 +107,11 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         <Member Name="disabled" Value="1" />
       </EnumType>
     </schema>
+    <schema Namespace="microsoft.graph.testaccess" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+      <EntityType Name="testPolicy" BaseType="graph.entity">
+        <Property Name="signalingStatus" Type="Edm.String" />
+      </EntityType>
+    </schema>
   </DataServices>
 </Edmx>
 '@
@@ -117,6 +122,14 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $models = Get-M365DSCGraphTypeProperty -Schema $script:schema -Entity 'testPolicy'
             $models.Name | Should -Contain 'Id'
             $models.Name | Should -Contain 'DisplayName'
+        }
+
+        It 'keeps types with the same name in two namespaces apart' {
+            $models = Get-M365DSCGraphTypeProperty -Schema $script:schema -Entity 'testPolicy'
+            $models.Name | Should -Not -Contain 'SignalingStatus'
+
+            $models = Get-M365DSCGraphTypeProperty -Schema $script:schema -Entity 'testaccess.testPolicy'
+            $models.Name | Should -Be @('SignalingStatus', 'Id')
         }
 
         It 'resolves enums with their members' {
@@ -246,10 +259,17 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
 
         It 'honors ParametersToSkip' {
+            $children = New-M365DSCPropertyModel -Name 'Children' -CimClassName 'MSFT_TestChild' -IsArray $true -Members @(
+                New-M365DSCPropertyModel -Name 'History' -Type 'Edm.String'
+                New-M365DSCPropertyModel -Name 'Version' -Type 'Edm.String'
+            )
             $model = New-M365DSCResourceModel -ResourceName 'AADTestPolicy' -Workload 'MicrosoftGraph' `
-                -CmdletInfo $script:cmdletInfo -Properties $script:properties -ParametersToSkip @('DisplayName')
+                -CmdletInfo $script:cmdletInfo -Properties (@($script:properties) + $children) `
+                -ParametersToSkip @('DisplayName', 'Children.History')
 
             $model.SchemaProperties.Name | Should -Not -Contain 'DisplayName'
+            $model.ComplexTypeClasses[0].Members.Name | Should -Be @('Version')
+            $model.ExcludedProperties | Should -Be @('DisplayName')
         }
 
         It 'collects nested complex classes depth-first' {
@@ -481,6 +501,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $info.GetKeyParameters | Should -Be @('TestSettingId')
             $info.UpdateKeyParameters | Should -Be @('TestSettingId')
             $info.SupportsNew | Should -BeFalse
+            $info.SupportsRemove | Should -BeFalse
             $info.NewCmdlet | Should -Be 'Update-MgBetaTestAdminSetting'
             $info.SupportsAll | Should -BeFalse
             Should -Invoke -CommandName Import-M365DSCCustomShimCmdlet -ParameterFilter {
@@ -513,6 +534,26 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $info.IsCustomShim | Should -BeTrue
             $info.Noun | Should -Be 'MgBetaTestAdminSetting'
             $info.Type | Should -Be 'testSetting'
+        }
+
+        It 'reads the assignments and the name of their collection from the assign action' {
+            $schema = ([xml] @'
+<Schema Namespace="microsoft.graph">
+  <EntityType Name="testScript"><NavigationProperty Name="assignments" Type="Collection(graph.testAssignment)" /></EntityType>
+  <EntityType Name="testPlain"><Property Name="name" Type="Edm.String" /></EntityType>
+  <Action Name="assign"><Parameter Name="bindingParameter" Type="graph.testOther" /><Parameter Name="other" Type="Collection(graph.testAssignment)" /></Action>
+  <Action Name="assign"><Parameter Name="bindingParameter" Type="graph.testScript" /><Parameter Name="testGroupAssignments" Type="Collection(graph.testGroupAssignment)" /><Parameter Name="testAssignments" Type="Collection(graph.testAssignment)" /></Action>
+</Schema>
+'@).Schema
+            $entry = [PSCustomObject] @{ Variants = @([PSCustomObject] @{ URI = '/test/scripts/{testScript-id}' }, [PSCustomObject] @{ URI = '/test/scripts' }) }
+
+            $info = Get-M365DSCCustomShimAssignmentInfo -Schema $schema -EntityType 'testScript' -GetEntry $entry
+            $info.HasAssignments | Should -BeTrue
+            $info.AssignmentCmdlet | Should -BeNullOrEmpty
+            $info.AssignmentRepository | Should -Be 'test/scripts'
+            $info.AssignmentRootIdentifier | Should -Be 'testAssignments'
+
+            Get-M365DSCCustomShimAssignmentInfo -Schema $schema -EntityType 'testPlain' -GetEntry $entry | Should -BeNullOrEmpty
         }
 
         It 'converts a route placeholder to the shim parameter name' {

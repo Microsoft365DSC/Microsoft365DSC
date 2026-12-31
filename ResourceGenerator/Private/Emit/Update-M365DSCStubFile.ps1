@@ -85,6 +85,14 @@ function Get-M365DSCResourceCommand
     foreach ($name in $invokedNames)
     {
         $command = Get-Command -Name $name -ErrorAction SilentlyContinue | Select-Object -First 1
+        $isFromSdk = $null -ne $command -and $command.ModuleName -ne 'M365DSCGraphShim'
+        if (-not $isFromSdk -and $null -ne (Get-M365DSCCustomShimCmdlet -Name $name))
+        {
+            Import-M365DSCCustomShimCmdlet -Name $name
+            $commands += Get-Command -Name $name
+            continue
+        }
+
         if ($null -eq $command)
         {
             Write-Verbose -Message "Command '$name' is not available in this session; no stub is added for it."
@@ -154,6 +162,14 @@ function Add-M365DSCCommandStub
         if ([System.String]::IsNullOrEmpty($targetRegion))
         {
             $targetRegion = $stubCommand.ModuleName
+        }
+        if ($stubCommand.ModuleName -eq 'M365DSCGraphShim')
+        {
+            $customEntry = Get-M365DSCCustomShimCmdlet -Name $stubCommand.Name
+            if ($null -ne $customEntry)
+            {
+                $targetRegion = $customEntry.SourceModule
+            }
         }
 
         $stubLines = @((Get-M365DSCCommandStub -Command $stubCommand).TrimEnd() -split "`r?`n")

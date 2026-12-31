@@ -29,8 +29,7 @@ function New-M365DSCUnitTestFile
         $DestinationPath
     )
 
-    # Pester refuses to mock a command that does not exist, such as New- of a singleton. A Graph
-    # entity without New- is created through its Update- cmdlet, which exists.
+    # Pester refuses to mock a command that does not exist, such as New- or Remove- of a singleton.
     $tokens = @{
         ResourceName        = $ResourceModel.ResourceName
         HasEnsure           = -not $ResourceModel.IsSingleInstance
@@ -38,7 +37,7 @@ function New-M365DSCUnitTestFile
         NewCmdletName       = $ResourceModel.Cmdlets.NewCmdlet
         SetCmdletName       = $ResourceModel.Cmdlets.UpdateCmdlet
         RemoveCmdletName    = $ResourceModel.Cmdlets.RemoveCmdlet
-        MockNewCmdlet       = $ResourceModel.Cmdlets.SupportsNew -ne $false -or $ResourceModel.Cmdlets.NewCmdlet -eq $ResourceModel.Cmdlets.UpdateCmdlet
+        MockNewCmdlet       = $ResourceModel.Cmdlets.SupportsNew -ne $false -and $ResourceModel.Cmdlets.NewCmdlet -ne $ResourceModel.Cmdlets.UpdateCmdlet
         MockRemoveCmdlet    = $ResourceModel.Cmdlets.SupportsRemove -ne $false
         GetMockBody         = New-M365DSCGetMockBody -ResourceModel $ResourceModel
         AdditionalMockBlock = New-M365DSCAdditionalMockBlock -ResourceModel $ResourceModel
@@ -103,9 +102,12 @@ function New-M365DSCAdditionalMockBlock
     if ($ResourceModel.HasAssignments)
     {
         $null = $builder.AppendLine('')
-        $null = $builder.AppendLine("${indent}Mock -CommandName $($ResourceModel.Cmdlets.AssignmentCmdlet) -MockWith {")
-        $null = $builder.AppendLine("$indent}")
-        $null = $builder.AppendLine('')
+        if (-not [System.String]::IsNullOrEmpty($ResourceModel.Cmdlets.AssignmentCmdlet))
+        {
+            $null = $builder.AppendLine("${indent}Mock -CommandName $($ResourceModel.Cmdlets.AssignmentCmdlet) -MockWith {")
+            $null = $builder.AppendLine("$indent}")
+            $null = $builder.AppendLine('')
+        }
         $assignmentUpdateCmdlet = 'Update-DeviceConfigurationPolicyAssignment'
         if ($ResourceModel.AssignmentKind -eq 'MobileApp')
         {

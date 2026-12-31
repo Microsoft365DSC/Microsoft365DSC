@@ -84,6 +84,11 @@ function New-M365DSCComplexConversionBlock
         $path = Get-M365DSCPropertyAccessPath -Property $property
         $name = $property.Name
 
+        if ($property.IsComplex -and $isGraph -and (Test-M365DSCComplexValueSupport -Property $property))
+        {
+            continue
+        }
+
         if ($property.IsComplex)
         {
             $null = $builder.AppendLine((New-M365DSCInlineComplexBlock -Property $property `
@@ -189,9 +194,9 @@ function New-M365DSCHashtableMappingBlock
         elseif ($property.IsComplex)
         {
             $value = "`$complex$name"
-            if ($property.IsArray)
+            if ((Test-M365DSCGraphWorkload -ResourceModel $ResourceModel) -and (Test-M365DSCComplexValueSupport -Property $property))
             {
-                $value = "[Array]`$complex$name"
+                $value = "`$this.GetComplexValue(`$getValue, '$name')"
             }
         }
         elseif ($property.IsEnum)
@@ -247,6 +252,54 @@ function Test-M365DSCGraphWorkload
     )
 
     return ($ResourceModel.Workload -in @('MicrosoftGraph', 'Intune'))
+}
+
+<#
+.SYNOPSIS
+    Tests whether the base class method GetComplexValue can read a complex property.
+
+.DESCRIPTION
+    The method reads each member by the name of the class property and does not convert it.
+    Renamed members and dates need the inline conversion.
+
+.PARAMETER Property
+    Specifies the complex property model.
+#>
+function Test-M365DSCComplexValueSupport
+{
+    [CmdletBinding()]
+    [OutputType([System.Boolean])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Property
+    )
+
+    if ($Property.GraphName -ne $Property.Name)
+    {
+        return $false
+    }
+
+    foreach ($member in $Property.Members)
+    {
+        if ($member.GraphName -eq '@odata.type' -and $member.Name -eq 'odataType')
+        {
+            continue
+        }
+
+        if ($member.GraphName -ne $member.Name -or $member.FakeKind -in @('DateTime', 'Time'))
+        {
+            return $false
+        }
+
+        if ($member.IsComplex -and -not (Test-M365DSCComplexValueSupport -Property $member))
+        {
+            return $false
+        }
+    }
+
+    return $true
 }
 
 <#

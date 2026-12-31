@@ -257,6 +257,70 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
         }
     }
 
+    Describe 'New-SettingsCatalogSettingDefinitionSettingsFromTemplate' {
+        BeforeAll {
+            function Get-SettingsCatalogSettingName
+            {
+                param ($SettingDefinition, $AllSettingDefinitions)
+
+                return $SettingDefinition.name
+            }
+
+            $prefix = '#microsoft.graph.deviceManagementConfiguration'
+            $optionType = "$($prefix)StringSettingValue"
+            $textValue = @{ '@odata.type' = "$($prefix)StringSettingValueDefinition" }
+            $definitions = @(
+                [PSCustomObject]@{
+                    '@odata.type' = "$($prefix)ChoiceSettingDefinition"
+                    id            = 'device_paths'
+                    name          = 'Paths_Pol'
+                    options       = @(
+                        @{ itemId = 'device_paths_block'; name = 'Block'; optionValue = @{ '@odata.type' = $optionType; value = '5beb7efe=1' } }
+                        @{ itemId = 'device_paths_all'; name = 'All'; optionValue = @{ '@odata.type' = $optionType; value = 'All' } }
+                    )
+                }
+                [PSCustomObject]@{
+                    '@odata.type' = "$($prefix)SettingGroupCollectionDefinition"
+                    id            = 'device_paths_pol'
+                    name          = 'Pol_Paths_Pol_Paths'
+                    maximumCount  = 100
+                    dependentOn   = @(@{ parentSettingId = 'device_paths' })
+                }
+                [PSCustomObject]@{
+                    '@odata.type'   = "$($prefix)SimpleSettingDefinition"
+                    id              = 'device_paths_pol_key'
+                    name            = 'Name'
+                    valueDefinition = $textValue
+                    dependentOn     = @(@{ parentSettingId = 'device_paths_pol' })
+                }
+                [PSCustomObject]@{
+                    '@odata.type'   = "$($prefix)SimpleSettingDefinition"
+                    id              = 'device_paths_pol_value'
+                    name            = 'Value'
+                    valueDefinition = $textValue
+                    dependentOn     = @(@{ parentSettingId = 'device_paths_pol' })
+                }
+            )
+            $template = [PSCustomObject]@{
+                SettingInstanceTemplate = [PSCustomObject]@{ SettingDefinitionId = 'device_paths' }
+                SettingDefinitions      = $definitions
+            }
+            $script:setting = New-SettingsCatalogSettingDefinitionSettingsFromTemplate -FromRoot -SettingTemplate $template -AllSettingDefinitions $definitions
+        }
+
+        It 'uses the end of the option id only for assignment values' {
+            $script:setting.Options.Id | Should -BeExactly @('block', 'All')
+        }
+
+        It 'returns a group with the name of its parent only once' {
+            $script:setting.ChildSettings[0].Name | Should -BeExactly 'Pol_Paths'
+        }
+
+        It 'uses the last part of the id as name for the members of a key and value list' {
+            $script:setting.ChildSettings[0].ChildSettings.Name | Should -BeExactly @('key', 'value')
+        }
+    }
+
     Describe 'Get-M365DSCSettingsCatalogTemplateBucket' {
         BeforeAll {
             function New-BucketTemplate

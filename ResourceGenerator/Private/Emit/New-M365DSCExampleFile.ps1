@@ -62,7 +62,7 @@ function New-M365DSCExampleFile
 
 <#
 .SYNOPSIS
-    Turns the generic string placeholder into one that names the property it belongs to.
+    Turns the generic string placeholder into one that contains the name of its property.
 
 .DESCRIPTION
     Recurses into arrays and into the members of a complex value.
