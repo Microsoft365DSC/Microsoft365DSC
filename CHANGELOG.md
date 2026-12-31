@@ -456,6 +456,8 @@
   * Initial release.
 * IntuneSettingCatalogCustomPolicyiOS
   * Initial release.
+* IntuneSettingCatalogCustomPolicyLinux
+  * Initial release.
 * IntuneSettingCatalogCustomPolicyMacOS
   * Initial release.
 * IntuneTrustedRootCertificateMacOS
