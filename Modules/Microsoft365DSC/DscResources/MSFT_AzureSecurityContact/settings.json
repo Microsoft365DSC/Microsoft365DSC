@@ -1,0 +1,62 @@
+{
+  "resourceName": "AzureSecurityContact",
+  "generatedFrom": {
+    "workload": "Azure",
+    "apiVersion": "2023-12-01-preview",
+    "entityType": "securityContacts",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "This resource configures the security contact of Microsoft Defender for Cloud for an Azure subscription.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Security Admin"
+    ]
+  },
+  "permissions": {
+    "Azure Service Management": {
+      "delegated": {
+        "read": [
+          {
+            "name": "user_impersonation"
+          }
+        ],
+        "update": [
+          {
+            "name": "user_impersonation"
+          }
+        ]
+      },
+      "application": {
+        "read": [],
+        "update": []
+      }
+    }
+  },
+  "requiredModules": [
+    "Az.Accounts"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov",
+    "USGovDoD"
+  ],
+  "mode": "Data",
+  "commands": [
+    {
+      "module": "Az.Accounts",
+      "cmdlets": [
+        "Connect-AzAccount",
+        "Invoke-AzRestMethod",
+        "Register-AzModule"
+      ]
+    }
+  ]
+}

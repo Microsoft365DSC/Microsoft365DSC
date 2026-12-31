@@ -476,6 +476,10 @@
         SetError = '*'
         Export   = '*'
     }
+    AzureSecurityContact = @{
+        Absent = '*'
+        Export = '*'
+    }
     AzureSubscription = @{
         Create = 'Status'
         Update = @('DisplayName', 'InvoiceSectionId', 'Status')

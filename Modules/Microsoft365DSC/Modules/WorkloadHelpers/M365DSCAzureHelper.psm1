@@ -1112,6 +1112,58 @@ function Get-M365DSCAzurePolicyId
     return $ids[0]
 }
 
+<#
+.SYNOPSIS
+    Returns the Azure objects of a type from all subscriptions.
+
+.DESCRIPTION
+    A subscription without access is left out with a warning.
+
+.PARAMETER Type
+    Specifies the resource provider and the type of the objects.
+
+.PARAMETER ApiVersion
+    Specifies the version of the API for this type.
+
+.EXAMPLE
+    Get-M365DSCAzureSubscriptionObject -Type 'Microsoft.Security/securityContacts' -ApiVersion '2023-12-01-preview'
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Object[]
+#>
+function Get-M365DSCAzureSubscriptionObject
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Type,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ApiVersion
+    )
+
+    $response = Invoke-AzRestMethod -Path '/subscriptions?api-version=2022-12-01' -Method GET
+    $subscriptions = Get-M365DSCAzureResponseItem -Response $response -Operation 'Reading the subscriptions'
+
+    $azureObjects = @()
+    foreach ($subscription in $subscriptions)
+    {
+        $scope = $subscription.id
+        $azureObjects += Invoke-M365DSCAzureScopeRead -Scope $scope -ScriptBlock {
+            $response = Invoke-AzRestMethod -Path "$scope/providers/$($Type)?api-version=$ApiVersion" -Method GET
+            Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the objects of the type {$Type} in the subscription {$scope}"
+        }
+    }
+
+    return $azureObjects
+}
+
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
     'ConvertTo-M365DSCAzurePolicyJson',
@@ -1125,6 +1177,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCAzurePolicyName',
     'Get-M365DSCAzurePolicyObject',
     'Get-M365DSCAzureResponseItem',
+    'Get-M365DSCAzureSubscriptionObject',
     'Invoke-M365DSCAzureScopeRead',
     'Invoke-M365DSCSentinelRequest',
     'New-M365DSCAzureBillingAccountsAssociatedTenant',

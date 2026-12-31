@@ -255,6 +255,7 @@
     'AzureRoleDefinition',
     'AzureRoleEligibilityScheduleRequest',
     'AzureRoleEligibilityScheduleSettings',
+    'AzureSecurityContact',
     'AzureSubscription',
     'AzureVerifiedIdFaceCheck',
     'CommerceSelfServicePurchase',
