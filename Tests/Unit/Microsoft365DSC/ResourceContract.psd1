@@ -30,6 +30,7 @@
     EXOHostedContentFilterRule = @{ Service = @{ State = 'Enabled' } }
     EXOManagementRoleAssignment = @{ Always = 'Get-MgDirectoryAdministrativeUnit' }
     EXOServicePrincipal = @{ Always = 'Get-MgServicePrincipal' }
+    IntuneCloudCertificationAuthority = @{ Value = @{ CloudCertificationAuthorityType = 'issuingCertificationAuthority'; CertificationAuthorityIssuerId = 'ContractDisplayName' } }
     IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 = @{ Service = @{ '@odata.type' = '#microsoft.graph.windows10PkcsCertificateProfile' } }
     IntuneMicrosoftTunnelSite = @{
         Always = 'Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration'

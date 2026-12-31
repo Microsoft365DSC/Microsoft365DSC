@@ -332,6 +332,8 @@
   * Fixed the description of the values of `antivirusengine_enforcementLevel`.
 * IntuneAppControlForBusinessPolicyWindows10
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
+* IntuneCloudCertificationAuthority
+  * Initial release.
 * IntuneCustomizationBrandingProfile
   * Fixed an issue where a profile with images could not be created.
 * IntuneDeviceConfigurationBiosPolicyWindows10

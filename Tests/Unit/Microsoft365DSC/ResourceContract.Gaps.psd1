@@ -940,6 +940,10 @@
         Update = 'SubscriptionName'
         Export = 'AdDomainPassword'
     }
+    IntuneCloudCertificationAuthority = @{
+        Create = '*'
+        Update = @('CertificateKeySize', 'CertificationAuthorityIssuerId', 'CertificationAuthorityStatus', 'CloudCertificationAuthorityHashingAlgorithm', 'CloudCertificationAuthorityType', 'CommonName', 'CountryName', 'ExtendedKeyUsages', 'LocalityName', 'OrganizationName', 'OrganizationUnit', 'StateName', 'ValidityPeriodInYears')
+    }
     IntuneCloudProvisioningPolicyWindows365 = @{
         Update = 'ProvisioningType'
     }
