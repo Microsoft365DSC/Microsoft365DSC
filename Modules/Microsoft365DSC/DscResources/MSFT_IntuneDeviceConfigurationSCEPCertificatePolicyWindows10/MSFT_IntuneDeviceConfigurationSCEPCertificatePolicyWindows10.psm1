@@ -214,10 +214,9 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
 
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
 
-            $uri = "/beta/deviceManagement/deviceConfigurations('$($getValue.Id)')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate"
-            $RootCertificate = Invoke-M365DSCGraphRequest -Method GET -Uri $uri -ErrorAction Stop
-            $rootCertificateIdValue = $RootCertificate.Id
-            $rootCertificateDisplayNameValue = $RootCertificate.DisplayName
+            $rootCertificate = Get-M365DSCIntuneCertificateReference -PolicyId $getValue.Id `
+                -ODataType 'microsoft.graph.windows81SCEPCertificateProfile' `
+                -Name 'rootCertificate'
 
             $results = @{
                 #region resource generator code
@@ -236,8 +235,8 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
                 RenewalThresholdPercentage                  = $getValue.renewalThresholdPercentage
                 SubjectAlternativeNameType                  = $getValue.subjectAlternativeNameType
                 SubjectNameFormat                           = $getValue.subjectNameFormat
-                RootCertificateId                           = $rootCertificateIdValue
-                RootCertificateDisplayName                  = $rootCertificateDisplayNameValue
+                RootCertificateId                           = $rootCertificate.Id
+                RootCertificateDisplayName                  = $rootCertificate.DisplayName
                 Description                                 = $getValue.Description
                 DeviceManagementApplicabilityRuleDeviceMode = $applicabilityRules.DeviceMode
                 DeviceManagementApplicabilityRuleOsEdition  = $applicabilityRules.OsEdition
@@ -288,6 +287,15 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $certificateIds = @{}
+        $isCertificateSpecified = $boundParameters.ContainsKey('RootCertificateId') -or $boundParameters.ContainsKey('RootCertificateDisplayName')
+        if ($this.Ensure -eq 'Present' -and $isCertificateSpecified)
+        {
+            $certificateIds['rootCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $boundParameters['RootCertificateId'] `
+                -DisplayName $boundParameters['RootCertificateDisplayName'] `
+                -ODataType '#microsoft.graph.windows81TrustedRootCertificate'
+        }
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Intune Device Configuration SCEP Certificate Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
@@ -305,40 +313,8 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
                 }
             }
 
-            $rootCertificateIdValue = $this.RootCertificateId
-            $RootCertificate = $null
-            if (-not [System.String]::IsNullOrEmpty($rootCertificateIdValue))
-            {
-                $RootCertificate = Get-MgBetaDeviceManagementDeviceConfiguration `
-                    -DeviceConfigurationId $rootCertificateIdValue `
-                    -ErrorAction SilentlyContinue | Where-Object -FilterScript {
-                        $_.'@odata.type' -eq '#microsoft.graph.windows81TrustedRootCertificate'
-                    }
-            }
-
-            if ($null -eq $RootCertificate)
-            {
-                Write-Verbose -Message "Could not find trusted root certificate with Id {$rootCertificateIdValue}, searching by display name {$($this.RootCertificateDisplayName)}"
-
-                $RootCertificate = Get-MgBetaDeviceManagementDeviceConfiguration -All `
-                    -Filter "DisplayName eq '$($this.RootCertificateDisplayName -replace "'", "''")' and isof('microsoft.graph.windows81TrustedRootCertificate')" `
-                    -ErrorAction SilentlyContinue
-
-                if ($null -eq $RootCertificate)
-                {
-                    throw "Could not find trusted root certificate with Id {$rootCertificateIdValue} or display name {$($this.RootCertificateDisplayName)}"
-                }
-                $rootCertificateIdValue = $RootCertificate.Id
-
-                Write-Verbose -Message "Found trusted root certificate with Id {$($RootCertificate.Id)} and DisplayName {$($RootCertificate.DisplayName)}"
-            }
-            else
-            {
-                Write-Verbose -Message "Found trusted root certificate with Id {$rootCertificateIdValue}"
-            }
-
             #region resource generator code
-            $createParameters.Add('rootCertificate@odata.bind', "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$rootCertificateIdValue')")
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $createParameters.Add('@odata.type', '#microsoft.graph.windows81SCEPCertificateProfile')
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
@@ -383,46 +359,13 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 : M365DSCIntuneRes
             }
             #endregion
 
-            $rootCertificate = $null
-            $rootCertificateIdValue = $this.RootCertificateId
-            if (-not [System.String]::IsNullOrEmpty($rootCertificateIdValue))
+            if ($isCertificateSpecified)
             {
-                $rootCertificate = Get-MgBetaDeviceManagementDeviceConfiguration `
-                    -DeviceConfigurationId $rootCertificateIdValue `
-                    -ErrorAction SilentlyContinue | Where-Object -FilterScript {
-                        $_.'@odata.type' -eq '#microsoft.graph.windows81TrustedRootCertificate'
-                    }
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.windows81SCEPCertificateProfile' `
+                    -Name 'rootCertificate' `
+                    -CertificateId $certificateIds['rootCertificate']
             }
-
-            if ($null -eq $rootCertificate)
-            {
-                Write-Verbose -Message "Could not find trusted root certificate with Id {$rootCertificateIdValue}, searching by display name {$($this.RootCertificateDisplayName)}"
-
-                $rootCertificate = Get-MgBetaDeviceManagementDeviceConfiguration -All `
-                    -Filter "DisplayName eq '$($this.RootCertificateDisplayName -replace "'", "''")'" `
-                    -ErrorAction SilentlyContinue | `
-                        Where-Object -FilterScript {
-                        $_.'@odata.type' -eq '#microsoft.graph.windows81TrustedRootCertificate'
-                    }
-
-                if ($null -eq $rootCertificate)
-                {
-                    throw "Could not find trusted root certificate with Id {$rootCertificateIdValue} or display name {$($this.RootCertificateDisplayName)}"
-                }
-                $rootCertificateIdValue = $rootCertificate.Id
-
-                Write-Verbose -Message "Found trusted root certificate with Id {$($rootCertificate.Id)} and DisplayName {$($rootCertificate.DisplayName)}"
-            }
-            else
-            {
-                Write-Verbose -Message "Found trusted root certificate with Id {$rootCertificateIdValue}"
-            }
-
-            $uri = "/beta/deviceManagement/deviceConfigurations('$($currentInstance.Id)')/microsoft.graph.windows81SCEPCertificateProfile/rootCertificate/`$ref"
-            $reference = @{
-                '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/deviceManagement/deviceConfigurations('$rootCertificateIdValue')"
-            }
-            $null = Invoke-M365DSCGraphRequest -Method PUT -Uri $uri -Body ($reference | ConvertTo-Json) -ErrorAction Stop
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {

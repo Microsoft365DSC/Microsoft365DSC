@@ -428,24 +428,7 @@ class IntuneWifiEnterpriseConfigurationPolicyWindows10 : M365DSCIntuneResourceBa
                 Write-Verbose -Message "Creating the Intune Wifi Enterprise Configuration Policy for Windows 10 with Id {$($this.Id)}"
 
                 $createParameters = $boundParameters
-                $resourceUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
-                foreach ($certificateName in $certificateIds.Keys)
-                {
-                    $references = @()
-                    foreach ($certificateId in $certificateIds[$certificateName])
-                    {
-                        $references += "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-                    }
-
-                    if ($certificateName -eq 'rootCertificatesForServerValidation')
-                    {
-                        $createParameters.Add("$certificateName@odata.bind", $references)
-                    }
-                    elseif ($references.Count -gt 0)
-                    {
-                        $createParameters.Add("$certificateName@odata.bind", $references[0])
-                    }
-                }
+                $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
 
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
 

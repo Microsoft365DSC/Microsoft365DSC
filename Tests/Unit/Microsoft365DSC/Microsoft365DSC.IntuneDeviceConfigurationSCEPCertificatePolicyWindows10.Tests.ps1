@@ -59,7 +59,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MgBetaDeviceManagementDeviceConfigurationAssignment -MockWith {
             }
 
-            Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+            Mock -CommandName Get-MSCloudLoginConnectionProfile -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            }
+
+            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            }
+
+            Mock -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
                 return @{
                     Id = "00000000-0000-0000-0000-000000000000"
                     DisplayName = "RootCertificate"
@@ -181,7 +187,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ParameterFilter { $DeviceConfigurationId -eq $RootCertificateId } -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -ParameterFilter { $DeviceConfigurationId -eq $RootCertificateId } -MockWith {
                     return @{
                         Id = $RootCertificateId
                         DisplayName = "RootCertificate"
@@ -252,7 +258,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 # An identifier-less deviceConfigurations lookup falls back to a collection GET and returns every profile.
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ParameterFilter { [System.String]::IsNullOrEmpty($DeviceConfigurationId) -and [System.String]::IsNullOrEmpty($Filter) } -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -ParameterFilter { [System.String]::IsNullOrEmpty($DeviceConfigurationId) -and [System.String]::IsNullOrEmpty($Filter) } -MockWith {
                     return @(
                         @{
                             Id = '22222222-2222-2222-2222-222222222222'
@@ -262,7 +268,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ParameterFilter { $Filter -like '*windows81TrustedRootCertificate*' } -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -ParameterFilter { $Filter -like "*'RootCertificate'*" } -MockWith {
                     return @{
                         Id = $ResolvedRootCertificateId
                         DisplayName = "RootCertificate"
@@ -467,7 +473,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential = $Credential;
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ParameterFilter { $DeviceConfigurationId -eq $RootCertificateId } -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -ParameterFilter { $DeviceConfigurationId -eq $RootCertificateId } -MockWith {
                     return @{
                         Id = $RootCertificateId
                         DisplayName = "RootCertificate"
@@ -487,6 +493,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyWindows10' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceConfiguration -Exactly 1
+
+                $testParams.Remove('RootCertificateId')
+                $testParams.Remove('RootCertificateDisplayName')
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyWindows10' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceConfiguration -Exactly 2
             }
         }
 

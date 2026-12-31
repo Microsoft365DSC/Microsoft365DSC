@@ -100,10 +100,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+            Mock -CommandName Get-MSCloudLoginConnectionProfile -ModuleName 'M365DSCIntuneUtil' -MockWith {
             }
 
-            Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            }
+
+            Mock -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
+            }
+
+            Mock -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
                 return @{
                     value = @(@{
                         Id = 'a485d322-13cd-43ef-beda-733f656f48ea'
@@ -112,14 +118,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             } -ParameterFilter { $Method -eq 'Get' -and $Uri -like '*/rootCertificatesForServerValidation' }
 
-            Mock -CommandName Invoke-M365DSCGraphRequest -MockWith {
+            Mock -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -MockWith {
                 return @{
                     Id = '0b9aef2f-1671-4260-8eb9-3ab3138e176a'
                     DisplayName = 'ClientCertificate'
                 }
             } -ParameterFilter { $Method -eq 'Get' -and $Uri -like '*/secondaryIdentityCertificateForClientAuthentication' }
 
-            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
                 return @{
                     Id = 'a485d322-13cd-43ef-beda-733f656f48ea'
                     DisplayName = 'RootCertificate'
@@ -127,7 +133,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             } -ParameterFilter { $DeviceConfigurationId -eq 'a485d322-13cd-43ef-beda-733f656f48ea' }
 
-            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+            Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
                 return @{
                     Id = '0b9aef2f-1671-4260-8eb9-3ab3138e176a'
                     DisplayName = 'ClientCertificate'
@@ -189,7 +195,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return $null
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
                     return @{
                         Id = 'a485d322-13cd-43ef-beda-733f656f48ea'
                         DisplayName = 'RootCertificate'
@@ -197,7 +203,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                 } -ParameterFilter { $DeviceConfigurationId -eq 'a485d322-13cd-43ef-beda-733f656f48ea' }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
                     return @{
                         Id = '0b9aef2f-1671-4260-8eb9-3ab3138e176a'
                         DisplayName = 'ClientCertificate'
@@ -336,22 +342,32 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The IntuneDeviceConfigurationWiredNetworkPolicyWindows10 should be created with root certificate identifiers and no display names' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName                            = 'FakeStringValue'
-                    Id                                     = 'FakeStringValue'
-                    Ensure                                 = 'Present'
-                    Credential                             = $Credential
-                    RootCertificatesForServerValidationIds = @('a485d322-13cd-43ef-beda-733f656f48ea')
+                    DisplayName                                           = 'FakeStringValue'
+                    Id                                                    = 'FakeStringValue'
+                    Ensure                                                = 'Present'
+                    Credential                                            = $Credential
+                    IdentityCertificateForClientAuthenticationDisplayName = 'ClientCertificate'
+                    RootCertificatesForServerValidationIds                = @('a485d322-13cd-43ef-beda-733f656f48ea')
                 }
 
                 Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
                     return $null
                 }
+
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
+                    return @{
+                        Id = '0b9aef2f-1671-4260-8eb9-3ab3138e176a'
+                        DisplayName = 'ClientCertificate'
+                        '@odata.type' = '#microsoft.graph.windows81SCEPCertificateProfile'
+                    }
+                } -ParameterFilter { $Filter -like "*'ClientCertificate'*" }
             }
 
             It 'Should bind the root certificate by identifier in the create body' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationWiredNetworkPolicyWindows10' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaDeviceManagementDeviceConfiguration -Exactly 1 -ParameterFilter {
-                    $BodyParameter['rootCertificatesForServerValidation@odata.bind'] -contains "beta/deviceManagement/deviceConfigurations('a485d322-13cd-43ef-beda-733f656f48ea')"
+                    $BodyParameter['rootCertificatesForServerValidation@odata.bind'] -contains "beta/deviceManagement/deviceConfigurations('a485d322-13cd-43ef-beda-733f656f48ea')" -and
+                    $BodyParameter['identityCertificateForClientAuthentication@odata.bind'] -eq "beta/deviceManagement/deviceConfigurations('0b9aef2f-1671-4260-8eb9-3ab3138e176a')"
                 }
             }
         }
@@ -359,14 +375,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The IntuneDeviceConfigurationWiredNetworkPolicyWindows10 exists and gains a root certificate identifier with no display names' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName                            = 'FakeStringValue'
-                    Id                                     = 'FakeStringValue'
-                    Ensure                                 = 'Present'
-                    Credential                             = $Credential
-                    RootCertificatesForServerValidationIds = @('a485d322-13cd-43ef-beda-733f656f48ea', '2c8bd6a5-9f2f-4c07-9d64-5a4a1a2d3b7e')
+                    DisplayName                                                    = 'FakeStringValue'
+                    Id                                                             = 'FakeStringValue'
+                    Ensure                                                         = 'Present'
+                    Credential                                                     = $Credential
+                    RootCertificatesForServerValidationIds                         = @('a485d322-13cd-43ef-beda-733f656f48ea', '2c8bd6a5-9f2f-4c07-9d64-5a4a1a2d3b7e')
+                    SecondaryIdentityCertificateForClientAuthenticationDisplayName = ''
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -ModuleName 'M365DSCIntuneUtil' -MockWith {
                     return @{
                         Id = '2c8bd6a5-9f2f-4c07-9d64-5a4a1a2d3b7e'
                         DisplayName = 'SecondRootCertificate'
@@ -377,8 +394,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should post the added root certificate reference by identifier' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationWiredNetworkPolicyWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -Exactly 1 -ParameterFilter {
                     $Method -eq 'POST' -and $Body -like "*2c8bd6a5-9f2f-4c07-9d64-5a4a1a2d3b7e*"
+                }
+                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ModuleName 'M365DSCIntuneUtil' -Exactly 1 -ParameterFilter {
+                    $Method -eq 'DELETE' -and $Uri -like '*/secondaryIdentityCertificateForClientAuthentication/$ref*'
                 }
             }
         }
