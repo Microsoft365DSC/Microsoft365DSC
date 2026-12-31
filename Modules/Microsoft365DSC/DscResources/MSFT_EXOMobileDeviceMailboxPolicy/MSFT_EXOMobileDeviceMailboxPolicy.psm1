@@ -290,7 +290,7 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $MobileDeviceMailboxPolicy = Get-MobileDeviceMailboxPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $MobileDeviceMailboxPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-MobileDeviceMailboxPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $MobileDeviceMailboxPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"

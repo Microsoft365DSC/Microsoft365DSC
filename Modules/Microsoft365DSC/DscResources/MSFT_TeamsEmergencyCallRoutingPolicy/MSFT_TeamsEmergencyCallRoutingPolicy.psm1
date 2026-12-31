@@ -84,8 +84,7 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $policy = Get-CsTeamsEmergencyCallRoutingPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsEmergencyCallRoutingPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

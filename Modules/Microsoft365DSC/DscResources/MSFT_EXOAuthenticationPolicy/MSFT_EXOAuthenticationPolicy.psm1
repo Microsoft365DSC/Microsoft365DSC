@@ -116,7 +116,7 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $AuthenticationPolicy = Get-AuthenticationPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $AuthenticationPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-AuthenticationPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $AuthenticationPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Authentication Policy with Identity {$($this.Identity)}"

@@ -507,7 +507,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $OwaMailboxPolicy = Get-OwaMailboxPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $OwaMailboxPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-OwaMailboxPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $OwaMailboxPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"

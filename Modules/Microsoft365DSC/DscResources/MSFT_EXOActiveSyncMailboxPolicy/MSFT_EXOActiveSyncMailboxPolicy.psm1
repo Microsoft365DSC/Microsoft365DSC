@@ -294,7 +294,7 @@ class EXOActiveSyncMailboxPolicy : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-MobileDeviceMailboxPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-MobileDeviceMailboxPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $instance)
                 {

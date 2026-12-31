@@ -258,7 +258,7 @@ class EXOMailUser : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $mailUser = Get-MailUser -Identity $this.MicrosoftOnlineServicesID -ErrorAction SilentlyContinue
+                $mailUser = Invoke-M365DSCCommand -ScriptBlock { Get-MailUser -Identity $this.MicrosoftOnlineServicesID -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $mailUser)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Mail User with MicrosoftOnlineServicesID {$($this.MicrosoftOnlineServicesID)}"

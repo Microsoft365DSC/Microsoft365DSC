@@ -733,7 +733,7 @@ class EXOTransportRule : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $TransportRule = Get-TransportRule -Identity $this.Name -ErrorAction SilentlyContinue
+                $TransportRule = Invoke-M365DSCCommand -ScriptBlock { Get-TransportRule -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $TransportRule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Transport Rule with Name {$($this.Name)}"

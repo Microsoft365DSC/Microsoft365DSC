@@ -89,7 +89,7 @@ class EXOPartnerApplication : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $PartnerApplication = Get-PartnerApplication -Identity $this.Name -ErrorAction SilentlyContinue
+                $PartnerApplication = Invoke-M365DSCCommand -ScriptBlock { Get-PartnerApplication -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $PartnerApplication)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Partner Application with Name {$($this.Name)}"

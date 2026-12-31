@@ -84,7 +84,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $IntraOrganizationConnector = Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction SilentlyContinue
+                $IntraOrganizationConnector = Invoke-M365DSCCommand -ScriptBlock { Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $IntraOrganizationConnector)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Intra Organization Connector with Identity {$($this.Identity)}"
@@ -147,7 +147,7 @@ class EXOIntraOrganizationConnector : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $IntraOrganizationConnector = Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction SilentlyContinue
+        $IntraOrganizationConnector = Invoke-M365DSCCommand -ScriptBlock { Get-IntraOrganizationConnector -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $IntraOrganizationConnectorParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($IntraOrganizationConnectorParams.TargetSharingEpr -eq '')

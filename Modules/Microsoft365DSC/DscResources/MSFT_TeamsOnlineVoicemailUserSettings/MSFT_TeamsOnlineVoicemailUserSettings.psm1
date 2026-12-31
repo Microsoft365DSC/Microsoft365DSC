@@ -127,7 +127,7 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
             $nullReturn = $boundParameters
             $nullReturn.Ensure = 'Absent'
 
-            $instance = Get-CsOnlineVoicemailUserSettings -Identity $this.Identity -ErrorAction 'SilentlyContinue'
+            $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineVoicemailUserSettings -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $instance)
             {

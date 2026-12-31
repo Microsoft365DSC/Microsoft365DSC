@@ -81,7 +81,7 @@ class EXOMailboxIRMAccess : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-MailboxIRMAccess -Identity $this.Identity -User $this.User -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxIRMAccess -Identity $this.Identity -User $this.User -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Mailbox IRM Access with Identity {$($this.Identity)} and User {$($this.User)}"

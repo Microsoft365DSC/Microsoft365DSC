@@ -86,7 +86,7 @@ class EXODataAtRestEncryptionPolicy : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-M365DataAtRestEncryptionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-M365DataAtRestEncryptionPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Data at Rest Encryption Policy with Identity {$($this.Identity)}"

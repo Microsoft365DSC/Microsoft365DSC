@@ -82,11 +82,13 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $ActiveSyncDeviceAccessRule = Get-ActiveSyncDeviceAccessRule -Identity "$($this.QueryString) ($($this.Characteristic))" -ErrorAction SilentlyContinue
+                $ActiveSyncDeviceAccessRule = Invoke-M365DSCCommand -ScriptBlock {
+                    Get-ActiveSyncDeviceAccessRule -Identity "$($this.QueryString) ($($this.Characteristic))" -ErrorAction Stop
+                } -SuppressNotFoundError
                 if ($null -eq $ActiveSyncDeviceAccessRule)
                 {
                     Write-Verbose -Message 'Trying to retrieve instance by Identity'
-                    $ActiveSyncDeviceAccessRule = Get-ActiveSyncDeviceAccessRule -Identity $this.Identity -ErrorAction 'SilentlyContinue'
+                    $ActiveSyncDeviceAccessRule = Invoke-M365DSCCommand -ScriptBlock { Get-ActiveSyncDeviceAccessRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                     if ($null -eq $ActiveSyncDeviceAccessRule)
                     {

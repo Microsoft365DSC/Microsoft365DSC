@@ -72,7 +72,7 @@ class EXOMailboxAuditBypassAssociation : M365DSCResourceBase
 
                 # We need the Where-Object clause because calling the cmdlet by Identity only can retrieve similar
                 # patterns.
-                $instance = Get-MailboxAuditBypassAssociation -Identity $this.Identity.Replace("`r", '') -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxAuditBypassAssociation -Identity $this.Identity.Replace("`r", '') -ErrorAction Stop } -SuppressNotFoundError
                 $instance = $instance | Where-Object -FilterScript { $_.Identity -eq $this.Identity.Replace("`r", '') }
                 if ($null -eq $instance)
                 {

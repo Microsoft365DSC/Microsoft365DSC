@@ -80,6 +80,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-Group -MockWith {
             }
 
+            Mock -CommandName Get-Group -ParameterFilter { $Filter -eq "DisplayName -eq 'Exchange Administrator'" } -MockWith {
+                return @{
+                    WindowsEmailAddress = 'ExchangeAdministrator@contoso.com'
+                }
+            }
+
             Mock -CommandName Get-Group -ParameterFilter { $WindowsEmailAddress -eq 'ExchangeAdministrator@contoso.com' } -MockWith {
                 return @{
                     WindowsEmailAddress = 'ExchangeAdministrator@contoso.com'
@@ -141,6 +147,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'EXORoleGroup' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.Members = 'Exchange Administrator'
                 (New-M365DSCResourceInstance -ResourceName 'EXORoleGroup' -Property $testParams).Test() | Should -Be $true
             }
 

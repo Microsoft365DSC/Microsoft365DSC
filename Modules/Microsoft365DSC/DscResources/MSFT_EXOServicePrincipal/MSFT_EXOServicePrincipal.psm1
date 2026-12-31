@@ -91,7 +91,7 @@ class EXOServicePrincipal : M365DSCResourceBase
                     return $this.AsResult($nullResult)
                 }
 
-                $instance = Get-ServicePrincipal -Identity $servicePrincipal.Id -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-ServicePrincipal -Identity $servicePrincipal.Id -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Service Principal with Id {$($servicePrincipal.Id)}"

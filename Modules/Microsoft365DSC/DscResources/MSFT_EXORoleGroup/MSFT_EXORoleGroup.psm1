@@ -87,7 +87,7 @@ class EXORoleGroup : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $RoleGroup = Get-RoleGroup -Filter "Name -eq '$($this.Name -replace "'", "''")'" -ErrorAction SilentlyContinue
+                $RoleGroup = Invoke-M365DSCCommand -ScriptBlock { Get-RoleGroup -Filter "Name -eq '$($this.Name -replace "'", "''")'" -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $RoleGroup)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Role Group with Name {$($this.Name)}"
@@ -291,18 +291,18 @@ class EXORoleGroup : M365DSCResourceBase
                     $newMembersValue = @()
                     foreach ($member in $DesiredValues.Members)
                     {
-                        $group = Get-Group -Filter "DisplayName eq '$($member -replace "'", "''")'" -ErrorAction 'SilentlyContinue'
-                        if ($null -ne $group -and $null -ne $group.PrimarySmtpAddress)
+                        $group = Invoke-M365DSCCommand -ScriptBlock { Get-Group -Filter "DisplayName -eq '$($member -replace "'", "''")'" -ErrorAction Stop } -SuppressNotFoundError
+                        if (-not [System.String]::IsNullOrEmpty($group.PrimarySmtpAddress))
                         {
                             $newMembersValue += $group.PrimarySmtpAddress
                         }
-                        elseif ($null -ne $group -and $null -ne $group.WindowsEmailAddress)
+                        elseif (-not [System.String]::IsNullOrEmpty($group.WindowsEmailAddress))
                         {
                             $newMembersValue += $group.WindowsEmailAddress
                         }
                         else
                         {
-                            $user = Get-User -Identity $member -ErrorAction 'SilentlyContinue'
+                            $user = Invoke-M365DSCCommand -ScriptBlock { Get-User -Identity $member -ErrorAction Stop } -SuppressNotFoundError
                             if ($null -ne $user)
                             {
                                 if ($member.Contains('@'))

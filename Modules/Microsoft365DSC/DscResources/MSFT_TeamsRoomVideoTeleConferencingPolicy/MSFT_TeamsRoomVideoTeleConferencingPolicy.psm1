@@ -102,8 +102,7 @@ class TeamsRoomVideoTeleConferencingPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsTeamsRoomVideoTeleConferencingPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsRoomVideoTeleConferencingPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

@@ -101,14 +101,14 @@ class EXOMessageClassification : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $MessageClassification = Get-MessageClassification -Identity $this.Identity -ErrorAction SilentlyContinue
+                $MessageClassification = Invoke-M365DSCCommand -ScriptBlock { Get-MessageClassification -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $MessageClassification)
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
                     {
                         Write-Verbose -Message "Couldn't retrieve Message Classification policy by Id {$($this.Identity)}. Trying by DisplayName."
-                        $MessageClassification = Get-MessageClassification -Identity $this.DisplayName -ErrorAction SilentlyContinue
+                        $MessageClassification = Invoke-M365DSCCommand -ScriptBlock { Get-MessageClassification -Identity $this.DisplayName -ErrorAction Stop } -SuppressNotFoundError
                     }
                     if ($null -eq $MessageClassification)
                     {
@@ -162,7 +162,7 @@ class EXOMessageClassification : M365DSCResourceBase
 
         Write-Verbose -Message "Setting configuration of the Exchange Online Message Classification with Identity {$($this.Identity)}"
 
-        $MessageClassification = Get-MessageClassification -Identity $this.Identity -ErrorAction SilentlyContinue
+        $MessageClassification = Invoke-M365DSCCommand -ScriptBlock { Get-MessageClassification -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $messageClassificationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $MessageClassification)

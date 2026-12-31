@@ -94,7 +94,7 @@ class EXOAvailabilityConfig : M365DSCResourceBase
             $orgWideAccountValue = $availabilityConfig.OrgWideAccount
             if ($null -ne $availabilityConfig -and -not [System.String]::IsNullOrEmpty($orgWideAccountValue) -and [System.Guid]::TryParse($orgWideAccountValue, [ref][System.Guid]::Empty))
             {
-                $user = Get-User -Identity $orgWideAccountValue -ErrorAction SilentlyContinue
+                $user = Invoke-M365DSCCommand -ScriptBlock { Get-User -Identity $orgWideAccountValue -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -ne $user)
                 {
                     $orgWideAccountValue = $user.UserPrincipalName

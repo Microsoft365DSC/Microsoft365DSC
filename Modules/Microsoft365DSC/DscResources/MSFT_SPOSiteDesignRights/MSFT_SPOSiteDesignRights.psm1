@@ -83,7 +83,7 @@ class SPOSiteDesignRights : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting Site Design Rights for $($this.SiteDesignTitle)"
-                $siteDesign = Get-PnPSiteDesign -Identity $this.SiteDesignTitle -ErrorAction SilentlyContinue
+                $siteDesign = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesign -Identity $this.SiteDesignTitle -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $siteDesign)
                 {
                     Write-Verbose -Message "Site Design with title $($this.SiteDesignTitle) doesn't exist in tenant"
@@ -97,8 +97,8 @@ class SPOSiteDesignRights : M365DSCResourceBase
 
             Write-Verbose -Message "Site Design ID is $($siteDesign.Id)"
 
-            $siteDesignRights = Get-PnPSiteDesignRights -Identity $siteDesign.Id -ErrorAction SilentlyContinue | `
-                    Where-Object -FilterScript { $_.Rights -eq $this.Rights }
+            $allSiteDesignRights = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesignRights -Identity $siteDesign.Id -ErrorAction Stop } -SuppressNotFoundError
+            $siteDesignRights = $allSiteDesignRights | Where-Object -Property Rights -EQ -Value $this.Rights
 
             if ($null -eq $siteDesignRights)
             {
@@ -147,7 +147,7 @@ class SPOSiteDesignRights : M365DSCResourceBase
 
         $null = $this.Connect('PNP')
 
-        $cursiteDesign = Get-PnPSiteDesign -Identity $this.SiteDesignTitle -ErrorAction SilentlyContinue
+        $cursiteDesign = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesign -Identity $this.SiteDesignTitle -ErrorAction Stop } -SuppressNotFoundError
         if ($null -eq $cursiteDesign)
         {
             if ($this.Ensure -eq 'Absent')

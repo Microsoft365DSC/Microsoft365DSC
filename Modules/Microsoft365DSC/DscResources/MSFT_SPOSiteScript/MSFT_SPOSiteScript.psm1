@@ -94,7 +94,7 @@ class SPOSiteScript : M365DSCResourceBase
 
                 if ($null -eq $SiteScript)
                 {
-                    $SiteScript = Get-PnPSiteScript -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.Title -eq $this.Title } | Select-Object -First 1
+                    $SiteScript = Get-PnPSiteScript -ErrorAction Stop | Where-Object -Property Title -EQ -Value $this.Title | Select-Object -First 1
 
                     # No script was returned
                     if ($null -eq $SiteScript)
@@ -111,7 +111,7 @@ class SPOSiteScript : M365DSCResourceBase
             }
             else
             {
-                $SiteScript = Get-PnPSiteScript -Identity $this.ExportedInstance.Id -ErrorAction SilentlyContinue
+                $SiteScript = Get-PnPSiteScript -Identity $this.ExportedInstance.Id -ErrorAction Stop
             }
             ##### End of Check
 

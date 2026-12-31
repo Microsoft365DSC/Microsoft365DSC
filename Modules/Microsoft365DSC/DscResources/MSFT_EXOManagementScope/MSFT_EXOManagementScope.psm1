@@ -86,7 +86,7 @@ class EXOManagementScope : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $ManagementScope = Get-ManagementScope -Identity $this.Identity -ErrorAction SilentlyContinue
+                $ManagementScope = Invoke-M365DSCCommand -ScriptBlock { Get-ManagementScope -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $ManagementScope)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Management Scope with Identity {$($this.Identity)}"

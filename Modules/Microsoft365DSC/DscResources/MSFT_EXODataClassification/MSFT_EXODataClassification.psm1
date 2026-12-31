@@ -88,7 +88,7 @@ class EXODataClassification : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $DataClassification = Get-DataClassification -Identity $this.Identity -ErrorAction SilentlyContinue
+                $DataClassification = Invoke-M365DSCCommand -ScriptBlock { Get-DataClassification -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $DataClassification)
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.Name))
@@ -154,7 +154,7 @@ class EXODataClassification : M365DSCResourceBase
 
         $this.AddTelemetry('Set')
 
-        $DataClassification = Get-DataClassification -Identity $this.Identity -ErrorAction SilentlyContinue
+        $DataClassification = Invoke-M365DSCCommand -ScriptBlock { Get-DataClassification -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $DataClassificationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $DataClassification)

@@ -82,7 +82,7 @@ class TeamsTenantTrustedIPAddress : M365DSCResourceBase
                 $nullResult.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting instance {$($this.Identity)}"
-                $instance = Get-CsTenantTrustedIPAddress -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTenantTrustedIPAddress -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

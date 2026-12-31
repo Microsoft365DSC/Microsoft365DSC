@@ -93,7 +93,7 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $SafeAttachmentPolicy = Get-SafeAttachmentPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $SafeAttachmentPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-SafeAttachmentPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $SafeAttachmentPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Safe Attachment Policy with Identity {$($this.Identity)}"
@@ -146,7 +146,7 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
         $SafeAttachmentPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $SafeAttachmentPolicyParams.Remove('TenantId') | Out-Null
 
-        $SafeAttachmentPolicy = Get-SafeAttachmentPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+        $SafeAttachmentPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-SafeAttachmentPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         if ($this.Ensure -eq 'Present')
         {
             if ($this.Redirect -eq $true)

@@ -77,7 +77,7 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
                     IsSingleInstance = 'Yes'
                 }
 
-                $AtpPolicyForO365 = Get-AtpPolicyForO365 -Identity 'Default' -ErrorAction SilentlyContinue
+                $AtpPolicyForO365 = Invoke-M365DSCCommand -ScriptBlock { Get-AtpPolicyForO365 -Identity 'Default' -ErrorAction Stop } -SuppressNotFoundError
                 if (-not $AtpPolicyForO365)
                 {
                     Write-Verbose -Message 'Could not find the Exchange Online ATP Policy for Microsoft 365'

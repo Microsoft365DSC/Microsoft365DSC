@@ -103,7 +103,7 @@ class SPOSiteDesign : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting Site Design for $($this.Title)"
-                $siteDesign = Get-PnPSiteDesign -Identity $this.Title -ErrorAction SilentlyContinue
+                $siteDesign = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesign -Identity $this.Title -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {
@@ -117,9 +117,10 @@ class SPOSiteDesign : M365DSCResourceBase
             }
 
             $scriptTitles = @()
+            $siteScripts = Get-PnPSiteScript -ErrorAction Stop
             foreach ($scriptId in $siteDesign.SiteScriptIds)
             {
-                $siteScript = Get-PnPSiteScript -Identity $scriptId -ErrorAction SilentlyContinue
+                $siteScript = $siteScripts | Where-Object -Property Id -EQ -Value $scriptId
 
                 if ($null -ne $siteScript)
                 {
@@ -201,7 +202,7 @@ class SPOSiteDesign : M365DSCResourceBase
         }
         elseif (($curSiteDesign.Ensure -eq 'Present' -and 'Present' -eq $this.Ensure))
         {
-            $siteDesign = Get-PnPSiteDesign -Identity $this.Title -ErrorAction SilentlyContinue
+            $siteDesign = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesign -Identity $this.Title -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $siteDesign)
             {
                 Write-Verbose -Message "Updating current site design $($this.Title)"
@@ -210,7 +211,7 @@ class SPOSiteDesign : M365DSCResourceBase
         }
         elseif (($this.Ensure -eq 'Absent' -and $curSiteDesign.Ensure -eq 'Present'))
         {
-            $siteDesign = Get-PnPSiteDesign -Identity $this.Title -ErrorAction SilentlyContinue
+            $siteDesign = Invoke-M365DSCCommand -ScriptBlock { Get-PnPSiteDesign -Identity $this.Title -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $siteDesign)
             {
                 Write-Verbose -Message "Removing site design $($this.Title)"

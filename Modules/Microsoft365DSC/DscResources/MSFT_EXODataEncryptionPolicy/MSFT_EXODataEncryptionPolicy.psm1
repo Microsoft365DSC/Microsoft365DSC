@@ -92,7 +92,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $DataEncryptionPolicy = Get-DataEncryptionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $DataEncryptionPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-DataEncryptionPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $DataEncryptionPolicy)
                 {
@@ -145,7 +145,7 @@ class EXODataEncryptionPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $DataEncryptionPolicy = Get-DataEncryptionPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+        $DataEncryptionPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-DataEncryptionPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $DataEncryptionPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $DataEncryptionPolicy)

@@ -327,7 +327,7 @@ class SPOSite : M365DSCResourceBase
 
                 Write-Verbose -Message "Getting site collection $($this.Url)"
 
-                $site = Get-PnPTenantSite -Identity $this.Url -ErrorAction 'SilentlyContinue'
+                $site = Invoke-M365DSCCommand -ScriptBlock { Get-PnPTenantSite -Identity $this.Url -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $site)
                 {
                     Write-Verbose -Message "Could not find the SharePoint Online Site with Url {$($this.Url)}"

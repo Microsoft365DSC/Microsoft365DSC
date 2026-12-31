@@ -91,7 +91,7 @@ class TeamsChannel : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($this.GroupId))
                 {
-                    $team = Get-Team -GroupId $this.GroupId -ErrorAction 'SilentlyContinue'
+                    $team = Invoke-M365DSCCommand -ScriptBlock { Get-Team -GroupId $this.GroupId -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 if ($null -eq $team)
@@ -107,10 +107,8 @@ class TeamsChannel : M365DSCResourceBase
 
                 Write-Verbose -Message "Retrieve team GroupId: $($team.GroupId)"
 
-                $channel = Get-TeamChannel -GroupId $team.GroupId `
-                    -ErrorAction SilentlyContinue | Where-Object -FilterScript {
-                        $_.DisplayName -eq $this.DisplayName
-                    }
+                $channels = Invoke-M365DSCCommand -ScriptBlock { Get-TeamChannel -GroupId $team.GroupId -ErrorAction Stop } -SuppressNotFoundError
+                $channel = $channels | Where-Object -Property DisplayName -EQ -Value $this.DisplayName
 
                 # Current channel doesnt exist and trying to rename throw an error
                 if (($null -eq $channel) -and $this.GetBoundParameters().ContainsKey('NewDisplayName'))

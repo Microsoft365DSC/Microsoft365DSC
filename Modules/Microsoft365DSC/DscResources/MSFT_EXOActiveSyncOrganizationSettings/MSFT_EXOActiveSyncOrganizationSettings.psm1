@@ -95,7 +95,7 @@ class EXOActiveSyncOrganizationSettings : M365DSCResourceBase
                 $this.AddTelemetry('Get')
                 #endregion
 
-                $activeSyncOrganizationSettings = Get-ActiveSyncOrganizationSettings -ErrorAction SilentlyContinue
+                $activeSyncOrganizationSettings = Get-ActiveSyncOrganizationSettings -ErrorAction Stop
 
                 if ($null -eq $activeSyncOrganizationSettings)
                 {

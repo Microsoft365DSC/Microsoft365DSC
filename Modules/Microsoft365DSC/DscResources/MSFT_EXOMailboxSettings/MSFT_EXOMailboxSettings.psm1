@@ -323,7 +323,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                     DisplayName = $this.DisplayName
                 }
 
-                $mailboxInfo = Get-Mailbox -Identity $this.DisplayName -ErrorAction SilentlyContinue
+                $mailboxInfo = Invoke-M365DSCCommand -ScriptBlock { Get-Mailbox -Identity $this.DisplayName -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {
@@ -334,7 +334,7 @@ class EXOMailboxSettings : M365DSCResourceBase
             }
 
 
-            $mailboxSettings = Get-MailboxRegionalConfiguration -Identity $this.DisplayName -ErrorAction SilentlyContinue
+            $mailboxSettings = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxRegionalConfiguration -Identity $this.DisplayName -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $mailboxSettings -or $null -eq $mailboxInfo)
             {
                 Write-Verbose -Message "Could not find the Exchange Online Mailbox Settings with DisplayName {$($this.DisplayName)}"

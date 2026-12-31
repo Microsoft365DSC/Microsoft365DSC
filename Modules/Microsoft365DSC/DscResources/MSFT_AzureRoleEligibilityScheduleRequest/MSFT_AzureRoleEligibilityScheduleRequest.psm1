@@ -113,13 +113,14 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 if ($null -eq $this.ResourceCache['AllSchedules'])
                 {
                     Write-Verbose -Message "Retrieving all role eligibility schedules in scope {$($this.DirectoryScopeId)}"
-                    $this.ResourceCache['AllSchedules'] = Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId `
-                        -ErrorAction SilentlyContinue
+                    $this.ResourceCache['AllSchedules'] = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
                 if ($null -eq $this.ResourceCache['RoleDefinitions'])
                 {
                     $this.ResourceCache['RoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
-                    $allRoleDefinitions = Get-AzRoleDefinition -ErrorAction SilentlyContinue
+                    $allRoleDefinitions = Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -ErrorAction Stop } -SuppressNotFoundError
                     foreach ($singleRoleDefinition in $allRoleDefinitions)
                     {
                         $this.ResourceCache['RoleDefinitions'].Add($singleRoleDefinition.Id, $singleRoleDefinition)
@@ -158,17 +159,19 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 if ($this.PrincipalType -eq 'User')
                 {
                     Write-Verbose -Message "Retrieving Principal by UserPrincipalName {$($this.Principal)}"
-                    $PrincipalInstance = Get-AzADUser -UserPrincipalName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue
+                    $PrincipalInstance = Invoke-M365DSCCommand -ScriptBlock { Get-AzADUser -UserPrincipalName ($this.Principal -replace "'", "''") -ErrorAction Stop } -SuppressNotFoundError
                 }
                 elseif ($this.PrincipalType -eq 'Group')
                 {
                     Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-                    $PrincipalInstance = Get-AzADGroup -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue
+                    $PrincipalInstance = Invoke-M365DSCCommand -ScriptBlock { Get-AzADGroup -DisplayName ($this.Principal -replace "'", "''") -ErrorAction Stop } -SuppressNotFoundError
                 }
                 else
                 {
                     Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-                    $PrincipalInstance = Get-AzADServicePrincipal -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue
+                    $PrincipalInstance = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-AzADServicePrincipal -DisplayName ($this.Principal -replace "'", "''") -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
                 if ($null -ne $PrincipalInstance)
                 {
@@ -206,7 +209,9 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 {
                     # Lookup in Azure - can be the case if a role was created in this configuration run
                     Write-Verbose -Message "No cached schedules found, fetching with principalId, roleDefinitionId and directoryScopeId"
-                    $requests = Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId -Filter "principalId eq '$($PrincipalInstance.Id)'" -ErrorAction SilentlyContinue
+                    $requests = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId -Filter "principalId eq '$($PrincipalInstance.Id)'" -ErrorAction Stop
+                    } -SuppressNotFoundError
                     $requests = $requests | Where-Object -FilterScript {
                         $null -ne $_.RoleDefinitionId -and
                         $_.RoleDefinitionId.Split('/')[-1] -eq $roleDefinitionId -and
@@ -224,7 +229,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                         $roleEntry = $this.ResourceCache['RoleDefinitions'][$roleDefinitionId]
                         if ($null -eq $roleEntry)
                         {
-                            $roleEntry = Get-AzRoleDefinition -Id $roleDefinitionId -ErrorAction SilentlyContinue
+                            $roleEntry = Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -Id $roleDefinitionId -ErrorAction Stop } -SuppressNotFoundError
                         }
                         if ($roleEntry.Name -eq $this.RoleDefinition)
                         {
@@ -235,7 +240,9 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                             }
                             # The TemplateId is the id of the custom role definition
                             Write-Verbose -Message "Fetching schedules for custom role definition with RoleDefinitionId {$roleDefinitionId}"
-                            $requests = Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId -Filter "principalId eq '$($PrincipalInstance.Id)'" -ErrorAction SilentlyContinue
+                            $requests = Invoke-M365DSCCommand -ScriptBlock {
+                                Get-AzRoleEligibilitySchedule -Scope $this.DirectoryScopeId -Filter "principalId eq '$($PrincipalInstance.Id)'" -ErrorAction Stop
+                            } -SuppressNotFoundError
                             $requests = $requests | Where-Object -FilterScript {
                                 $null -ne $_.RoleDefinitionId -and
                                 $_.RoleDefinitionId.Split('/')[-1] -eq $roleDefinitionId -and
@@ -343,17 +350,19 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
         if ($this.PrincipalType -eq 'User')
         {
             Write-Verbose -Message "Retrieving Principal by UserPrincipalName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADUser -UserPrincipalName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            [Array]$PrincipalIdValue = (Invoke-M365DSCCommand -ScriptBlock { Get-AzADUser -UserPrincipalName ($this.Principal -replace "'", "''") -ErrorAction Stop } -SuppressNotFoundError).Id
         }
         elseif ($this.PrincipalType -eq 'Group')
         {
             Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADGroup -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            [Array]$PrincipalIdValue = (Invoke-M365DSCCommand -ScriptBlock { Get-AzADGroup -DisplayName ($this.Principal -replace "'", "''") -ErrorAction Stop } -SuppressNotFoundError).Id
         }
         elseif ($this.PrincipalType -eq 'ServicePrincipal')
         {
             Write-Verbose -Message "Retrieving Principal by DisplayName {$($this.Principal)}"
-            [Array]$PrincipalIdValue = (Get-AzADServicePrincipal -DisplayName ($this.Principal -replace "'", "''") -ErrorAction SilentlyContinue).Id
+            [Array]$PrincipalIdValue = (Invoke-M365DSCCommand -ScriptBlock {
+                Get-AzADServicePrincipal -DisplayName ($this.Principal -replace "'", "''") -ErrorAction Stop
+            } -SuppressNotFoundError).Id
         }
 
         if ($null -eq $PrincipalIdValue)
@@ -365,7 +374,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             throw "Multiple Principal with ID {$($this.Principal)} of type {$($this.PrincipalType)} were found. Cannot create schedule."
         }
 
-        $RoleDefinitionIdValue = (Get-AzRoleDefinition -Name ($this.RoleDefinition -replace "'", "''") -ErrorAction SilentlyContinue).Id
+        $RoleDefinitionIdValue = (Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -Name ($this.RoleDefinition -replace "'", "''") -ErrorAction Stop } -SuppressNotFoundError).Id
         if ($null -eq $RoleDefinitionIdValue)
         {
             throw "Couldn't find Role Definition {$($this.RoleDefinition)}"
@@ -475,7 +484,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
 
             # Determine tenant root management group ID
             $TenantRootGroupId = $null
-            $TenantInfo = Get-AzTenant -ErrorAction SilentlyContinue
+            $TenantInfo = Invoke-M365DSCCommand -ScriptBlock { Get-AzTenant -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $TenantInfo -and $null -ne $TenantInfo.TenantRootGroupId)
             {
                 $TenantRootGroupId = $TenantInfo.TenantRootGroupId
@@ -558,7 +567,7 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
             if ($null -eq $this.ResourceCache['RoleDefinitions'])
             {
                 $this.ResourceCache['RoleDefinitions'] = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
-                $roleDefinitions = Get-AzRoleDefinition -ErrorAction SilentlyContinue
+                $roleDefinitions = Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -ErrorAction Stop } -SuppressNotFoundError
                 foreach ($currentRoleDefinition in $roleDefinitions)
                 {
                     $this.ResourceCache['RoleDefinitions'].Add($currentRoleDefinition.Id, $currentRoleDefinition)
@@ -581,15 +590,15 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 {
                     if ($requestPrincipalType -eq 'User')
                     {
-                        $principalInfo = Get-AzADUser -ObjectId $request.PrincipalId -ErrorAction SilentlyContinue
+                        $principalInfo = Invoke-M365DSCCommand -ScriptBlock { Get-AzADUser -ObjectId $request.PrincipalId -ErrorAction Stop } -SuppressNotFoundError
                     }
                     elseif ($requestPrincipalType -eq 'Group')
                     {
-                        $principalInfo = Get-AzADGroup -ObjectId $request.PrincipalId -ErrorAction SilentlyContinue
+                        $principalInfo = Invoke-M365DSCCommand -ScriptBlock { Get-AzADGroup -ObjectId $request.PrincipalId -ErrorAction Stop } -SuppressNotFoundError
                     }
                     else
                     {
-                        $principalInfo = Get-AzADServicePrincipal -ObjectId $request.PrincipalId -ErrorAction SilentlyContinue
+                        $principalInfo = Invoke-M365DSCCommand -ScriptBlock { Get-AzADServicePrincipal -ObjectId $request.PrincipalId -ErrorAction Stop } -SuppressNotFoundError
                     }
                     if ($null -ne $principalInfo)
                     {
@@ -616,8 +625,9 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
                 $currentRoleDefinition = $this.ResourceCache['RoleDefinitions'][$roleDefinitionGuid]
                 if ($null -eq $currentRoleDefinition)
                 {
-                    $currentRoleDefinition = Get-AzRoleDefinition -Id $roleDefinitionGuid -Scope $request.Scope `
-                        -ErrorAction SilentlyContinue
+                    $currentRoleDefinition = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-AzRoleDefinition -Id $roleDefinitionGuid -Scope $request.Scope -ErrorAction Stop
+                    } -SuppressNotFoundError
                     $this.ResourceCache['RoleDefinitions'][$roleDefinitionGuid] = $currentRoleDefinition
                 }
                 $Params = @{

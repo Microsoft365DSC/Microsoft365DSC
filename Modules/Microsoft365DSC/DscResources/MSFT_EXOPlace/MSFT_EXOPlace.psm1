@@ -156,7 +156,7 @@ class EXOPlace : M365DSCResourceBase
                 $nullReturn = $boundParameters
                 $nullReturn.Ensure = 'Absent'
 
-                $place = Get-Place -Identity $this.Identity -ErrorAction SilentlyContinue
+                $place = Invoke-M365DSCCommand -ScriptBlock { Get-Place -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $place)
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))
@@ -165,7 +165,7 @@ class EXOPlace : M365DSCResourceBase
                         $place = Get-Place -ResultSize 'Unlimited' | Where-Object -FilterScript { $_.DisplayName -eq $this.DisplayName }
                         if ($null -ne $place)
                         {
-                            $place = Get-Place -Identity $place.Identity -ErrorAction SilentlyContinue
+                            $place = Invoke-M365DSCCommand -ScriptBlock { Get-Place -Identity $place.Identity -ErrorAction Stop } -SuppressNotFoundError
                         }
                     }
 

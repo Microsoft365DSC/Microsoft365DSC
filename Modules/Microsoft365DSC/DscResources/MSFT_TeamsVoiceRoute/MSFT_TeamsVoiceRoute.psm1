@@ -97,7 +97,7 @@ class TeamsVoiceRoute : M365DSCResourceBase
                     Ensure   = 'Absent'
                 }
 
-                $route = Get-CsOnlineVoiceRoute -Identity $this.Identity -ErrorAction 'SilentlyContinue'
+                $route = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineVoiceRoute -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

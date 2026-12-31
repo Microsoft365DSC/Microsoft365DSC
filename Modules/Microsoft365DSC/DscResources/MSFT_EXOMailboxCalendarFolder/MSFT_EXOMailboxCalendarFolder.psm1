@@ -107,7 +107,7 @@ class EXOMailboxCalendarFolder : M365DSCResourceBase
                 $userInfo = Get-User -Identity $IdentityParts[0]
             }
             $IdentityValue = $userInfo.UserPrincipalName + ':' + $IdentityParts[1]
-            $folder = Get-MailboxCalendarFolder -Identity $this.Identity -ErrorAction SilentlyContinue
+            $folder = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxCalendarFolder -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $folder)
             {

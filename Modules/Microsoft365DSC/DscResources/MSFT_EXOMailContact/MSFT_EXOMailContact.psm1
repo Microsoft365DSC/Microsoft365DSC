@@ -358,7 +358,7 @@ class EXOMailContact : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $contact = Get-MailContact -Identity $this.Name -ErrorAction SilentlyContinue
+                $contact = Invoke-M365DSCCommand -ScriptBlock { Get-MailContact -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $contact)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Mail Contact with Name {$($this.Name)}"
@@ -379,7 +379,7 @@ class EXOMailContact : M365DSCResourceBase
             }
             if ($null -eq $contactDetails)
             {
-                $contactDetails = Get-Contact -Identity ([System.String]$contact.Identity) -ErrorAction SilentlyContinue
+                $contactDetails = Invoke-M365DSCCommand -ScriptBlock { Get-Contact -Identity ([System.String]$contact.Identity) -ErrorAction Stop } -SuppressNotFoundError
             }
 
             $mailTipTranslationsValue = @()

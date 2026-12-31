@@ -71,7 +71,7 @@ class EXOArcConfig : M365DSCResourceBase
                     IsSingleInstance = 'Yes'
                 }
 
-                $ArcConfigSettings = Get-ArcConfig -ErrorAction SilentlyContinue
+                $ArcConfigSettings = Invoke-M365DSCCommand -ScriptBlock { Get-ArcConfig -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $ArcConfigSettings)
                 {
                     Write-Verbose -Message 'Could not find the Exchange Online Arc Config'

@@ -214,8 +214,7 @@ class TeamsVoiceApplicationsPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsTeamsVoiceApplicationsPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsVoiceApplicationsPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

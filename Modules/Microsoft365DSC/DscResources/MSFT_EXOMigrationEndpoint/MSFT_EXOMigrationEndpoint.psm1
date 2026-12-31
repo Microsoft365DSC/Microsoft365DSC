@@ -140,7 +140,7 @@ class EXOMigrationEndpoint : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $migrationEndpoint = Get-MigrationEndpoint -Identity $this.Identity -ErrorAction SilentlyContinue
+                $migrationEndpoint = Invoke-M365DSCCommand -ScriptBlock { Get-MigrationEndpoint -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $migrationEndpoint)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"

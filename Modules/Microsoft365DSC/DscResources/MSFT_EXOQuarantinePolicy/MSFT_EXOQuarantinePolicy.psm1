@@ -123,11 +123,11 @@ class EXOQuarantinePolicy : M365DSCResourceBase
 
                 if ($this.QuarantinePolicyType -eq 'GlobalQuarantineTag')
                 {
-                    $QuarantinePolicy = Get-QuarantinePolicy -QuarantinePolicyType GlobalQuarantinePolicy -ErrorAction SilentlyContinue
+                    $QuarantinePolicy = Invoke-M365DSCCommand -ScriptBlock { Get-QuarantinePolicy -QuarantinePolicyType GlobalQuarantinePolicy -ErrorAction Stop } -SuppressNotFoundError
                 }
                 else
                 {
-                    $QuarantinePolicy = Get-QuarantinePolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                    $QuarantinePolicy = Invoke-M365DSCCommand -ScriptBlock { Get-QuarantinePolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 }
                 if ($null -eq $QuarantinePolicy)
                 {
@@ -287,7 +287,7 @@ class EXOQuarantinePolicy : M365DSCResourceBase
         }
         else
         {
-            $QuarantinePolicy = Get-QuarantinePolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+            $QuarantinePolicy = Invoke-M365DSCCommand -ScriptBlock { Get-QuarantinePolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         }
         $QuarantinePolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $QuarantinePolicyParams.Remove('QuarantinePolicyType') | Out-Null

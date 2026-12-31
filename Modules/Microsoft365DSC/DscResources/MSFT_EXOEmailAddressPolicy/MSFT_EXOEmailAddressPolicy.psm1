@@ -85,7 +85,7 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $EmailAddressPolicy = Get-EmailAddressPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $EmailAddressPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-EmailAddressPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $EmailAddressPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Email Address Policy with Name {$($this.Name)}"

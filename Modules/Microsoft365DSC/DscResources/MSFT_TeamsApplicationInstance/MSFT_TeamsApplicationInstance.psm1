@@ -80,7 +80,7 @@ class TeamsApplicationInstance : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-CsOnlineApplicationInstance -Identity $this.UserPrincipalName -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineApplicationInstance -Identity $this.UserPrincipalName -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

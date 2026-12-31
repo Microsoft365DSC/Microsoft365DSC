@@ -77,8 +77,7 @@ class TeamsVoiceRoutingPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $policy = Get-CsOnlineVoiceRoutingPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineVoiceRoutingPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'

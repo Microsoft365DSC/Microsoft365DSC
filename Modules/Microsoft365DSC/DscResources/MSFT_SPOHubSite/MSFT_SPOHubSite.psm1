@@ -111,7 +111,7 @@ class SPOHubSite : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting hub site collection $($this.Url)"
-                $site = Get-PnPTenantSite -Identity $this.Url -ErrorAction SilentlyContinue
+                $site = Invoke-M365DSCCommand -ScriptBlock { Get-PnPTenantSite -Identity $this.Url -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $site)
                 {
                     Write-Verbose -Message "Could not find the SharePoint Online Hub Site with Url {$($this.Url)}"

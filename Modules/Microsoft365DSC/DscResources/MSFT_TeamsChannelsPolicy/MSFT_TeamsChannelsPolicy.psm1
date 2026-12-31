@@ -148,8 +148,7 @@ class TeamsChannelsPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $policy = Get-CsTeamsChannelsPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsChannelsPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

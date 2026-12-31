@@ -488,9 +488,14 @@ BeforeDiscovery {
         {
             $localFunctions = @($topLevelFunctions | ForEach-Object -Process { $_.Name })
 
+            $outerBlockEnd = 0
             foreach ($block in $methods['GetCompareParameters'].Body.FindAll({
                         param($a) $a -is [System.Management.Automation.Language.ScriptBlockExpressionAst] }, $true))
             {
+                # The guard of the outer scriptblock also covers a nested one
+                if ($block.Extent.EndOffset -le $outerBlockEnd) { continue }
+                $outerBlockEnd = $block.Extent.EndOffset
+
                 $guard = @($block.FindAll({
                             param($a) $a -is [System.Management.Automation.Language.IfStatementAst] -and
                             $a.Clauses[0].Item1.Extent.Text -match 'IsReportContext' -and

@@ -78,7 +78,7 @@ class EXOManagementRoleEntry : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $roleEntry = Get-ManagementRoleEntry -Identity $this.Identity -ResultSize 'Unlimited' -ErrorAction SilentlyContinue
+                $roleEntry = Invoke-M365DSCCommand -ScriptBlock { Get-ManagementRoleEntry -Identity $this.Identity -ResultSize 'Unlimited' -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $roleEntry)
                 {

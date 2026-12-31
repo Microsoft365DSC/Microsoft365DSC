@@ -107,7 +107,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $HostedContentFilterRule = Get-HostedContentFilterRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $HostedContentFilterRule = Invoke-M365DSCCommand -ScriptBlock { Get-HostedContentFilterRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $HostedContentFilterRule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Hosted Content Filter Rule with Identity {$($this.Identity)}"
@@ -178,7 +178,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
         {
             $createParameters = $boundParameters
             # Make sure that the associated Policy exists;
-            $AssociatedPolicy = Get-HostedContentFilterPolicy -Identity $this.HostedContentFilterPolicy -ErrorAction 'SilentlyContinue'
+            $AssociatedPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-HostedContentFilterPolicy -Identity $this.HostedContentFilterPolicy -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $AssociatedPolicy)
             {
                 throw "Error attempting to create EXOHostedContentFilterRule {$($this.Identity)}. The specified HostedContentFilterPolicy " + `
@@ -201,7 +201,7 @@ class EXOHostedContentFilterRule : M365DSCResourceBase
         {
             $updateParameters = $boundParameters
             # Make sure that the associated Policy exists;
-            $AssociatedPolicy = Get-HostedContentFilterPolicy -Identity $this.HostedContentFilterPolicy -ErrorAction 'SilentlyContinue'
+            $AssociatedPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-HostedContentFilterPolicy -Identity $this.HostedContentFilterPolicy -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $AssociatedPolicy)
             {
                 throw "Error attempting to create EXOHostedContentFilterRule {$($this.Identity)}. The specified HostedContentFilterPolicy " + `

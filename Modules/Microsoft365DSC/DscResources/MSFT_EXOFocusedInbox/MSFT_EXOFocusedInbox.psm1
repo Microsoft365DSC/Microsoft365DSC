@@ -77,7 +77,7 @@ class EXOFocusedInbox : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $mailbox = Get-Mailbox -Identity $this.Identity -ErrorAction SilentlyContinue
+                $mailbox = Invoke-M365DSCCommand -ScriptBlock { Get-Mailbox -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $mailbox)
                 {
                     Write-Verbose -Message "Mailbox with Identity $($this.Identity) not found"

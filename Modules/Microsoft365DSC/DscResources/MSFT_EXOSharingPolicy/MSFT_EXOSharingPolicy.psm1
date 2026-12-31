@@ -81,7 +81,7 @@ class EXOSharingPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $SharingPolicy = Get-SharingPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $SharingPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-SharingPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $SharingPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Sharing Policy with Name {$($this.Name)}"

@@ -156,7 +156,7 @@ class EXOGlobalAddressList : M365DSCResourceBase
                     return $this.AsResult($nullReturn)
                 }
 
-                $GlobalAddressList = Get-GlobalAddressList -Identity $this.Name -ErrorAction SilentlyContinue
+                $GlobalAddressList = Invoke-M365DSCCommand -ScriptBlock { Get-GlobalAddressList -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $GlobalAddressList)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Global Address List with Name {$($this.Name)}"

@@ -104,7 +104,7 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
                     ListType = $this.ListType
                     Entry = $this.Value
                 }
-                $instance = Get-TenantAllowBlockListItems @getParams -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-TenantAllowBlockListItems @getParams -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)}"

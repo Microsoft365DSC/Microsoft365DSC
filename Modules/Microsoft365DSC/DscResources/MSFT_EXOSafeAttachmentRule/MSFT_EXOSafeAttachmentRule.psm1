@@ -108,7 +108,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $SafeAttachmentRule = Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $SafeAttachmentRule = Invoke-M365DSCCommand -ScriptBlock { Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if (-not $SafeAttachmentRule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Safe Attachment Rule with Identity {$($this.Identity)}"
@@ -171,7 +171,7 @@ class EXOSafeAttachmentRule : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $SafeAttachmentRule = Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction SilentlyContinue
+        $SafeAttachmentRule = Invoke-M365DSCCommand -ScriptBlock { Get-SafeAttachmentRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $SafeAttachmentRuleParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $SafeAttachmentRule)

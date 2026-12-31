@@ -108,7 +108,7 @@ class EXOSweepRule : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-SweepRule -Mailbox $this.Mailbox -ErrorAction SilentlyContinue |
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-SweepRule -Mailbox $this.Mailbox -ErrorAction Stop } -SuppressNotFoundError |
                     Where-Object -Property Name -EQ $this.Name |
                     Select-Object -First 1
                 if ($null -eq $instance)

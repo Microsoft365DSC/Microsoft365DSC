@@ -86,8 +86,7 @@ class TeamsVideoInteropServiceProvider : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsVideoInteropServiceProvider -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsVideoInteropServiceProvider -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

@@ -96,7 +96,7 @@ class TeamsTargetingPolicy : M365DSCResourceBase
                 IsSingleInstance = 'Yes'
             }
 
-            $instance = Get-CsTeamsTargetingPolicy -ErrorAction SilentlyContinue
+            $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsTargetingPolicy -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $instance)
             {
                 Write-Verbose -Message 'Could not find the Teams Targeting Policy'

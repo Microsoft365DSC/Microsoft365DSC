@@ -89,7 +89,7 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($this.Identity))
                 {
-                    $instance = Get-TenantAllowBlockListSpoofItems -Identity $this.Identity -ErrorAction SilentlyContinue
+                    $instance = Invoke-M365DSCCommand -ScriptBlock { Get-TenantAllowBlockListSpoofItems -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 }
                 if ($null -eq $instance)
                 {

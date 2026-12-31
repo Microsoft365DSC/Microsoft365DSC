@@ -108,7 +108,7 @@ class EXOAntiPhishRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $AntiPhishRule = Get-AntiPhishRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $AntiPhishRule = Invoke-M365DSCCommand -ScriptBlock { Get-AntiPhishRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $AntiPhishRule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Anti Phish Rule with Identity {$($this.Identity)}"
