@@ -182,6 +182,7 @@
     'AADEntitlementManagementRoleAssignment',
     'AADEntitlementManagementSettings',
     'AADExternalIdentityPolicy',
+    'AADExternalIdUserFlow',
     'AADFeatureRolloutPolicy',
     'AADFederationConfiguration',
     'AADFilteringPolicy',

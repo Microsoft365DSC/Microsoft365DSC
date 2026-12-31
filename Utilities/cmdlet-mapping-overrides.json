@@ -384,5 +384,45 @@
       { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
       { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
     ]
+  },
+  "New-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderByRef": {
+    "Reason": "Find-MgGraphCommand reports the OData casts without a namespace. Microsoft Graph documents them with microsoft.graph.",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/identity/authenticationEventsFlows/{authenticationEventsFlow-id}/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAuthenticationMethodLoadStart/microsoft.graph.onAuthenticationMethodLoadStartExternalUsersSelfServiceSignUp/identityProviders/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "New-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeByRef": {
+    "Reason": "Find-MgGraphCommand reports the OData casts without a namespace. Microsoft Graph documents them with microsoft.graph.",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/identity/authenticationEventsFlows/{authenticationEventsFlow-id}/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAttributeCollection/microsoft.graph.onAttributeCollectionExternalUsersSelfServiceSignUp/attributes/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderBaseByRef": {
+    "Reason": "Find-MgGraphCommand reports the OData casts without a namespace. Microsoft Graph documents them with microsoft.graph.",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/identity/authenticationEventsFlows/{authenticationEventsFlow-id}/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAuthenticationMethodLoadStart/microsoft.graph.onAuthenticationMethodLoadStartExternalUsersSelfServiceSignUp/identityProviders/{identityProviderBase-id}/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeIdentityUserFlowAttributeByRef": {
+    "Reason": "Find-MgGraphCommand reports the OData casts without a namespace. Microsoft Graph documents them with microsoft.graph.",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/identity/authenticationEventsFlows/{authenticationEventsFlow-id}/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAttributeCollection/microsoft.graph.onAttributeCollectionExternalUsersSelfServiceSignUp/attributes/{identityUserFlowAttribute-id}/$ref",
+        "ApiVersion": "beta"
+      }
+    ]
   }
 }
