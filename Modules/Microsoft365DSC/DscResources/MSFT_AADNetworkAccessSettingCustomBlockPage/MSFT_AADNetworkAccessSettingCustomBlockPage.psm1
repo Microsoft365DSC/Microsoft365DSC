@@ -66,13 +66,20 @@ class AADNetworkAccessSettingCustomBlockPage : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
+            if (-not $this.ExportedInstance)
+            {
+                $null = $this.Connect('MicrosoftGraph')
 
-            Confirm-M365DSCDependencies
+                Confirm-M365DSCDependencies
 
-            $this.AddTelemetry('Get')
+                $this.AddTelemetry('Get')
 
-            $instance = Get-MgBetaNetworkAccessSettingCustomBlockPage -ErrorAction Stop
+                $instance = Get-MgBetaNetworkAccessSettingCustomBlockPage -ErrorAction Stop
+            }
+            else
+            {
+                $instance = $this.ExportedInstance
+            }
 
             Write-Verbose -Message 'Found the Entra ID Network Access Setting Custom Block Page'
 
@@ -138,6 +145,11 @@ class AADNetworkAccessSettingCustomBlockPage : M365DSCResourceBase
     hidden [System.String] GetWorkload()
     {
         return 'MicrosoftGraph'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaNetworkAccessSettingCustomBlockPage -ErrorAction Stop
     }
 }
 
