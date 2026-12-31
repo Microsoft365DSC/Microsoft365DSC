@@ -1,0 +1,117 @@
+{
+  "resourceName": "SCFeatureConfiguration",
+  "generatedFrom": {
+    "workload": "SecurityComplianceCenter",
+    "apiVersion": null,
+    "entityType": null,
+    "odataSubtype": null,
+    "cmdletNoun": "FeatureConfiguration",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "FeatureScenario",
+      "reason": "NotConfigurable",
+      "note": "The resource always uses KnowYourData, the scenario of the collection policies."
+    },
+    {
+      "name": "ScenarioConfig",
+      "reason": "Accepted",
+      "note": "Configured through separate properties, for example Activities and EnforcementPlanes."
+    }
+  ],
+  "description": "This resource configures the collection policies in Purview.",
+  "roles": {
+    "read": [
+      "Compliance Administrator"
+    ],
+    "update": [
+      "Compliance Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "AdministrativeUnit.Read.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
+      }
+    },
+    "Office 365 Exchange Online": {
+      "application": {
+        "read": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ],
+        "update": [
+          {
+            "name": "Exchange.ManageAsApp"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Identity.DirectoryManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "ExchangeOnlineManagement",
+      "cmdlets": [
+        "Get-DlpSensitiveInformationType",
+        "Get-FeatureConfiguration",
+        "New-FeatureConfiguration",
+        "Remove-FeatureConfiguration",
+        "Set-FeatureConfiguration"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Groups",
+      "cmdlets": [
+        "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryAdministrativeUnit"
+      ]
+    }
+  ]
+}

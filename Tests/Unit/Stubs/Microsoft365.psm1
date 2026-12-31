@@ -523,6 +523,25 @@ function Get-DlpKeywordDictionary
     )
 }
 
+function Get-FeatureConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $FeatureScenario,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Get-MailUser
 {
     [CmdletBinding()]
@@ -909,6 +928,45 @@ function New-DlpSensitiveInformationType
         $FileData
     )
 }
+function New-FeatureConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.Object]
+        $FeatureScenario,
+
+        [Parameter()]
+        [System.String]
+        $Locations,
+
+        [Parameter()]
+        [System.Object]
+        $Mode,
+
+        [Parameter()]
+        [System.String]
+        $Name,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRBACScopes,
+
+        [Parameter()]
+        [System.String]
+        $ScenarioConfig,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function New-MailUser
 {
     [CmdletBinding()]
@@ -1245,6 +1303,21 @@ function Remove-AppRetentionComplianceRule
 }
 
 function Remove-DlpKeywordDictionary
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-FeatureConfiguration
 {
     [CmdletBinding()]
     param
@@ -1711,6 +1784,41 @@ function Remove-DlpSensitiveInformationTypeRulePackage
         [Parameter()]
         [System.Object]
         $Identity,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Set-FeatureConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $Comment,
+
+        [Parameter()]
+        [System.Object]
+        $Identity,
+
+        [Parameter()]
+        [System.String]
+        $Locations,
+
+        [Parameter()]
+        [System.Object]
+        $Mode,
+
+        [Parameter()]
+        [System.Object]
+        $PolicyRBACScopes,
+
+        [Parameter()]
+        [System.String]
+        $ScenarioConfig,
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
