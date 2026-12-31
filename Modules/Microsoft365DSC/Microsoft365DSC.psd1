@@ -536,6 +536,7 @@
     'M365DSCRuleEvaluation',
     'O365AdminAuditLogConfig',
     'O365AgentSettings',
+    'O365BrowserSiteList',
     'O365CopilotSettings',
     'O365CopilotSettingsPeopleEnhancedPersonalization',
     'O365ExternalConnection',

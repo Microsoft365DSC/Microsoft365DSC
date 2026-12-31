@@ -428,6 +428,8 @@
   * Fixed an issue where an export with `Filter` failed.
 * O365AgentSettings
   * Initial release.
+* O365BrowserSiteList
+  * Initial release.
 * O365CopilotSettings
   * Initial release.
 * O365ExternalConnection
