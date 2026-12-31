@@ -1294,6 +1294,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'IntuneWifiConfigurationPolicyIOS',
             'IntuneWifiConfigurationPolicyMacOS',
             'IntuneWifiConfigurationPolicyWindows10',
+            'IntuneWifiEnterpriseConfigurationPolicyWindows10',
             'IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10'
         )
         deviceCompliancePolicies       = @(

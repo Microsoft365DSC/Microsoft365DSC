@@ -1242,6 +1242,12 @@
         Remove = '*'
         Export = 'ForcePreSharedKeyUpdate'
     }
+    IntuneWifiEnterpriseConfigurationPolicyWindows10 = @{
+        Get    = @('IdentityCertificateForClientAuthentication', 'RootCertificateForClientValidation', 'RootCertificatesForServerValidation')
+        Create = '*'
+        Update = '*'
+        Export = @('IdentityCertificateForClientAuthentication', 'RootCertificateForClientValidation', 'RootCertificatesForServerValidation')
+    }
     IntuneWindowsAutopilotDeploymentProfileAzureADJoined = @{
         Update = 'DeviceType'
     }
