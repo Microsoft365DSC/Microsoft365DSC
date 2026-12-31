@@ -450,6 +450,8 @@
   * Initial release.
 * IntuneSettingCatalogCustomPolicyMacOS
   * Initial release.
+* IntuneTrustedRootCertificateMacOS
+  * Initial release.
 * IntuneVPNConfigurationPolicyAndroidDeviceOwner
   * Added property `IdentityCertificate`.
 * IntuneVPNConfigurationPolicyAndroidWork
