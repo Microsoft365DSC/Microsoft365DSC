@@ -367,6 +367,8 @@
 * IntuneCorporateDeviceIdentifier
   * Fixed an issue where `Id` and `Platform` of the devices were always reported as
     drift.
+* IntuneDeviceConfigurationPkcsCertificatePolicyIOS
+  * Initial release.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
