@@ -29,7 +29,7 @@ Configuration Example
             IsSingleInstance      = "Yes";
             State                 = "enabled";
             Configuration         = MSFT_MicrosoftGraphNetworkAccessMarkdownBlockMessageConfiguration{
-                Body = "Access to this page is blocked. [Contact the service desk](https://contoso.com)";
+                Body = "Access to this page is blocked. [Contact the service desk](https://contoso.com)"; # Updated Property
             };
             ApplicationId         = $ApplicationId;
             TenantId              = $TenantId;

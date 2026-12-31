@@ -62,13 +62,20 @@ class AADAuthenticationFeatureTogglePolicy : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
+            if (-not $this.ExportedInstance)
+            {
+                $null = $this.Connect('MicrosoftGraph')
 
-            Confirm-M365DSCDependencies
+                Confirm-M365DSCDependencies
 
-            $this.AddTelemetry('Get')
+                $this.AddTelemetry('Get')
 
-            $instance = Get-MgBetaPolicyAuthenticationFeatureTogglePolicy -ErrorAction Stop
+                $instance = Get-MgBetaPolicyAuthenticationFeatureTogglePolicy -ErrorAction Stop
+            }
+            else
+            {
+                $instance = $this.ExportedInstance
+            }
 
             Write-Verbose -Message 'Found the Entra ID Authentication Feature Toggle Policy'
 
@@ -118,5 +125,10 @@ class AADAuthenticationFeatureTogglePolicy : M365DSCResourceBase
     hidden [System.String] GetWorkload()
     {
         return 'MicrosoftGraph'
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaPolicyAuthenticationFeatureTogglePolicy -ErrorAction Stop
     }
 }

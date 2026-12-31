@@ -27,7 +27,7 @@ Configuration Example
         AADAuthenticationFeatureTogglePolicy "AADAuthenticationFeatureTogglePolicy-Example"
         {
             IsSingleInstance       = "Yes";
-            KerberosChannelBinding = "reportOnly";
+            KerberosChannelBinding = "reportOnly"; # Updated Property
             ApplicationId          = $ApplicationId;
             TenantId               = $TenantId;
             CertificateThumbprint  = $CertificateThumbprint;
