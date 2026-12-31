@@ -202,6 +202,7 @@
     'AADIdentityProtectionPolicySettings',
     'AADLifecycleWorkflowSettings',
     'AADMultiTenantOrganizationIdentitySyncPolicyTemplate',
+    'AADMutualTlsOauthConfiguration',
     'AADNamedLocationPolicy',
     'AADNetworkAccessCloudFirewallPolicy',
     'AADNetworkAccessForwardingPolicy',

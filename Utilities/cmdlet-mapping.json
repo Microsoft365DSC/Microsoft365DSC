@@ -1449,6 +1449,22 @@
       }
     ]
   },
+  "Get-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/certificateAuthorities/mutualTlsOauthConfigurations/{mutualTlsOauthConfiguration-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/certificateAuthorities/mutualTlsOauthConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaDirectoryCustomSecurityAttributeDefinition": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -4196,6 +4212,17 @@
       }
     ]
   },
+  "New-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/directory/certificateAuthorities/mutualTlsOauthConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaDirectoryCustomSecurityAttributeDefinition": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -5776,6 +5803,17 @@
       {
         "Method": "DELETE",
         "URI": "/directory/certificateAuthorities/certificateBasedApplicationConfigurations/{certificateBasedApplicationConfiguration-id}/trustedCertificateAuthorities/{certificateAuthorityAsEntity-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/directory/certificateAuthorities/mutualTlsOauthConfigurations/{mutualTlsOauthConfiguration-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -7415,6 +7453,17 @@
       {
         "Method": "PATCH",
         "URI": "/directory/certificateAuthorities/certificateBasedApplicationConfigurations/{certificateBasedApplicationConfiguration-id}/trustedCertificateAuthorities/{certificateAuthorityAsEntity-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/certificateAuthorities/mutualTlsOauthConfigurations/{mutualTlsOauthConfiguration-id}",
         "ApiVersion": "beta"
       }
     ]

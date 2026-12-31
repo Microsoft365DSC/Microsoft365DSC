@@ -118,6 +118,8 @@
   * Fixed an issue where properties that were not specified were reset or caused an error.
   * Fixed an issue where the allowed group was removed when `GroupCreationAllowedGroupName`
     was not found.
+* AADMutualTlsOauthConfiguration
+  * Initial release.
 * AADNetworkAccessCloudFirewallPolicy
   * Initial release.
 * AADNetworkAccessForwardingPolicy
