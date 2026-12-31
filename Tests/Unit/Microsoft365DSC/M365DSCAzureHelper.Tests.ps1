@@ -267,3 +267,34 @@ Describe 'Azure Policy helpers' {
         }
     }
 }
+
+Describe 'Azure subscription helpers' {
+    BeforeAll {
+        Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+            switch -Wildcard ($Path)
+            {
+                '/subscriptions[?]*'
+                {
+                    return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/subscriptions/sub1"},{"id":"/subscriptions/sub2"}]}' }
+                }
+                '/subscriptions/sub1/*'
+                {
+                    return [PSCustomObject]@{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"No access."}}' }
+                }
+                '/subscriptions/sub2/*'
+                {
+                    return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"name":"default"}]}' }
+                }
+            }
+        }
+    }
+
+    It 'Should return the objects of the readable subscriptions and write a warning for the others' {
+        $result = @(Get-M365DSCAzureSubscriptionObject -Type 'Microsoft.Security/securityContacts' -ApiVersion '2023-12-01-preview' -WarningVariable warnings -WarningAction SilentlyContinue)
+        $result.name | Should -Be 'default'
+        "$warnings" | Should -Match 'no access to the Azure scope {/subscriptions/sub1}'
+        Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+            $Path -eq '/subscriptions/sub2/providers/Microsoft.Security/securityContacts?api-version=2023-12-01-preview'
+        }
+    }
+}
