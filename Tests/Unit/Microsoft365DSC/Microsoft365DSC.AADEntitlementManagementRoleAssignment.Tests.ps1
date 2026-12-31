@@ -71,6 +71,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 )
             }
 
+            Mock -CommandName Get-MgBetaEntitlementManagementAccessPackageCatalog -MockWith {
+                return @{
+                    DisplayName = 'Sales'
+                    Id          = 'beedadfe-01d5-4025-910b-84abb9369997'
+                }
+            }
+
             Mock -CommandName Get-MgGroup -MockWith {
                 return @{
                     DisplayName = 'Identity Governance Team'
@@ -91,7 +98,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DirectoryScopeId = ''
                     }
                     @{
-                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        AppScopeId       = '/AccessPackageCatalog/beedadfe-01d5-4025-910b-84abb9369997'
                         PrincipalId      = '12345-12345-12345-12345-12345'
                         Principal        = @{
                             '@odata.type'     = '#microsoft.graph.user'
@@ -101,7 +108,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         DirectoryScopeId = ''
                     }
                     @{
-                        AppScopeId       = '/AccessPackageCatalog/98765-98765-98765-98765-98765'
+                        AppScopeId       = '/AccessPackageCatalog/beedadfe-01d5-4025-910b-84abb9369997'
                         PrincipalId      = '67890-67890-67890-67890-67890'
                         Principal        = @{
                             '@odata.type' = '#microsoft.graph.group'
@@ -134,7 +141,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The assignment doesn't exist" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AppScopeId     = "/";
+                    AppScopeId     = '/AccessPackageCatalog/Sales'
                     Ensure         = "Present";
                     Principal      = "John.Smith@contoso.com";
                     RoleDefinition = "Catalog creator";
@@ -157,7 +164,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Set()
-                Should -Invoke -CommandName New-MgBetaRoleManagementEntitlementManagementRoleAssignment -Exactly 1
+                Should -Invoke -CommandName New-MgBetaRoleManagementEntitlementManagementRoleAssignment -Exactly 1 -ParameterFilter {
+                    $BodyParameter.appScopeId -eq '/AccessPackageCatalog/beedadfe-01d5-4025-910b-84abb9369997'
+                }
+            }
+            It 'Should throw from the Set method when the catalog does not exist' {
+                Mock -CommandName Get-MgBetaEntitlementManagementAccessPackageCatalog -MockWith {
+                }
+
+                { (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Set() } | Should -Throw -ExpectedMessage "*'/AccessPackageCatalog/Sales' was not found*"
+                Should -Invoke -CommandName New-MgBetaRoleManagementEntitlementManagementRoleAssignment -Exactly 0
             }
         }
 
@@ -177,6 +193,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     RoleDefinition = 'Connected organization administrator'
                     Credential     = $Credential
                 }
+                $catalogNameParams = @{
+                    AppScopeId     = '/AccessPackageCatalog/Sales'
+                    Ensure         = 'Present'
+                    Principal      = 'John.Smith@contoso.com'
+                    RoleDefinition = 'Catalog creator'
+                    Credential     = $Credential
+                }
+                $catalogIdParams = @{
+                    AppScopeId     = '/AccessPackageCatalog/beedadfe-01d5-4025-910b-84abb9369997'
+                    Ensure         = 'Present'
+                    Principal      = 'John.Smith@contoso.com'
+                    RoleDefinition = 'Catalog creator'
+                    Credential     = $Credential
+                }
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
@@ -184,6 +214,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return false from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $testParams).Test() | Should -Be $true
                 (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $groupParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $catalogNameParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'AADEntitlementManagementRoleAssignment' -Property $catalogIdParams).Test() | Should -Be $true
             }
         }
 
@@ -202,6 +234,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
                 $result | Should -Match 'RoleDefinition\s+= "Connected organization administrator"'
                 $result | Should -Match 'Principal\s+= "Catalog Owners"'
+                $result | Should -Match 'AppScopeId\s+= "/AccessPackageCatalog/Sales"'
             }
         }
     }

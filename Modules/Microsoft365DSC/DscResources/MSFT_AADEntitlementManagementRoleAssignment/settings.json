@@ -125,6 +125,7 @@
     {
       "module": "Microsoft.Graph.Beta.Identity.Governance",
       "cmdlets": [
+        "Get-MgBetaEntitlementManagementAccessPackageCatalog",
         "Get-MgBetaRoleManagementEntitlementManagementRoleAssignment",
         "Get-MgBetaRoleManagementEntitlementManagementRoleDefinition",
         "New-MgBetaRoleManagementEntitlementManagementRoleAssignment",
