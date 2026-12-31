@@ -88,6 +88,9 @@
   * Fixed an issue where `RegexPattern` was not returned and `IsSingleLine` was neither
     returned nor applied.
 * AADEntitlementManagementRoleAssignment
+  * Added support for the display name of the catalog in `AppScopeId`. The export returns
+    the display name instead of the identifier.
+    FIXES [#7925](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7925)
   * Fixed an issue where assignments of groups and of the role `Connected organization
     administrator` were not found without `Id`.
   * Fixed an issue where the name of the role `Connected organization administrator` was

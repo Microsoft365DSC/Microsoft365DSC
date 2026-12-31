@@ -17,7 +17,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
     # TODO: Mark as Key during next breaking change
     [DscProperty()]
-    [System.ComponentModel.Description('Identifier of the app specific scope when the assignment scope is app specific. The scope of an assignment determines the set of resources for which the principal has been granted access. App scopes are scopes that are defined and understood by a resource application only.')]
+    [System.ComponentModel.Description('Identifier of the app specific scope when the assignment scope is app specific. The scope of an assignment determines the set of resources for which the principal has been granted access. App scopes are scopes that are defined and understood by a resource application only. For the entitlement management provider, use this property to specify a catalog, for example /AccessPackageCatalog/beedadfe-01d5-4025-910b-84abb9369997. The display name of the catalog is accepted instead of its identifier.')]
     [System.String] $AppScopeId
 
     [DscProperty()]
@@ -71,6 +71,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
     {
         $principalName = $null
         $nullResult = $null
+        $resolvedAppScopeId = ''
         if ($this.RequiresPowerShellCore())
         {
             $remote = [AADEntitlementManagementRoleAssignment]::new()
@@ -93,6 +94,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
                 $getValue = $null
+                $resolvedAppScopeId = $this.ResolveAppScopeId()
 
                 if (-not [System.String]::IsNullOrEmpty($this.Id))
                 {
@@ -132,7 +134,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
                     if (-not [System.String]::IsNullOrEmpty($this.AppScopeId))
                     {
-                        $getValue = $getValue | Where-Object -Property AppScopeId -EQ $this.AppScopeId
+                        $getValue = $getValue | Where-Object -Property AppScopeId -EQ $resolvedAppScopeId
                     }
                 }
             }
@@ -171,6 +173,26 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 }
             }
 
+            $appScopeIdValue = $getValue.AppScopeId
+            if ($getValue.AppScopeId -eq $resolvedAppScopeId)
+            {
+                $appScopeIdValue = $this.AppScopeId
+            }
+            elseif ($getValue.AppScopeId -like '/AccessPackageCatalog/*')
+            {
+                if ($null -eq $this.ResourceCache['AllCatalogs'])
+                {
+                    [array]$this.ResourceCache['AllCatalogs'] = Get-MgBetaEntitlementManagementAccessPackageCatalog -All
+                }
+
+                $catalogId = $getValue.AppScopeId -replace '^/AccessPackageCatalog/'
+                $catalog = $this.ResourceCache['AllCatalogs'] | Where-Object -Property Id -EQ $catalogId
+                if ($null -ne $catalog)
+                {
+                    $appScopeIdValue = "/AccessPackageCatalog/$($catalog.DisplayName)"
+                }
+            }
+
             Write-Verbose -Message "Found the Entra ID Entitlement Management Role Assignment with Id {$($getValue.id)}, Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
             $results = @{
@@ -178,7 +200,7 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
                 Principal        = $principalName
                 RoleDefinition   = $this.RoleDefinition
                 DisplayName      = $getValue.DisplayName
-                AppScopeId       = $getValue.AppScopeId
+                AppScopeId       = $appScopeIdValue
                 DirectoryScopeId = $getValue.DirectoryScopeId
                 Ensure           = 'Present'
             }
@@ -266,6 +288,15 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             $setParameters.Remove('Id') | Out-Null
+            if (-not [System.String]::IsNullOrEmpty($this.AppScopeId))
+            {
+                $setParameters.appScopeId = $this.ResolveAppScopeId()
+                if ([System.String]::IsNullOrEmpty($setParameters.appScopeId))
+                {
+                    throw "The catalog in AppScopeId '$($this.AppScopeId)' was not found. Ensure the catalog exists and is correctly specified."
+                }
+            }
+
             Write-Verbose -Message "Creating the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
             New-MgBetaRoleManagementEntitlementManagementRoleAssignment -BodyParameter $setParameters
         }
@@ -394,5 +425,23 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
         # Every code path must return in a method with a declared return type.
         return ''
+    }
+
+    # Returns an empty string when the catalog does not exist
+    hidden [System.String] ResolveAppScopeId()
+    {
+        $catalogName = $this.AppScopeId -replace '^/AccessPackageCatalog/'
+        if ($catalogName -eq $this.AppScopeId -or [System.Guid]::TryParse($catalogName, [ref][System.Guid]::Empty))
+        {
+            return $this.AppScopeId
+        }
+
+        $catalog = Get-MgBetaEntitlementManagementAccessPackageCatalog -Filter "displayName eq '$($catalogName -replace "'", "''")'"
+        if ($null -eq $catalog)
+        {
+            return ''
+        }
+
+        return "/AccessPackageCatalog/$($catalog.Id)"
     }
 }
