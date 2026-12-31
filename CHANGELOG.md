@@ -109,6 +109,8 @@
   * Added property `ResourceBehaviorOptions`, which is only applied when a group is created.
   * Changed the behavior when several groups have the same `DisplayName`. The resource uses
     the group with the specified `MailNickname`.
+* AADGroupAssignmentSchedule
+  * Initial release.
 * AADGroupsNamingPolicy
   * Fixed an issue where the policy could not be updated with an empty
     `PrefixSuffixNamingRequirement`.

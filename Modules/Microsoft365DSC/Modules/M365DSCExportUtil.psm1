@@ -1328,6 +1328,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'EXORecipientPermission'
         )
         pimGroups                      = @(
+            'AADGroupAssignmentSchedule',
             'AADGroupEligibilitySchedule',
             'AADGroupEligibilityScheduleSettings',
             'AADPIMGroupSetting'

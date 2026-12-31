@@ -172,6 +172,11 @@
         Update = '*'
         Export = @('AssignedToRole', 'GroupAsMembers', 'GroupLifecyclePolicySelectedEnabled', 'MemberOf', 'Members', 'Owners')
     }
+    AADGroupAssignmentSchedule = @{
+        Create = @('GroupDisplayName', 'Principal', 'PrincipalType')
+        Update = @('GroupDisplayName', 'Principal', 'PrincipalType')
+        Export = @('AccessId', 'GroupDisplayName', 'Principal', 'PrincipalType')
+    }
     AADGroupEligibilitySchedule = @{
         Get     = '*'
         Present = '*'

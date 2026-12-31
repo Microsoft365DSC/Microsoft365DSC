@@ -17,6 +17,10 @@
         }
     }
     AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
+    AADGroupAssignmentSchedule = @{
+        Always  = 'Get-MgGroup', 'Get-MgUser'
+        Service = @{ AssignmentType = 'assigned'; PrincipalId = 'ContractId'; Principal = @{ '@odata.type' = '#microsoft.graph.user' }; ScheduleInfo = @{ StartDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
     AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }

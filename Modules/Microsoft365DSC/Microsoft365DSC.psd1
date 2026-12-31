@@ -189,6 +189,7 @@
     'AADFilteringPolicyRule',
     'AADFilteringProfile',
     'AADGroup',
+    'AADGroupAssignmentSchedule',
     'AADGroupEligibilitySchedule',
     'AADGroupEligibilityScheduleSettings',
     'AADGroupLifecyclePolicy',
