@@ -1338,6 +1338,10 @@
         SetError = '*'
         Export   = '*'
     }
+    O365BrowserSiteList = @{
+        Create = 'Status'
+        Update = 'Status'
+    }
     O365CopilotSettings = @{
         Get    = '*'
         Update = '*'
