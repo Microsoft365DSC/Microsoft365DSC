@@ -24,7 +24,7 @@
       "note": "Configured through IsPronounsEnabledInOrganization and IsNamePronunciationEnabledInOrganization."
     }
   ],
-  "description": "This resource configures the Microsoft 365 people settings for pronouns, name pronunciation and profile photo updates.",
+  "description": "This resource configures the Microsoft 365 people settings for pronouns, name pronunciation, profile photo updates and the priority of the profile sources.",
   "roles": {
     "read": [
       "Global Reader"
@@ -88,9 +88,13 @@
       "cmdlets": [
         "Get-MgBetaAdminPeopleNamePronunciation",
         "Get-MgBetaAdminPeoplePhotoUpdateSetting",
+        "Get-MgBetaAdminPeopleProfilePropertySetting",
+        "Get-MgBetaAdminPeopleProfileSource",
         "Get-MgBetaAdminPeoplePronoun",
+        "New-MgBetaAdminPeopleProfilePropertySetting",
         "Update-MgBetaAdminPeopleNamePronunciation",
         "Update-MgBetaAdminPeoplePhotoUpdateSetting",
+        "Update-MgBetaAdminPeopleProfilePropertySetting",
         "Update-MgBetaAdminPeoplePronoun"
       ]
     },

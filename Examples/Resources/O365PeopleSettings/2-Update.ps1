@@ -31,6 +31,7 @@ Configuration Example
             IsNamePronunciationEnabledInOrganization = $true
             PhotoUpdateSource                        = "cloud"
             PhotoUpdateAllowedRoles                  = @("Global Administrator", "User Administrator")
+            PrioritizedProfileSources                = @("Contoso HR System", "Microsoft Entra ID")
             ApplicationId                            = $ApplicationId
             TenantId                                 = $TenantId
             CertificateThumbprint                    = $CertificateThumbprint

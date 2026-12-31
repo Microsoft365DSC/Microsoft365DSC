@@ -71,6 +71,32 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
+            Mock -CommandName Get-MgBetaAdminPeopleProfileSource -MockWith {
+                return @(
+                    @{
+                        SourceId    = '4ce763dd-9214-4eff-af7c-da491cc3782d'
+                        DisplayName = 'Microsoft Entra ID'
+                    }
+                    @{
+                        SourceId    = 'contosohr'
+                        DisplayName = 'Contoso HR System'
+                    }
+                )
+            }
+
+            Mock -CommandName Get-MgBetaAdminPeopleProfilePropertySetting -MockWith {
+                return @{
+                    Id                    = '00000000-0000-0000-0000-000000000001'
+                    PrioritizedSourceUrls = @(
+                        "https://graph.microsoft.com/v1.0/admin/people/profileSources(sourceId='contosohr')",
+                        "https://graph.microsoft.com/beta/admin/people/profileSources(sourceId='4ce763dd-9214-4eff-af7c-da491cc3782d')"
+                    )
+                }
+            }
+
+            Mock -CommandName Update-MgBetaAdminPeopleProfilePropertySetting -MockWith {
+            }
+
             Mock -CommandName Get-MgBetaRoleManagementDirectoryRoleDefinition -MockWith {
                 if ($UnifiedRoleDefinitionId -eq '62e90394-69f5-4237-9190-012177145e10' -or $Filter -eq "displayName eq 'Global Administrator'")
                 {
@@ -106,6 +132,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     IsNamePronunciationEnabledInOrganization = $false
                     PhotoUpdateSource                        = 'cloud'
                     PhotoUpdateAllowedRoles                  = @('Global Administrator')
+                    PrioritizedProfileSources                = @('Contoso HR System', '4ce763dd-9214-4eff-af7c-da491cc3782d')
                     Credential                               = $Credential
                 }
             }
@@ -116,10 +143,42 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result.IsNamePronunciationEnabledInOrganization | Should -Be $false
                 $result.PhotoUpdateSource | Should -Be 'cloud'
                 $result.PhotoUpdateAllowedRoles | Should -Be @('Global Administrator')
+                $result.PrioritizedProfileSources | Should -Be @('Contoso HR System', '4ce763dd-9214-4eff-af7c-da491cc3782d')
             }
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'O365PeopleSettings' -Property $testParams).Test() | Should -Be $true
+            }
+        }
+
+        Context -Name 'The profile sources have another priority' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    IsSingleInstance          = 'Yes'
+                    PrioritizedProfileSources = @('Microsoft Entra ID', 'Contoso HR System')
+                    Credential                = $Credential
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'O365PeopleSettings' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should update only the priority from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'O365PeopleSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaAdminPeopleProfilePropertySetting -Exactly 1 -ParameterFilter {
+                    $BodyParameter.prioritizedSourceUrls[0] -like '*4ce763dd-9214-4eff-af7c-da491cc3782d*' -and
+                    $BodyParameter.prioritizedSourceUrls[1] -like '*contosohr*'
+                }
+                Should -Invoke -CommandName Update-MgBetaAdminPeoplePronoun -Exactly 0
+            }
+
+            It 'Should skip an unknown source from the Set method' {
+                $testParams.PrioritizedProfileSources = @('Unknown', 'Contoso HR System')
+                (New-M365DSCResourceInstance -ResourceName 'O365PeopleSettings' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaAdminPeopleProfilePropertySetting -Exactly 1 -ParameterFilter {
+                    $BodyParameter.prioritizedSourceUrls.Count -eq 1
+                }
             }
         }
 

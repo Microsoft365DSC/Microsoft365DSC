@@ -167,6 +167,38 @@
       }
     ]
   },
+  "Get-MgBetaAdminPeopleProfilePropertySetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/profilePropertySettings/{profilePropertySetting-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/admin/people/profilePropertySettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaAdminPeopleProfileSource": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/admin/people/profileSources/{profileSource-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/admin/people/profileSources",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaAdminPeoplePronoun": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -3658,6 +3690,17 @@
       }
     ]
   },
+  "New-MgBetaAdminPeopleProfilePropertySetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/admin/people/profilePropertySettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaAgreement": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
     "ApiVersion": "beta",
@@ -6877,6 +6920,17 @@
       {
         "Method": "PATCH",
         "URI": "/admin/people/photoUpdateSettings",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaAdminPeopleProfilePropertySetting": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/admin/people/profilePropertySettings/{profilePropertySetting-id}",
         "ApiVersion": "beta"
       }
     ]

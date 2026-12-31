@@ -1372,9 +1372,9 @@
         Export = '*'
     }
     O365PeopleSettings = @{
-        Get    = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource')
-        Update = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource')
-        Export = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource')
+        Get    = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource', 'PrioritizedProfileSources')
+        Update = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource', 'PrioritizedProfileSources')
+        Export = @('IsNamePronunciationEnabledInOrganization', 'IsPronounsEnabledInOrganization', 'PhotoUpdateAllowedRoles', 'PhotoUpdateSource', 'PrioritizedProfileSources')
     }
     O365SearchAndIntelligenceConfigurations = @{
         Get    = '*'
