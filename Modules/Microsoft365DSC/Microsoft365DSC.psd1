@@ -258,6 +258,7 @@
     'AzureRoleEligibilityScheduleSettings',
     'AzureSecurityContact',
     'AzureSubscription',
+    'AzureSubscriptionDiagnosticSettings',
     'AzureVerifiedIdFaceCheck',
     'CommerceSelfServicePurchase',
     'DefenderCustomDetectionRule',

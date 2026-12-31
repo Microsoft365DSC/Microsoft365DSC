@@ -491,6 +491,13 @@
         Update = @('DisplayName', 'InvoiceSectionId', 'Status')
         Export = @('DisplayName', 'Id', 'InvoiceSectionId', 'Status')
     }
+    AzureSubscriptionDiagnosticSettings = @{
+        Absent = '*'
+        Get    = 'CategoryGroups'
+        Create = '*'
+        Update = '*'
+        Export = '*'
+    }
     AzureVerifiedIdFaceCheck = @{
         Get    = 'VerifiedIdAuthorityLocation'
         Create = 'FaceCheckEnabled'
