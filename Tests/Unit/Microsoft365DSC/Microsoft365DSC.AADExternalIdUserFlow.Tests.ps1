@@ -119,15 +119,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 )
             }
 
-            Mock -CommandName Get-MgBetaApplication -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
                 return @{ AppId = '11111111-1111-1111-1111-111111111111'; DisplayName = 'Woodgrove Shop' }
             } -ParameterFilter { $Filter -like "*11111111*" -or $Filter -like "*Woodgrove Shop*" }
 
-            Mock -CommandName Get-MgBetaApplication -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
                 return @{ AppId = '22222222-2222-2222-2222-222222222222'; DisplayName = 'Woodgrove Drive' }
             } -ParameterFilter { $Filter -like "*Woodgrove Drive*" }
 
-            Mock -CommandName Get-MgBetaApplication -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
+            }
+
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
             }
 
             Mock -CommandName Write-M365DSCHost -MockWith {

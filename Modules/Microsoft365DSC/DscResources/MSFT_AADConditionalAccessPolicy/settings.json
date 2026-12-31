@@ -246,6 +246,7 @@
   },
   "requiredModules": [
     "Microsoft.Graph.Applications",
+    "Microsoft.Graph.Beta.Applications",
     "Microsoft.Graph.Beta.Identity.Governance",
     "Microsoft.Graph.Beta.Identity.SignIns",
     "Microsoft.Graph.Groups",
@@ -262,6 +263,12 @@
       "module": "Microsoft.Graph.Applications",
       "cmdlets": [
         "Get-MgServicePrincipal"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication"
       ]
     },
     {

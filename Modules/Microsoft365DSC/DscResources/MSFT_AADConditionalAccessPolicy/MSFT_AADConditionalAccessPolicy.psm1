@@ -638,57 +638,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 $DisableResilienceDefaultsIsEnabledValue = [Boolean]::Parse($Policy.SessionControls.disableResilienceDefaults)
             }
 
-            $includeApplicationsValue = @()
-            if ($Policy.Conditions.Applications.IncludeApplications)
-            {
-                foreach ($app in $Policy.Conditions.Applications.IncludeApplications)
-                {
-                    # Only resolve to display name if the app is a GUID and not already in the list of included applications
-                    # to prevent drifts during Test()
-                    if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.IncludeApplications -notcontains $app)
-                    {
-                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
-                        if ($null -ne $appInfo)
-                        {
-                            $includeApplicationsValue += $appInfo.DisplayName
-                        }
-                        else
-                        {
-                            Write-Warning -Message "Couldn't find IncludedApplication '$app', that is defined in policy '$PolicyDisplayName'. Skipping application."
-                        }
-                    }
-                    else
-                    {
-                        $includeApplicationsValue += $app
-                    }
-                }
-            }
-
-            $excludeApplicationsValue = @()
-            if ($Policy.Conditions.Applications.ExcludeApplications)
-            {
-                foreach ($app in $Policy.Conditions.Applications.ExcludeApplications)
-                {
-                    # Only resolve to display name if the app is a GUID and not already in the list of excluded applications
-                    # to prevent drifts during Test()
-                    if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty) -and $this.ExcludeApplications -notcontains $app)
-                    {
-                        $appInfo = $this.ReadOnce("app:$app", { Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue })
-                        if ($null -ne $appInfo)
-                        {
-                            $excludeApplicationsValue += $appInfo.DisplayName
-                        }
-                        else
-                        {
-                            Write-Warning -Message "Couldn't find ExcludedApplication '$app', that is defined in policy '$PolicyDisplayName'. Skipping application."
-                        }
-                    }
-                    else
-                    {
-                        $excludeApplicationsValue += $app
-                    }
-                }
-            }
+            $includeApplicationsValue = $this.GetApplicationNames($Policy.Conditions.Applications.IncludeApplications, $this.IncludeApplications)
+            $excludeApplicationsValue = $this.GetApplicationNames($Policy.Conditions.Applications.ExcludeApplications, $this.ExcludeApplications)
 
             $result = @{
                 DisplayName                              = $Policy.DisplayName
@@ -799,6 +750,55 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         return $this.ResourceCache[$Key]
     }
 
+    # Returns display names. Declared ids stay as they are, ids that cannot be found are left out.
+    hidden [System.String[]] GetApplicationNames([System.String[]] $Applications, [System.String[]] $DeclaredValues)
+    {
+        $names = @()
+        foreach ($application in $Applications)
+        {
+            $name = $application
+            if ([System.Guid]::TryParse($application, [ref][System.Guid]::Empty) -and $application -notin $DeclaredValues)
+            {
+                $name = Get-M365DSCApplicationNameByAppId -AppId $application
+            }
+
+            if (-not [System.String]::IsNullOrEmpty($name))
+            {
+                $names += $name
+            }
+        }
+
+        return $names
+    }
+
+    hidden [System.String[]] GetApplicationIds([System.String] $PropertyName)
+    {
+        $ids = @()
+        foreach ($application in $this.$PropertyName)
+        {
+            $appId = $application
+            if ([System.Guid]::TryParse($application, [ref][System.Guid]::Empty))
+            {
+                if ($null -eq (Get-M365DSCApplicationNameByAppId -AppId $application))
+                {
+                    $appId = $null
+                }
+            }
+            elseif ($application -notin @('All', 'AllAgentIdResources', 'MicrosoftAdminPortals', 'Office365'))
+            {
+                $appId = Get-M365DSCAppIdByApplicationName -DisplayName $application
+            }
+
+            if ($null -eq $appId)
+            {
+                throw "Could not resolve the application {$application} in $PropertyName of policy {$($this.DisplayName)}."
+            }
+            $ids += $appId
+        }
+
+        return $ids
+    }
+
     # Returns display names. Ids that are declared or cannot be found stay as they are.
     hidden [System.String[]] GetServicePrincipalNames([System.String[]] $ServicePrincipals, [System.String[]] $DeclaredValues)
     {
@@ -882,42 +882,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             if ($currentParameters.ContainsKey('IncludeApplications'))
             {
                 $conditions.Add('applications', @{})
-                $IncludeApplicationsValue = @()
-                foreach ($app in $this.IncludeApplications)
-                {
-                    if ($app -in @('All', 'AllAgentIdResources', 'MicrosoftAdminPortals', 'Office365'))
-                    {
-                        $IncludeApplicationsValue += $app
-                        continue
-                    }
-
-                    if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty))
-                    {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
-                        if ($null -ne $appInfo)
-                        {
-                            $IncludeApplicationsValue += $app
-                        }
-                        else
-                        {
-                            throw "Couldn't find IncludedApplication '$app' for conditional access policy '$($this.DisplayName)'."
-                        }
-                    }
-                    else
-                    {
-                        $appInfo = Get-MgServicePrincipal -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction SilentlyContinue
-                        if ($null -ne $appInfo)
-                        {
-                            $IncludeApplicationsValue += $appInfo.AppId
-                        }
-                        else
-                        {
-                            throw "Couldn't find IncludedApplication '$app' for conditional access policy '$($this.DisplayName)'."
-                        }
-                    }
-                }
-
-                $conditions.Applications.Add('includeApplications', $IncludeApplicationsValue)
+                $conditions.Applications.Add('includeApplications', $this.GetApplicationIds('IncludeApplications'))
             }
             if ($currentParameters.ContainsKey('ExcludeApplications'))
             {
@@ -925,41 +890,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 {
                     $conditions.Add('applications', @{})
                 }
-                $ExcludeApplicationsValue = @()
-                foreach ($app in $this.ExcludeApplications)
-                {
-                    if ($app -in @('AllAgentIdResources', 'MicrosoftAdminPortals', 'Office365'))
-                    {
-                        $ExcludeApplicationsValue += $app
-                        continue
-                    }
-
-                    if ([System.Guid]::TryParse($app, [ref][System.Guid]::Empty))
-                    {
-                        $appInfo = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
-                        if ($null -ne $appInfo)
-                        {
-                            $ExcludeApplicationsValue += $app
-                        }
-                        else
-                        {
-                            throw "Couldn't find ExcludedApplication '$app' for conditional access policy '$($this.DisplayName)'."
-                        }
-                    }
-                    else
-                    {
-                        $appInfo = Get-MgServicePrincipal -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction SilentlyContinue
-                        if ($null -ne $appInfo)
-                        {
-                            $ExcludeApplicationsValue += $appInfo.AppId
-                        }
-                        else
-                        {
-                            throw "Couldn't find ExcludedApplication '$app' for conditional access policy '$($this.DisplayName)'."
-                        }
-                    }
-                }
-                $conditions.Applications.Add('excludeApplications', $ExcludeApplicationsValue)
+                $conditions.Applications.Add('excludeApplications', $this.GetApplicationIds('ExcludeApplications'))
             }
             if ($this.ApplicationsFilter -and $this.ApplicationsFilterMode)
             {

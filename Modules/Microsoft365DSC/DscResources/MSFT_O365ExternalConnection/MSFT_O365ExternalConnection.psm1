@@ -122,20 +122,16 @@ class O365ExternalConnection : M365DSCResourceBase
             $AuthorizedAppIdsValue = @()
             foreach ($app in $instance.Configuration.AuthorizedAppIds)
             {
-                $appInstance = Get-MgApplication -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
-                if ($null -eq $appInstance)
-                {
-                    $appInstance = Get-MgServicePrincipal -Filter "AppId eq '$app'" -ErrorAction SilentlyContinue
-                }
-                if ($null -eq $appInstance)
+                $applicationName = Get-M365DSCApplicationNameByAppId -AppId $app
+                if ($null -eq $applicationName)
                 {
                     throw "Could not find referenced application or service principal {$app} in the tenant."
                 }
-                if ($app -eq $callerAppId -and $this.AuthorizedAppIds -notcontains $appInstance.DisplayName)
+                if ($app -eq $callerAppId -and $this.AuthorizedAppIds -notcontains $applicationName)
                 {
                     continue
                 }
-                $AuthorizedAppIdsValue += $appInstance.DisplayName
+                $AuthorizedAppIdsValue += $applicationName
             }
 
             $activitySettingsValue = $null
@@ -211,17 +207,12 @@ class O365ExternalConnection : M365DSCResourceBase
         {
             foreach ($app in $this.AuthorizedAppIds)
             {
-                $appFilter = "DisplayName eq '$($app -replace "'", "''")'"
-                $appInstance = Get-MgApplication -Filter $appFilter -ErrorAction SilentlyContinue | Select-Object -First 1
-                if ($null -eq $appInstance)
-                {
-                    $appInstance = Get-MgServicePrincipal -Filter $appFilter -ErrorAction SilentlyContinue | Select-Object -First 1
-                }
-                if ($null -eq $appInstance)
+                $appId = Get-M365DSCAppIdByApplicationName -DisplayName $app
+                if ($null -eq $appId)
                 {
                     throw "Could not find referenced application or service principal {$app} in the tenant."
                 }
-                $AuthorizedAppIdsValue += $appInstance.AppId
+                $AuthorizedAppIdsValue += $appId
             }
         }
         $body = @{

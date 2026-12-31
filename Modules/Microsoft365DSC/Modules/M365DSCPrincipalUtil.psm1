@@ -68,7 +68,7 @@ function Get-M365DSCAccessPackageResourceOriginDisplayName
 
 .DESCRIPTION
     Removes the names cached by Get-M365DSCGroupDisplayNameById, Get-M365DSCUserPrincipalNameById and
-    Get-M365DSCPrincipalNameById. The next lookup reads them from Microsoft Graph again.
+    Get-M365DSCPrincipalNameById, and the application names of Get-M365DSCApplicationNameByAppId. The next lookup reads them from Microsoft Graph again.
 
 .FUNCTIONALITY
     Internal
@@ -520,9 +520,120 @@ function Update-M365DSCAuthenticationTargets
     }
 }
 
+<#
+.SYNOPSIS
+    Resolves the display name of an application from its application id.
+
+.DESCRIPTION
+    Searches the service principals first, because applications of other tenants have no application object.
+    Writes a warning and returns $null when nothing has the application id.
+    During an export, names are cached until Clear-M365DSCDirectoryNameCache is called.
+
+.PARAMETER AppId
+    Specifies the application id, also known as client id.
+
+.OUTPUTS
+    System.String
+
+.EXAMPLE
+    PS> Get-M365DSCApplicationNameByAppId -AppId '00000003-0000-0000-c000-000000000000'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCApplicationNameByAppId
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $AppId
+    )
+
+    $cacheKey = "AppId:$AppId"
+    $useCache = $Global:M365DSCExportInProgress -eq $true
+    if ($useCache -and $Script:M365DSCDirectoryNameCache.ContainsKey($cacheKey))
+    {
+        return $Script:M365DSCDirectoryNameCache[$cacheKey]
+    }
+
+    $filter = "appId eq '$($AppId -replace "'", "''")'"
+    $name = (Get-MgServicePrincipal -Filter $filter -Property 'displayName' -ErrorAction Stop).DisplayName
+    if ([System.String]::IsNullOrEmpty($name))
+    {
+        $name = (Get-MgBetaApplication -Filter $filter -Property 'displayName' -ErrorAction Stop).DisplayName
+    }
+
+    if ([System.String]::IsNullOrEmpty($name))
+    {
+        Write-Warning -Message "Could not find an application with application id {$AppId}."
+        $name = $null
+    }
+    if ($useCache)
+    {
+        $Script:M365DSCDirectoryNameCache[$cacheKey] = $name
+    }
+    return $name
+}
+
+<#
+.SYNOPSIS
+    Resolves the application id of an application from its display name.
+
+.DESCRIPTION
+    Searches the applications of the tenant first, then the service principals.
+    Writes a warning and returns $null when nothing or several applications have the display name.
+
+.PARAMETER DisplayName
+    Specifies the display name of the application.
+
+.OUTPUTS
+    System.String
+
+.EXAMPLE
+    PS> Get-M365DSCAppIdByApplicationName -DisplayName 'Microsoft Graph'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCAppIdByApplicationName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $DisplayName
+    )
+
+    $filter = "displayName eq '$($DisplayName -replace "'", "''")'"
+    $applications = @(Get-MgBetaApplication -Filter $filter -Property 'appId' -ErrorAction Stop)
+    if ($applications.Count -eq 0)
+    {
+        $applications = @(Get-MgServicePrincipal -Filter $filter -Property 'appId' -ErrorAction Stop)
+    }
+
+    if ($applications.Count -eq 0)
+    {
+        Write-Warning -Message "Could not find an application with display name {$DisplayName}."
+        return $null
+    }
+    if ($applications.Count -gt 1)
+    {
+        Write-Warning -Message "Found $($applications.Count) applications with display name {$DisplayName}. Skipping this ambiguous name."
+        return $null
+    }
+    return $applications[0].AppId
+}
+
 Export-ModuleMember -Function @(
     'Clear-M365DSCDirectoryNameCache',
     'Get-M365DSCAccessPackageResourceOriginDisplayName',
+    'Get-M365DSCAppIdByApplicationName',
+    'Get-M365DSCApplicationNameByAppId',
     'Get-M365DSCAuthenticationTargets',
     'Get-M365DSCGroupDisplayNameById',
     'Get-M365DSCGroupIdByDisplayName',

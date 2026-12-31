@@ -50,7 +50,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName Get-MgApplication -MockWith {
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { }
+            Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -MockWith {
                 if ($Filter -eq "AppId eq '98765-98765-98765-98765-98765'")
                 {
                     return @{
@@ -138,7 +139,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.configuration.Keys -ccontains 'authorizedAppIds' -and
                     $BodyParameter.configuration.authorizedAppIds -contains '12345-12345-12345-12345-12345'
                 }
-                Should -Invoke -CommandName Get-MgApplication -ParameterFilter { $Filter -eq "DisplayName eq 'MyApp'" }
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaApplication -ParameterFilter { $Filter -eq "DisplayName eq 'MyApp'" }
             }
         }
 
