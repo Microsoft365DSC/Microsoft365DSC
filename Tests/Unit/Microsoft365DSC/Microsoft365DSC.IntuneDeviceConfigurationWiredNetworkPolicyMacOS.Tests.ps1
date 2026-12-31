@@ -27,6 +27,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
+            Mock -CommandName Get-M365DSCIntuneCertificateName -MockWith {
+                return 'Contoso Certificate'
+            }
+
+            Mock -CommandName Resolve-M365DSCIntuneCertificateId -MockWith {
+                return @('certificate-id')
+            }
+
+            Mock -CommandName Update-M365DSCIntuneCertificateReference -MockWith {
+            }
+
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
             }
@@ -108,21 +119,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The instance should exist but it DOES NOT' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                 = 'certificate'
-                    DeploymentChannel                    = 'deviceChannel'
-                    Description                          = 'FakeStringValue'
-                    DisplayName                          = 'FakeStringValue'
-                    EapFastConfiguration                 = 'noProtectedAccessCredential'
-                    EapType                              = 'eapTls'
-                    EnableOuterIdentityPrivacy           = 'FakeStringValue'
-                    Id                                   = 'FakeStringValue'
-                    NetworkInterface                     = 'anyEthernet'
-                    NetworkName                          = 'FakeStringValue'
-                    NonEapAuthenticationMethodForEapTtls = 'unencryptedPassword'
-                    RoleScopeTagIds                      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    TrustedServerCertificateNames        = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    Ensure                               = 'Present'
-                    Credential                           = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    DeploymentChannel                          = 'deviceChannel'
+                    Description                                = 'FakeStringValue'
+                    DisplayName                                = 'FakeStringValue'
+                    EapFastConfiguration                       = 'noProtectedAccessCredential'
+                    EapType                                    = 'eapTls'
+                    EnableOuterIdentityPrivacy                 = 'FakeStringValue'
+                    Id                                         = 'FakeStringValue'
+                    NetworkInterface                           = 'anyEthernet'
+                    NetworkName                                = 'FakeStringValue'
+                    NonEapAuthenticationMethodForEapTtls       = 'unencryptedPassword'
+                    RoleScopeTagIds                            = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    TrustedServerCertificateNames              = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
 
                 Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
@@ -142,6 +155,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationWiredNetworkPolicyMacOS' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
+                Should -Invoke -CommandName New-MgBetaDeviceManagementDeviceConfiguration -Exactly 1 -ParameterFilter {
+                    $BodyParameter['identityCertificateForClientAuthentication@odata.bind'] -like "*('certificate-id')" -and
+                    $BodyParameter['rootCertificateForServerValidation@odata.bind'] -like "*('certificate-id')"
+                }
             }
         }
 
@@ -172,21 +189,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The instance exists and values are already in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                 = 'certificate'
-                    DeploymentChannel                    = 'deviceChannel'
-                    Description                          = 'FakeStringValue'
-                    DisplayName                          = 'FakeStringValue'
-                    EapFastConfiguration                 = 'noProtectedAccessCredential'
-                    EapType                              = 'eapTls'
-                    EnableOuterIdentityPrivacy           = 'FakeStringValue'
-                    Id                                   = 'FakeStringValue'
-                    NetworkInterface                     = 'anyEthernet'
-                    NetworkName                          = 'FakeStringValue'
-                    NonEapAuthenticationMethodForEapTtls = 'unencryptedPassword'
-                    RoleScopeTagIds                      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    TrustedServerCertificateNames        = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    Ensure                               = 'Present'
-                    Credential                           = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    DeploymentChannel                          = 'deviceChannel'
+                    Description                                = 'FakeStringValue'
+                    DisplayName                                = 'FakeStringValue'
+                    EapFastConfiguration                       = 'noProtectedAccessCredential'
+                    EapType                                    = 'eapTls'
+                    EnableOuterIdentityPrivacy                 = 'FakeStringValue'
+                    Id                                         = 'FakeStringValue'
+                    NetworkInterface                           = 'anyEthernet'
+                    NetworkName                                = 'FakeStringValue'
+                    NonEapAuthenticationMethodForEapTtls       = 'unencryptedPassword'
+                    RoleScopeTagIds                            = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    TrustedServerCertificateNames              = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
             }
 
@@ -217,21 +236,23 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The instance exists and values are NOT in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                 = 'certificate'
-                    DeploymentChannel                    = 'deviceChannel'
-                    Description                          = 'FakeStringValueDrift' # Updated property
-                    DisplayName                          = 'FakeStringValue'
-                    EapFastConfiguration                 = 'noProtectedAccessCredential'
-                    EapType                              = 'eapTls'
-                    EnableOuterIdentityPrivacy           = 'FakeStringValue'
-                    Id                                   = 'FakeStringValue'
-                    NetworkInterface                     = 'anyEthernet'
-                    NetworkName                          = 'FakeStringValue'
-                    NonEapAuthenticationMethodForEapTtls = 'unencryptedPassword'
-                    RoleScopeTagIds                      = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    TrustedServerCertificateNames        = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
-                    Ensure                               = 'Present'
-                    Credential                           = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    DeploymentChannel                          = 'deviceChannel'
+                    Description                                = 'FakeStringValueDrift' # Updated property
+                    DisplayName                                = 'FakeStringValue'
+                    EapFastConfiguration                       = 'noProtectedAccessCredential'
+                    EapType                                    = 'eapTls'
+                    EnableOuterIdentityPrivacy                 = 'FakeStringValue'
+                    Id                                         = 'FakeStringValue'
+                    NetworkInterface                           = 'anyEthernet'
+                    NetworkName                                = 'FakeStringValue'
+                    NonEapAuthenticationMethodForEapTtls       = 'unencryptedPassword'
+                    RoleScopeTagIds                            = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    TrustedServerCertificateNames              = @('FakeStringArrayValue1', 'FakeStringArrayValue2')
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
             }
 
@@ -247,6 +268,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationWiredNetworkPolicyMacOS' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
+                Should -Invoke -CommandName Update-M365DSCIntuneCertificateReference -Exactly 1 -ParameterFilter {
+                    $CertificateIds['identityCertificateForClientAuthentication'] -eq 'certificate-id' -and
+                    $CertificateIds['rootCertificateForServerValidation'] -eq 'certificate-id'
+                }
             }
         }
 

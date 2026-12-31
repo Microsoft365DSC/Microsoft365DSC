@@ -38,6 +38,10 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
     [System.String] $EapType
 
     [DscProperty()]
+    [System.ComponentModel.Description('Identity Certificate for client authentication when EAP Type is configured to EAP-TLS, EAP-TTLS (with Certificate Authentication), or PEAP (with Certificate Authentication). This is the certificate presented by client to the Wi-Fi endpoint. The authentication server sitting behind the Wi-Fi endpoint must accept this certificate to successfully establish a Wi-Fi connection.')]
+    [System.String] $IdentityCertificateForClientAuthentication
+
+    [DscProperty()]
     [System.ComponentModel.Description('Non-EAP Method for Authentication (Inner Identity) when EAP Type is EAP-TTLS and Authenticationmethod is Username and Password.')]
     [ValidateSet('challengeHandshakeAuthenticationProtocol', 'microsoftChap', 'microsoftChapVersionTwo', 'unencryptedPassword')]
     [System.String] $InnerAuthenticationProtocolForEapTtls
@@ -88,6 +92,10 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
     [System.ComponentModel.Description('Proxy setting type.')]
     [ValidateSet('none', 'manual', 'automatic')]
     [System.String] $ProxySettings
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Trusted Root Certificate for Server Validation when EAP Type is configured to EAP-TLS, EAP-TTLS or PEAP. This is the certificate presented by the Wi-Fi endpoint when the device attempts to connect to Wi-Fi endpoint. The device (or user) must accept this certificate to continue the connection attempt.')]
+    [System.String] $RootCertificateForServerValidation
 
     [DscProperty()]
     [System.ComponentModel.Description('Service Set Identifier. The name of the Wi-Fi connection.')]
@@ -201,30 +209,32 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
             Write-Verbose -Message "Found the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($resolvedId)} and DisplayName {$($this.DisplayName)}"
             $results = @{
                 #region resource generator code
-                Id                                    = $getValue.Id
-                Description                           = $getValue.Description
-                DisplayName                           = $getValue.DisplayName
-                RoleScopeTagIds                       = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                AuthenticationMethod                  = $getValue.authenticationMethod
-                ConnectAutomatically                  = $getValue.connectAutomatically
-                ConnectWhenNetworkNameIsHidden        = $getValue.connectWhenNetworkNameIsHidden
-                EapType                               = $getValue.eapType
-                InnerAuthenticationProtocolForEapTtls = $getValue.innerAuthenticationProtocolForEapTtls
-                InnerAuthenticationProtocolForPeap    = $getValue.innerAuthenticationProtocolForPeap
-                MacAddressRandomizationMode           = $getValue.macAddressRandomizationMode
-                NetworkName                           = $getValue.networkName
-                OuterIdentityPrivacyTemporaryValue    = $getValue.outerIdentityPrivacyTemporaryValue
-                PreSharedKey                          = $getValue.preSharedKey
-                PreSharedKeyIsSet                     = $getValue.preSharedKeyIsSet
-                ProxyAutomaticConfigurationUrl        = $getValue.proxyAutomaticConfigurationUrl
-                ProxyExclusionList                    = $getValue.proxyExclusionList
-                ProxyManualAddress                    = $getValue.proxyManualAddress
-                ProxyManualPort                       = $getValue.proxyManualPort
-                ProxySettings                         = $getValue.proxySettings
-                Ssid                                  = $getValue.ssid
-                TrustedServerCertificateNames         = $getValue.trustedServerCertificateNames
-                WiFiSecurityType                      = $getValue.wiFiSecurityType
-                Ensure                                = 'Present'
+                Id                                         = $getValue.Id
+                Description                                = $getValue.Description
+                DisplayName                                = $getValue.DisplayName
+                RoleScopeTagIds                            = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                AuthenticationMethod                       = $getValue.authenticationMethod
+                ConnectAutomatically                       = $getValue.connectAutomatically
+                ConnectWhenNetworkNameIsHidden             = $getValue.connectWhenNetworkNameIsHidden
+                EapType                                    = $getValue.eapType
+                IdentityCertificateForClientAuthentication = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.androidDeviceOwnerEnterpriseWiFiConfiguration' -Name 'identityCertificateForClientAuthentication' -DesiredValues $this.IdentityCertificateForClientAuthentication
+                InnerAuthenticationProtocolForEapTtls      = $getValue.innerAuthenticationProtocolForEapTtls
+                InnerAuthenticationProtocolForPeap         = $getValue.innerAuthenticationProtocolForPeap
+                MacAddressRandomizationMode                = $getValue.macAddressRandomizationMode
+                NetworkName                                = $getValue.networkName
+                OuterIdentityPrivacyTemporaryValue         = $getValue.outerIdentityPrivacyTemporaryValue
+                PreSharedKey                               = $getValue.preSharedKey
+                PreSharedKeyIsSet                          = $getValue.preSharedKeyIsSet
+                ProxyAutomaticConfigurationUrl             = $getValue.proxyAutomaticConfigurationUrl
+                ProxyExclusionList                         = $getValue.proxyExclusionList
+                ProxyManualAddress                         = $getValue.proxyManualAddress
+                ProxyManualPort                            = $getValue.proxyManualPort
+                ProxySettings                              = $getValue.proxySettings
+                RootCertificateForServerValidation         = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.androidDeviceOwnerEnterpriseWiFiConfiguration' -Name 'rootCertificateForServerValidation' -DesiredValues $this.RootCertificateForServerValidation
+                Ssid                                       = $getValue.ssid
+                TrustedServerCertificateNames              = $getValue.trustedServerCertificateNames
+                WiFiSecurityType                           = $getValue.wiFiSecurityType
+                Ensure                                     = 'Present'
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
@@ -267,6 +277,23 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
             $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
+        $certificateTypes = @(
+            '#microsoft.graph.androidDeviceOwnerImportedPFXCertificateProfile'
+            '#microsoft.graph.androidDeviceOwnerPkcsCertificateProfile'
+            '#microsoft.graph.androidDeviceOwnerScepCertificateProfile'
+        )
+        $certificateIds = @{}
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('IdentityCertificateForClientAuthentication'))
+        {
+            $certificateIds['identityCertificateForClientAuthentication'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.IdentityCertificateForClientAuthentication -ODataType $certificateTypes
+        }
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('RootCertificateForServerValidation'))
+        {
+            $certificateIds['rootCertificateForServerValidation'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.RootCertificateForServerValidation -ODataType '#microsoft.graph.androidDeviceOwnerTrustedRootCertificate'
+        }
+        $boundParameters.Remove('IdentityCertificateForClientAuthentication') | Out-Null
+        $boundParameters.Remove('RootCertificateForServerValidation') | Out-Null
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Intune Wifi Configuration Policy for Android Enterprise Device Owner with DisplayName {$($this.DisplayName)}"
@@ -275,6 +302,7 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
 
             #region resource generator code
             $createParameters.Add('@odata.type', '#microsoft.graph.androidDeviceOwnerEnterpriseWiFiConfiguration')
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
 
@@ -296,6 +324,9 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
             $updateParameters.Add('@odata.type', '#microsoft.graph.androidDeviceOwnerEnterpriseWiFiConfiguration')
             Update-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $updateParameters `
                 -DeviceConfigurationId $currentInstance.Id
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.androidDeviceOwnerEnterpriseWiFiConfiguration' `
+                -CertificateIds $certificateIds
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments

@@ -26,6 +26,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
+            Mock -CommandName Get-M365DSCIntuneCertificateName -MockWith {
+                return 'Contoso Certificate'
+            }
+
+            Mock -CommandName Resolve-M365DSCIntuneCertificateId -MockWith {
+                return @('certificate-id')
+            }
+
+            Mock -CommandName Update-M365DSCIntuneCertificateReference -MockWith {
+            }
+
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
             }
@@ -258,6 +269,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         })
                     )
                     Assignments                                = @()
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    SingleSignOnExtensionPkinitCertificate     = 'Contoso Certificate'
                     Ensure                                     = 'Present'
                     Credential                                 = $Credential
                 }
@@ -280,6 +293,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1 -ParameterFilter {
                     $BodyParameter.WallpaperImage.value -eq 'aW1hZ2U=' -and
                     $BodyParameter.DeviceManagementApplicabilityRuleOsVersion.GetType().Name -ne 'Object[]'
+                }
+                Should -Invoke -CommandName New-MgBetaDeviceManagementDeviceConfiguration -Exactly 1 -ParameterFilter {
+                    $BodyParameter['identityCertificateForClientAuthentication@odata.bind'] -like "*('certificate-id')" -and
+                    $BodyParameter['singleSignOnExtensionPkinitCertificate@odata.bind'] -like "*('certificate-id')"
                 }
             }
         }
@@ -367,6 +384,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             domains            = @('example.com')
                         })
                     )
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    SingleSignOnExtensionPkinitCertificate = 'Contoso Certificate'
                     Ensure                                       = 'Present'
                     Credential                                   = $Credential
                 }
@@ -383,6 +402,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the IntuneDeviceFeaturesConfigurationPolicyIOS from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceFeaturesConfigurationPolicyIOS' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceConfiguration -Exactly 1
+                Should -Invoke -CommandName Update-M365DSCIntuneCertificateReference -Exactly 1 -ParameterFilter {
+                    $CertificateIds['identityCertificateForClientAuthentication'] -eq 'certificate-id' -and
+                    $CertificateIds['singleSignOnExtensionPkinitCertificate'] -eq 'certificate-id'
+                }
             }
         }
 
@@ -470,6 +493,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             domains            = @('example.com')
                         })
                     )
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    SingleSignOnExtensionPkinitCertificate = 'Contoso Certificate'
                     Ensure                                       = 'Present'
                     Credential                                   = $Credential
                 }

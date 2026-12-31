@@ -56,6 +56,7 @@ Configuration Example
             );
             Description           = "Per-app VPN access to the corporate network from Android Enterprise work profiles";
             DisplayName           = "Android Work Profile Corporate VPN";
+            identityCertificate   = "User Authentication Certificate";
             Ensure                = "Present";
             proxyExclusionList    = @("intranet.contoso.com", "*.contoso.local");
             proxyServer           = @(

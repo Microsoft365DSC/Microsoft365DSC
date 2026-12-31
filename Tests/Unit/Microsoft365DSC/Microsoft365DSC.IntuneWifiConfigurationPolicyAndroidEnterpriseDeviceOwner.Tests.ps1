@@ -27,6 +27,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
+            Mock -CommandName Get-M365DSCIntuneCertificateName -MockWith {
+                return 'Contoso Certificate'
+            }
+
+            Mock -CommandName Resolve-M365DSCIntuneCertificateId -MockWith {
+                return @('certificate-id')
+            }
+
+            Mock -CommandName Update-M365DSCIntuneCertificateReference -MockWith {
+            }
+
             Mock -CommandName Get-PSSession -MockWith {
             }
 
@@ -90,30 +101,32 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner should exist but it DOES NOT' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                  = 'certificate'
-                    ConnectAutomatically                  = $True
-                    ConnectWhenNetworkNameIsHidden        = $True
-                    Description                           = 'FakeStringValue'
-                    DisplayName                           = 'FakeStringValue'
-                    EapType                               = 'eapTls'
-                    Id                                    = 'FakeStringValue'
-                    InnerAuthenticationProtocolForEapTtls = 'microsoftChapVersionTwo'
-                    InnerAuthenticationProtocolForPeap    = 'microsoftChapVersionTwo'
-                    MacAddressRandomizationMode           = 'automatic'
-                    NetworkName                           = 'FakeStringValue'
-                    OuterIdentityPrivacyTemporaryValue    = 'FakeStringValue'
-                    PreSharedKey                          = 'FakeStringValue'
-                    PreSharedKeyIsSet                     = $True
-                    ProxyAutomaticConfigurationUrl        = 'FakeStringValue'
-                    ProxyExclusionList                    = 'FakeStringValue'
-                    ProxyManualAddress                    = 'FakeStringValue'
-                    ProxyManualPort                       = 25
-                    ProxySettings                         = 'none'
-                    Ssid                                  = 'FakeStringValue'
-                    TrustedServerCertificateNames         = @('FakeStringValue')
-                    WiFiSecurityType                      = 'open'
-                    Ensure                                = 'Present'
-                    Credential                            = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    ConnectAutomatically                       = $True
+                    ConnectWhenNetworkNameIsHidden             = $True
+                    Description                                = 'FakeStringValue'
+                    DisplayName                                = 'FakeStringValue'
+                    EapType                                    = 'eapTls'
+                    Id                                         = 'FakeStringValue'
+                    InnerAuthenticationProtocolForEapTtls      = 'microsoftChapVersionTwo'
+                    InnerAuthenticationProtocolForPeap         = 'microsoftChapVersionTwo'
+                    MacAddressRandomizationMode                = 'automatic'
+                    NetworkName                                = 'FakeStringValue'
+                    OuterIdentityPrivacyTemporaryValue         = 'FakeStringValue'
+                    PreSharedKey                               = 'FakeStringValue'
+                    PreSharedKeyIsSet                          = $True
+                    ProxyAutomaticConfigurationUrl             = 'FakeStringValue'
+                    ProxyExclusionList                         = 'FakeStringValue'
+                    ProxyManualAddress                         = 'FakeStringValue'
+                    ProxyManualPort                            = 25
+                    ProxySettings                              = 'none'
+                    Ssid                                       = 'FakeStringValue'
+                    TrustedServerCertificateNames              = @('FakeStringValue')
+                    WiFiSecurityType                           = 'open'
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
 
                 Mock -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
@@ -129,6 +142,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaDeviceManagementDeviceConfiguration -Exactly 1
+                Should -Invoke -CommandName New-MgBetaDeviceManagementDeviceConfiguration -Exactly 1 -ParameterFilter {
+                    $BodyParameter['identityCertificateForClientAuthentication@odata.bind'] -like "*('certificate-id')" -and
+                    $BodyParameter['rootCertificateForServerValidation@odata.bind'] -like "*('certificate-id')"
+                }
             }
         }
 
@@ -178,30 +195,32 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner Exists and Values are already in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                  = 'certificate'
-                    ConnectAutomatically                  = $True
-                    ConnectWhenNetworkNameIsHidden        = $True
-                    Description                           = 'FakeStringValue'
-                    DisplayName                           = 'FakeStringValue'
-                    EapType                               = 'eapTls'
-                    Id                                    = 'FakeStringValue'
-                    InnerAuthenticationProtocolForEapTtls = 'microsoftChapVersionTwo'
-                    InnerAuthenticationProtocolForPeap    = 'microsoftChapVersionTwo'
-                    MacAddressRandomizationMode           = 'automatic'
-                    NetworkName                           = 'FakeStringValue'
-                    OuterIdentityPrivacyTemporaryValue    = 'FakeStringValue'
-                    PreSharedKey                          = 'UpdatedFakeStringValue'
-                    PreSharedKeyIsSet                     = $True
-                    ProxyAutomaticConfigurationUrl        = 'FakeStringValue'
-                    ProxyExclusionList                    = 'FakeStringValue'
-                    ProxyManualAddress                    = 'FakeStringValue'
-                    ProxyManualPort                       = 25
-                    ProxySettings                         = 'none'
-                    Ssid                                  = 'FakeStringValue'
-                    TrustedServerCertificateNames         = @('FakeStringValue')
-                    WiFiSecurityType                      = 'open'
-                    Ensure                                = 'Present'
-                    Credential                            = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    ConnectAutomatically                       = $True
+                    ConnectWhenNetworkNameIsHidden             = $True
+                    Description                                = 'FakeStringValue'
+                    DisplayName                                = 'FakeStringValue'
+                    EapType                                    = 'eapTls'
+                    Id                                         = 'FakeStringValue'
+                    InnerAuthenticationProtocolForEapTtls      = 'microsoftChapVersionTwo'
+                    InnerAuthenticationProtocolForPeap         = 'microsoftChapVersionTwo'
+                    MacAddressRandomizationMode                = 'automatic'
+                    NetworkName                                = 'FakeStringValue'
+                    OuterIdentityPrivacyTemporaryValue         = 'FakeStringValue'
+                    PreSharedKey                               = 'UpdatedFakeStringValue'
+                    PreSharedKeyIsSet                          = $True
+                    ProxyAutomaticConfigurationUrl             = 'FakeStringValue'
+                    ProxyExclusionList                         = 'FakeStringValue'
+                    ProxyManualAddress                         = 'FakeStringValue'
+                    ProxyManualPort                            = 25
+                    ProxySettings                              = 'none'
+                    Ssid                                       = 'FakeStringValue'
+                    TrustedServerCertificateNames              = @('FakeStringValue')
+                    WiFiSecurityType                           = 'open'
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
             }
 
@@ -213,30 +232,32 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner exists and values are NOT in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AuthenticationMethod                  = 'certificate'
-                    ConnectAutomatically                  = $True
-                    ConnectWhenNetworkNameIsHidden        = $True
-                    Description                           = 'FakeStringValue'
-                    DisplayName                           = 'FakeStringValue'
-                    EapType                               = 'eapTls'
-                    Id                                    = 'FakeStringValue'
-                    InnerAuthenticationProtocolForEapTtls = 'microsoftChap'
-                    InnerAuthenticationProtocolForPeap    = 'none'
-                    MacAddressRandomizationMode           = 'hardware'
-                    NetworkName                           = 'FakeStringValue'
-                    OuterIdentityPrivacyTemporaryValue    = 'FakeStringValue2'
-                    PreSharedKey                          = 'FakeStringValue'
-                    PreSharedKeyIsSet                     = $True
-                    ProxyAutomaticConfigurationUrl        = 'FakeStringValue'
-                    ProxyExclusionList                    = 'FakeStringValue'
-                    ProxyManualAddress                    = 'FakeStringValue'
-                    ProxyManualPort                       = 8443 # Updated property
-                    ProxySettings                         = 'none'
-                    Ssid                                  = 'FakeStringValue'
-                    TrustedServerCertificateNames         = @('FakeStringValue')
-                    WiFiSecurityType                      = 'open'
-                    Ensure                                = 'Present'
-                    Credential                            = $Credential
+                    AuthenticationMethod                       = 'certificate'
+                    ConnectAutomatically                       = $True
+                    ConnectWhenNetworkNameIsHidden             = $True
+                    Description                                = 'FakeStringValue'
+                    DisplayName                                = 'FakeStringValue'
+                    EapType                                    = 'eapTls'
+                    Id                                         = 'FakeStringValue'
+                    InnerAuthenticationProtocolForEapTtls      = 'microsoftChap'
+                    InnerAuthenticationProtocolForPeap         = 'none'
+                    MacAddressRandomizationMode                = 'hardware'
+                    NetworkName                                = 'FakeStringValue'
+                    OuterIdentityPrivacyTemporaryValue         = 'FakeStringValue2'
+                    PreSharedKey                               = 'FakeStringValue'
+                    PreSharedKeyIsSet                          = $True
+                    ProxyAutomaticConfigurationUrl             = 'FakeStringValue'
+                    ProxyExclusionList                         = 'FakeStringValue'
+                    ProxyManualAddress                         = 'FakeStringValue'
+                    ProxyManualPort                            = 8443 # Updated property
+                    ProxySettings                              = 'none'
+                    Ssid                                       = 'FakeStringValue'
+                    TrustedServerCertificateNames              = @('FakeStringValue')
+                    WiFiSecurityType                           = 'open'
+                    IdentityCertificateForClientAuthentication = 'Contoso Certificate'
+                    RootCertificateForServerValidation         = 'Contoso Certificate'
+                    Ensure                                     = 'Present'
+                    Credential                                 = $Credential
                 }
             }
 
@@ -251,6 +272,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceConfiguration -Exactly 1
+                Should -Invoke -CommandName Update-M365DSCIntuneCertificateReference -Exactly 1 -ParameterFilter {
+                    $CertificateIds['identityCertificateForClientAuthentication'] -eq 'certificate-id' -and
+                    $CertificateIds['rootCertificateForServerValidation'] -eq 'certificate-id'
+                }
             }
         }
 

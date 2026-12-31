@@ -83,6 +83,10 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCIntuneResourceBase
     [System.String] $Identifier
 
     [DscProperty()]
+    [System.ComponentModel.Description('Identity certificate for client authentication when authentication method is certificate.')]
+    [System.String] $IdentityCertificate
+
+    [DscProperty()]
     [System.ComponentModel.Description('Indicates whether most network traffic is routed through the VPN tunnel. When TRUE, most network traffic is sent through the VPN tunnel. Default value is null. Not applicable when enablePerApp is TRUE.')]
     [System.Nullable[System.Boolean]] $IncludeAllNetworks
 
@@ -286,6 +290,7 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCIntuneResourceBase
                 ExcludeLocalNetworks           = $getValue.excludeLocalNetworks
                 Id                             = $getValue.Id
                 Identifier                     = $getValue.identifier
+                IdentityCertificate            = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.macOSVpnConfiguration' -Name 'identityCertificate' -DesiredValues $this.IdentityCertificate
                 IncludeAllNetworks             = $getValue.includeAllNetworks
                 LoginGroupOrDomain             = $getValue.loginGroupOrDomain
                 OnDemandRules                  = [Array]$complexOnDemandRules
@@ -347,11 +352,24 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCIntuneResourceBase
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Add('@odata.type', '#microsoft.graph.macOSVpnConfiguration')
 
+            $certificateTypes = @(
+                '#microsoft.graph.macOSImportedPFXCertificateProfile'
+                '#microsoft.graph.macOSPkcsCertificateProfile'
+                '#microsoft.graph.macOSScepCertificateProfile'
+            )
+            $certificateIds = @{}
+            if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('IdentityCertificate'))
+            {
+                $certificateIds['identityCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.IdentityCertificate -ODataType $certificateTypes
+            }
+            $boundParameters.Remove('IdentityCertificate') | Out-Null
+
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
                 Write-Verbose -Message "Creating the Intune VPN Configuration Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
+                $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
 
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
@@ -369,6 +387,9 @@ class IntuneVPNConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 
                 $updateParameters = $boundParameters
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.macOSVpnConfiguration' `
+                    -CertificateIds $certificateIds
 
                 if ($this.GetBoundParameters().ContainsKey('Assignments'))
                 {

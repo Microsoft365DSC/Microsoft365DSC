@@ -58,6 +58,10 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
     [System.Nullable[System.Boolean]] $EnableSplitTunneling
 
     [DscProperty()]
+    [System.ComponentModel.Description('Identity certificate for client authentication when authentication method is certificate.')]
+    [System.String] $IdentityCertificate
+
+    [DscProperty()]
     [System.ComponentModel.Description('ID of the Microsoft Tunnel site associated with the VPN profile.')]
     [System.String] $MicrosoftTunnelSiteId
 
@@ -265,6 +269,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
                 EnableDnsRegistration                       = $getValue.enableDnsRegistration
                 EnableSingleSignOnWithAlternateCertificate  = $getValue.enableSingleSignOnWithAlternateCertificate
                 EnableSplitTunneling                        = $getValue.enableSplitTunneling
+                IdentityCertificate                         = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.windows10VpnConfiguration' -Name 'identityCertificate' -DesiredValues $this.IdentityCertificate
                 MicrosoftTunnelSiteId                       = $getValue.microsoftTunnelSiteId
                 OnlyAssociatedAppsCanUseConnection          = $getValue.onlyAssociatedAppsCanUseConnection
                 ProfileTarget                               = $getValue.profileTarget
@@ -332,6 +337,18 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
         }
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters -KeyMapping $keyToRename
 
+        $certificateTypes = @(
+            '#microsoft.graph.windows10ImportedPFXCertificateProfile'
+            '#microsoft.graph.windows10PkcsCertificateProfile'
+            '#microsoft.graph.windows81SCEPCertificateProfile'
+        )
+        $certificateIds = @{}
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('IdentityCertificate'))
+        {
+            $certificateIds['identityCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.IdentityCertificate -ODataType $certificateTypes
+        }
+        $boundParameters.Remove('IdentityCertificate') | Out-Null
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Intune Device Configuration VPN Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
@@ -342,6 +359,7 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
 
             #region resource generator code
             $createParameters.Add('@odata.type', '#microsoft.graph.windows10VpnConfiguration')
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
 
@@ -366,6 +384,9 @@ class IntuneDeviceConfigurationVpnPolicyWindows10 : M365DSCIntuneResourceBase
             Update-MgBetaDeviceManagementDeviceConfiguration `
                 -DeviceConfigurationId $currentInstance.Id `
                 -BodyParameter $updateParameters
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.windows10VpnConfiguration' `
+                -CertificateIds $certificateIds
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments

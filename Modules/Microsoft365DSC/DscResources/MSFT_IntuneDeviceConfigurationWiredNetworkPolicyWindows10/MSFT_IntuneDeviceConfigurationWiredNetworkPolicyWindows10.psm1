@@ -441,13 +441,9 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
             }
             #endregion
 
-            foreach ($certificateName in $certificateIds.Keys)
-            {
-                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
-                    -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
-                    -Name $certificateName `
-                    -CertificateId $certificateIds[$certificateName]
-            }
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
+                -CertificateIds $certificateIds
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {

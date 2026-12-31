@@ -90,6 +90,10 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCIntuneResourceBase
     [MSFT_customKeyValueData[]] $customKeyValueData
 
     [DscProperty()]
+    [System.ComponentModel.Description('Identity certificate for client authentication when authentication method is certificate.')]
+    [System.String] $identityCertificate
+
+    [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
     [MSFT_DeviceManagementConfigurationPolicyAssignments[]] $Assignments
 
@@ -211,6 +215,7 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCIntuneResourceBase
                 proxyExclusionList    = $getValue.proxyExclusionList
                 customData            = $this.GetComplexValue($getValue, 'customData')
                 customKeyValueData    = $this.GetComplexValue($getValue, 'customKeyValueData')
+                identityCertificate   = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.androidWorkProfileVpnConfiguration' -Name 'identityCertificate' -DesiredValues $this.identityCertificate
                 Ensure                = 'Present'
             }
 
@@ -262,6 +267,17 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCIntuneResourceBase
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
+        $certificateTypes = @(
+            '#microsoft.graph.androidWorkProfilePkcsCertificateProfile'
+            '#microsoft.graph.androidWorkProfileScepCertificateProfile'
+        )
+        $certificateIds = @{}
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('identityCertificate'))
+        {
+            $certificateIds['identityCertificate'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.identityCertificate -ODataType $certificateTypes
+        }
+        $boundParameters.Remove('identityCertificate') | Out-Null
+
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
             Write-Verbose -Message "Creating the Intune VPN Configuration Policy for Android Work with DisplayName {$($this.DisplayName)}"
@@ -271,6 +287,7 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCIntuneResourceBase
 
             #region resource generator code
             $createParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileVpnConfiguration')
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
 
@@ -294,6 +311,9 @@ class IntuneVPNConfigurationPolicyAndroidWork : M365DSCIntuneResourceBase
             $updateParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileVpnConfiguration')
             Update-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $updateParameters `
                 -DeviceConfigurationId $currentInstance.Id
+            Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                -ODataType 'microsoft.graph.androidWorkProfileVpnConfiguration' `
+                -CertificateIds $certificateIds
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments

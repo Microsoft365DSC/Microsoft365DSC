@@ -991,8 +991,8 @@
     }
     IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 = @{
         Get    = @('RootCertificateDisplayName', 'RootCertificateId')
-        Create = '*'
-        Update = '*'
+        Create = 'RootCertificateDisplayName'
+        Update = @('RootCertificateDisplayName', 'RootCertificateId')
         Export = @('RootCertificateDisplayName', 'RootCertificateId')
     }
     IntuneDeviceConfigurationSharedMultiDevicePolicyWindows10 = @{
@@ -1002,6 +1002,11 @@
         Remove  = '*'
         Export  = '*'
     }
+    IntuneDeviceConfigurationVpnPolicyWindows10 = @{
+        Get    = 'IdentityCertificate'
+        Update = 'IdentityCertificate'
+        Export = 'IdentityCertificate'
+    }
     IntuneDeviceConfigurationWindowsTeamPolicyWindows10 = @{
         Get     = '*'
         Present = '*'
@@ -1009,10 +1014,15 @@
         Remove  = '*'
         Export  = '*'
     }
+    IntuneDeviceConfigurationWiredNetworkPolicyMacOS = @{
+        Get    = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
+        Update = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
+        Export = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
+    }
     IntuneDeviceConfigurationWiredNetworkPolicyWindows10 = @{
         Get    = @('IdentityCertificateForClientAuthenticationDisplayName', 'IdentityCertificateForClientAuthenticationId', 'RootCertificateForClientValidationDisplayName', 'RootCertificateForClientValidationId', 'RootCertificatesForServerValidationDisplayNames', 'RootCertificatesForServerValidationIds', 'SecondaryIdentityCertificateForClientAuthenticationDisplayName', 'SecondaryIdentityCertificateForClientAuthenticationId', 'SecondaryRootCertificateForClientValidationDisplayName', 'SecondaryRootCertificateForClientValidationId')
-        Create = '*'
-        Update = '*'
+        Create = @('IdentityCertificateForClientAuthenticationDisplayName', 'RootCertificateForClientValidationDisplayName', 'RootCertificatesForServerValidationDisplayNames', 'SecondaryIdentityCertificateForClientAuthenticationDisplayName', 'SecondaryRootCertificateForClientValidationDisplayName')
+        Update = @('IdentityCertificateForClientAuthenticationDisplayName', 'IdentityCertificateForClientAuthenticationId', 'RootCertificateForClientValidationDisplayName', 'RootCertificateForClientValidationId', 'RootCertificatesForServerValidationDisplayNames', 'RootCertificatesForServerValidationIds', 'SecondaryIdentityCertificateForClientAuthenticationDisplayName', 'SecondaryIdentityCertificateForClientAuthenticationId', 'SecondaryRootCertificateForClientValidationDisplayName', 'SecondaryRootCertificateForClientValidationId')
         Export = @('IdentityCertificateForClientAuthenticationDisplayName', 'IdentityCertificateForClientAuthenticationId', 'RootCertificateForClientValidationDisplayName', 'RootCertificateForClientValidationId', 'RootCertificatesForServerValidationDisplayNames', 'RootCertificatesForServerValidationIds', 'SecondaryIdentityCertificateForClientAuthenticationDisplayName', 'SecondaryIdentityCertificateForClientAuthenticationId', 'SecondaryRootCertificateForClientValidationDisplayName', 'SecondaryRootCertificateForClientValidationId')
     }
     IntuneDeviceControlPolicySetting = @{
@@ -1047,6 +1057,16 @@
         Create = @('AllowDeviceResetOnInstallFailure', 'AllowDeviceUseOnInstallFailure', 'Priority', 'SelectedMobileAppIds', 'SelectedMobileAppNames')
         Update = @('AllowDeviceResetOnInstallFailure', 'AllowDeviceUseOnInstallFailure', 'Priority', 'SelectedMobileAppIds', 'SelectedMobileAppNames')
         Export = 'SelectedMobileAppNames'
+    }
+    IntuneDeviceFeaturesConfigurationPolicyIOS = @{
+        Get    = @('IdentityCertificateForClientAuthentication', 'SingleSignOnExtensionPkinitCertificate')
+        Update = @('IdentityCertificateForClientAuthentication', 'SingleSignOnExtensionPkinitCertificate')
+        Export = @('IdentityCertificateForClientAuthentication', 'SingleSignOnExtensionPkinitCertificate')
+    }
+    IntuneDeviceFeaturesConfigurationPolicyMacOS = @{
+        Get    = 'SingleSignOnExtensionPkinitCertificate'
+        Update = 'SingleSignOnExtensionPkinitCertificate'
+        Export = 'SingleSignOnExtensionPkinitCertificate'
     }
     IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile = @{
         Get    = 'TokenExpirationDateTime'
@@ -1224,9 +1244,30 @@
         Update = 'Identity'
         Export = 'Identity'
     }
+    IntuneVPNConfigurationPolicyAndroidDeviceOwner = @{
+        Get    = 'identityCertificate'
+        Update = 'identityCertificate'
+        Export = 'identityCertificate'
+    }
+    IntuneVPNConfigurationPolicyAndroidWork = @{
+        Get    = 'identityCertificate'
+        Update = 'identityCertificate'
+        Export = 'identityCertificate'
+    }
     IntuneVPNConfigurationPolicyIOS = @{
-        Get    = 'version'
-        Export = 'version'
+        Get    = @('identityCertificate', 'version')
+        Update = 'identityCertificate'
+        Export = @('identityCertificate', 'version')
+    }
+    IntuneVPNConfigurationPolicyMacOS = @{
+        Get    = 'IdentityCertificate'
+        Update = 'IdentityCertificate'
+        Export = 'IdentityCertificate'
+    }
+    IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner = @{
+        Get    = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
+        Update = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
+        Export = @('IdentityCertificateForClientAuthentication', 'RootCertificateForServerValidation')
     }
     IntuneWifiConfigurationPolicyIOS = @{
         Get    = 'ForcePreSharedKeyUpdate'
@@ -1244,8 +1285,7 @@
     }
     IntuneWifiEnterpriseConfigurationPolicyWindows10 = @{
         Get    = @('IdentityCertificateForClientAuthentication', 'RootCertificateForClientValidation', 'RootCertificatesForServerValidation')
-        Create = '*'
-        Update = '*'
+        Update = @('IdentityCertificateForClientAuthentication', 'RootCertificateForClientValidation', 'RootCertificatesForServerValidation')
         Export = @('IdentityCertificateForClientAuthentication', 'RootCertificateForClientValidation', 'RootCertificatesForServerValidation')
     }
     IntuneWindowsAutopilotDeploymentProfileAzureADJoined = @{

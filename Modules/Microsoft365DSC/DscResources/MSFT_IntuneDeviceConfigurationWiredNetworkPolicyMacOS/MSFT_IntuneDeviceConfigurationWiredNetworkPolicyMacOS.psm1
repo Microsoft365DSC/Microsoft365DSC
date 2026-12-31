@@ -44,6 +44,10 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBa
     [System.String] $Id
 
     [DscProperty()]
+    [System.ComponentModel.Description('Identity Certificate for client authentication when EAP Type is configured to EAP-TLS, EAP-TTLS (with Certificate Authentication), or PEAP (with Certificate Authentication).')]
+    [System.String] $IdentityCertificateForClientAuthentication
+
+    [DscProperty()]
     [System.ComponentModel.Description('Network interface. Possible values are: anyEthernet, firstActiveEthernet, secondActiveEthernet, thirdActiveEthernet, firstEthernet, secondEthernet, thirdEthernet.')]
     [ValidateSet('anyEthernet', 'firstActiveEthernet', 'secondActiveEthernet', 'thirdActiveEthernet', 'firstEthernet', 'secondEthernet', 'thirdEthernet')]
     [System.String] $NetworkInterface
@@ -60,6 +64,10 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBa
     [DscProperty()]
     [System.ComponentModel.Description('List of Scope Tags for this Entity instance.')]
     [System.String[]] $RoleScopeTagIds
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Trusted Root Certificate for Server Validation when EAP Type is configured to EAP-TLS/TTLS/FAST or PEAP.')]
+    [System.String] $RootCertificateForServerValidation
 
     [DscProperty()]
     [System.ComponentModel.Description('Trusted server certificate names when EAP Type is configured to EAP-TLS/TTLS/FAST or PEAP. This is the common name used in the certificates issued by your trusted certificate authority (CA). If you provide this information, you can bypass the dynamic trust dialog that is displayed on end users devices when they connect to this wired network.')]
@@ -163,20 +171,22 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBa
             Write-Verbose -Message "Found the Intune Device Configuration Wired Network Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
             $result = @{
-                AuthenticationMethod                 = $getValue.authenticationMethod
-                DeploymentChannel                    = $getValue.deploymentChannel
-                Description                          = $getValue.Description
-                DisplayName                          = $getValue.DisplayName
-                EapFastConfiguration                 = $getValue.eapFastConfiguration
-                EapType                              = $getValue.eapType
-                EnableOuterIdentityPrivacy           = $getValue.enableOuterIdentityPrivacy
-                Id                                   = $getValue.Id
-                NetworkInterface                     = $getValue.networkInterface
-                NetworkName                          = $getValue.networkName
-                NonEapAuthenticationMethodForEapTtls = $getValue.nonEapAuthenticationMethodForEapTtls
-                RoleScopeTagIds                      = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                TrustedServerCertificateNames        = $getValue.trustedServerCertificateNames
-                Ensure                               = 'Present'
+                AuthenticationMethod                       = $getValue.authenticationMethod
+                DeploymentChannel                          = $getValue.deploymentChannel
+                Description                                = $getValue.Description
+                DisplayName                                = $getValue.DisplayName
+                EapFastConfiguration                       = $getValue.eapFastConfiguration
+                EapType                                    = $getValue.eapType
+                EnableOuterIdentityPrivacy                 = $getValue.enableOuterIdentityPrivacy
+                Id                                         = $getValue.Id
+                IdentityCertificateForClientAuthentication = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.macOSWiredNetworkConfiguration' -Name 'identityCertificateForClientAuthentication' -DesiredValues $this.IdentityCertificateForClientAuthentication
+                NetworkInterface                           = $getValue.networkInterface
+                NetworkName                                = $getValue.networkName
+                NonEapAuthenticationMethodForEapTtls       = $getValue.nonEapAuthenticationMethodForEapTtls
+                RoleScopeTagIds                            = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                RootCertificateForServerValidation         = Get-M365DSCIntuneCertificateName -PolicyId $getValue.Id -ODataType 'microsoft.graph.macOSWiredNetworkConfiguration' -Name 'rootCertificateForServerValidation' -DesiredValues $this.RootCertificateForServerValidation
+                TrustedServerCertificateNames              = $getValue.trustedServerCertificateNames
+                Ensure                                     = 'Present'
             }
 
             $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
@@ -226,12 +236,30 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBa
             $boundParameters.Remove('Assignments') | Out-Null
             $boundParameters.Add('@odata.type', '#microsoft.graph.macOSWiredNetworkConfiguration')
 
+            $certificateTypes = @(
+                '#microsoft.graph.macOSImportedPFXCertificateProfile'
+                '#microsoft.graph.macOSPkcsCertificateProfile'
+                '#microsoft.graph.macOSScepCertificateProfile'
+            )
+            $certificateIds = @{}
+            if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('IdentityCertificateForClientAuthentication'))
+            {
+                $certificateIds['identityCertificateForClientAuthentication'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.IdentityCertificateForClientAuthentication -ODataType $certificateTypes
+            }
+            if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('RootCertificateForServerValidation'))
+            {
+                $certificateIds['rootCertificateForServerValidation'] = Resolve-M365DSCIntuneCertificateId -Certificate $this.RootCertificateForServerValidation -ODataType '#microsoft.graph.macOSTrustedRootCertificate'
+            }
+            $boundParameters.Remove('IdentityCertificateForClientAuthentication') | Out-Null
+            $boundParameters.Remove('RootCertificateForServerValidation') | Out-Null
+
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
                 Write-Verbose -Message "Creating the Intune Device Configuration Wired Network Policy for macOS with DisplayName {$($this.DisplayName)}"
 
                 $createParameters = $boundParameters
 
+                $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
                 $createdInstance = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
 
                 $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
@@ -250,6 +278,9 @@ class IntuneDeviceConfigurationWiredNetworkPolicyMacOS : M365DSCIntuneResourceBa
                 $updateParameters = $boundParameters
 
                 Update-MgBetaDeviceManagementDeviceConfiguration -DeviceConfigurationId $currentInstance.Id -BodyParameter $updateParameters | Out-Null
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.macOSWiredNetworkConfiguration' `
+                    -CertificateIds $certificateIds
 
                 if ($this.GetBoundParameters().ContainsKey('Assignments'))
                 {

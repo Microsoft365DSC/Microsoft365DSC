@@ -82,6 +82,7 @@ Configuration Example
             EnableDnsRegistration                       = $True;
             EnableSingleSignOnWithAlternateCertificate  = $True;
             EnableSplitTunneling                        = $False;
+            IdentityCertificate                         = "User Authentication Certificate";
             Ensure                                      = "Present";
             OnlyAssociatedAppsCanUseConnection          = $False;
             ProfileTarget                               = "user";
