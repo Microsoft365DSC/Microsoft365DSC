@@ -138,16 +138,16 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
             if ($null -ne $instance.CallbackConfiguration.TimeoutDuration)
             {
                 $CallbackConfigurationValue = @{
-                    TimeoutDuration = "PT$($instance.CallbackConfiguration.TimeoutDuration.Minutes.ToString())M"
+                    TimeoutDuration = [M365DSCResourceBase]::FormatDuration($instance.CallbackConfiguration.TimeoutDuration)
                     AuthorizedApps  = @()
                 }
 
                 foreach ($app in $instance.CallbackConfiguration.authorizedApps)
                 {
-                    $appInstance = Get-MgApplication -Filter "AppId eq '$($app['id'])'" -ErrorAction SilentlyContinue
-                    if ($null -ne $appInstance)
+                    $appName = Get-M365DSCApplicationNameByAppId -AppId $app.Id
+                    if ($null -ne $appName)
                     {
-                        $CallbackConfigurationValue.AuthorizedApps += $appInstance.DisplayName
+                        $CallbackConfigurationValue.AuthorizedApps += $appName
                     }
                 }
             }
@@ -220,15 +220,14 @@ class AADIdentityGovernanceLifecycleWorkflowCustomTaskExtension : M365DSCResourc
                 $appsValue = @()
                 foreach ($app in $this.CallbackConfiguration.AuthorizedApps)
                 {
-                    $appInfo = Get-MgApplication -Filter "DisplayName eq '$($app -replace "'", "''")'" -ErrorAction Stop
-                    if ($null -eq $appInfo)
+                    $appId = Get-M365DSCAppIdByApplicationName -DisplayName $app
+                    if ($null -eq $appId)
                     {
-                        Write-Warning -Message "Could not find an application with display name {$app}."
                         continue
                     }
                     $appsValue += @{
                         '@odata.type' = 'microsoft.graph.application'
-                        id            = $appInfo.Id
+                        id            = $appId
                     }
                 }
                 $instanceParams.callbackConfiguration.Add('authorizedApps', $appsValue)
