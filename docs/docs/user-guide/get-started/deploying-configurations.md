@@ -58,6 +58,29 @@ Applying a configuration with `Start-DscConfiguration` (or testing it using `Tes
   <figcaption>Created MOF file</figcaption>
 </figure>
 
+## Previewing the Changes
+
+Before you deploy a configuration, you can check which objects would change. `Assert-M365DSCBlueprint` reads the resources of your configuration from the tenant and compares them with the file. It does not change anything in the tenant.
+
+```powershell
+Assert-M365DSCBlueprint -BluePrintUrl .\M365TenantConfig.ps1 `
+    -OutputReportPath .\Preview.html `
+    -ApplicationId $ApplicationId `
+    -TenantId $TenantId `
+    -CertificateThumbprint $CertificateThumbprint
+```
+
+The report lists objects that are missing in the tenant and properties with a different value. Objects that already match are left out. The report also lists objects of the same resource type that exist only in the tenant. A deployment does not change them.
+
+In a pipeline, the preview fits between the build and the deployment:
+
+1. **Build:** Compile the configuration with `Invoke-M365DSCConfigurationBuild`.
+2. **Preview:** Run `Assert-M365DSCBlueprint` and publish the report as an artifact. Use `-Type JSON` if a script evaluates the result.
+3. **Approve:** Let somebody review the report before the next stage starts.
+4. **Deploy:** Apply the MOF file as described in the next section.
+
+The tenant can change between the preview and the deployment. Keep the time between both steps short.
+
 ## Deploying the Configuration
 
 To initiate the deployment of a MOF file onto a Microsoft 365 tenant, you need to use the out-of-the-box cmdlet provided by PowerShell DSC called [Start-DSCConfiguration](https://docs.microsoft.com/en-us/powershell/module/psdesiredstateconfiguration/start-dscconfiguration?view=dsc-1.1). By default, this cmdlet will execute as an asynchronous background job. If you wish to monitor the execution of the process, you need to use the **-Wait** switch, which will make the execution synchronous. We also recommend using the **-Verbose** switch with the command to get additional details on the operation of the deployment process. The cmdlet takes as input the path to the folder containing the compiled MOF file. For example:

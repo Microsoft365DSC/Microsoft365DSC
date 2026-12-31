@@ -398,7 +398,15 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
         Write-M365DSCHost -Message "`r`n" -DeferWrite
         try
         {
-            [array] $roles = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter $this.Filter -All
+            # Graph cannot filter the roles by a property of their policy
+            $changedPoliciesOnly = $this.Filter -eq 'lastModifiedDateTime ne null'
+            $roleFilter = $this.Filter
+            if ($changedPoliciesOnly)
+            {
+                $roleFilter = $null
+            }
+
+            [array] $roles = Get-MgBetaRoleManagementDirectoryRoleDefinition -Filter $roleFilter -All
             [array]$this.ResourceCache['allPolicyAssignments'] = Get-MgBetaPolicyRoleManagementPolicyAssignment -Filter "scopeId eq '/' and scopeType eq 'DirectoryRole'" -All -Property 'roleDefinitionId,policyId'
 
             $assignmentByRole = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
@@ -407,10 +415,20 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
                 $assignmentByRole[$policyAssignment.RoleDefinitionId] = $policyAssignment
             }
             $rulesByPolicy = [System.Collections.Generic.Dictionary[System.String, System.Object]]::new()
-            $allPolicies = Get-MgBetaPolicyRoleManagementPolicy -Filter "scopeId eq '/' and scopeType eq 'DirectoryRole'" -ExpandProperty 'rules' -Property 'Id,rules' -All
+            $allPolicies = Get-MgBetaPolicyRoleManagementPolicy -Filter "scopeId eq '/' and scopeType eq 'DirectoryRole'" -ExpandProperty 'rules' -Property 'Id,lastModifiedDateTime,rules' -All
             foreach ($policy in $allPolicies)
             {
-                $rulesByPolicy[$policy.Id] = $policy.Rules
+                if (-not $changedPoliciesOnly -or $null -ne $policy.LastModifiedDateTime)
+                {
+                    $rulesByPolicy[$policy.Id] = $policy.Rules
+                }
+            }
+
+            if ($changedPoliciesOnly)
+            {
+                $roles = $roles | Where-Object -FilterScript {
+                    $rulesByPolicy.ContainsKey($assignmentByRole[$_.Id].PolicyId)
+                }
             }
 
             $j = 1
