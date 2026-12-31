@@ -59,6 +59,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableUserEmailNotification            = $False
                     PostSubmitMessageEnabled               = $True
                     PreSubmitMessageEnabled                = $True
+                    ReportChatMessageAddresses             = @('reports@contoso.com')
                     ReportJunkToCustomizedAddress          = $False
                     ReportNotJunkToCustomizedAddress       = $False
                     ReportPhishToCustomizedAddress         = $False
@@ -90,6 +91,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableUserEmailNotification            = $False
                     PostSubmitMessageEnabled               = $True
                     PreSubmitMessageEnabled                = $True
+                    ReportChatMessageAddresses             = @('reports@contoso.com')
                     ReportJunkToCustomizedAddress          = $False
                     ReportNotJunkToCustomizedAddress       = $False
                     ReportPhishToCustomizedAddress         = $False
@@ -128,6 +130,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableUserEmailNotification            = $False
                     PostSubmitMessageEnabled               = $True
                     PreSubmitMessageEnabled                = $True
+                    ReportChatMessageAddresses             = @('reports@contoso.com')
                     ReportJunkToCustomizedAddress          = $False
                     ReportNotJunkToCustomizedAddress       = $False
                     ReportPhishToCustomizedAddress         = $False
@@ -153,6 +156,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     EnableUserEmailNotification            = $False
                     PostSubmitMessageEnabled               = $True
                     PreSubmitMessageEnabled                = $True
+                    ReportChatMessageAddresses             = @('reports@contoso.com')
                     ReportJunkToCustomizedAddress          = $False
                     ReportNotJunkToCustomizedAddress       = $False
                     ReportPhishToCustomizedAddress         = $False
@@ -165,7 +169,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Successfully call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOReportSubmissionPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Set-ReportSubmissionPolicy' -Exactly 1
+                Should -Invoke -CommandName 'Set-ReportSubmissionPolicy' -Exactly 1 -ParameterFilter {
+                    $ReportChatMessageAddresses -contains 'reports@contoso.com'
+                }
             }
         }
 

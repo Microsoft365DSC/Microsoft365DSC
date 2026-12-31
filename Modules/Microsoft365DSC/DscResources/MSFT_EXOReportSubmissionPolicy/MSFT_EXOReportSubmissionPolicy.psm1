@@ -105,11 +105,15 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
     [System.String[]] $ThirdPartyReportAddresses
 
     [DscProperty()]
-    [System.ComponentModel.Description('TBD')]
+    [System.ComponentModel.Description('The ReportChatMessageAddresses parameter specifies the reporting mailbox in Exchange Online that receives user reported messages and calls from Teams. Specify one Exchange Online mailbox.')]
+    [System.String[]] $ReportChatMessageAddresses
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ReportChatMessageEnabled parameter specifies whether user reported messages and calls from Teams are sent to Microsoft for analysis.')]
     [System.Nullable[System.Boolean]] $ReportChatMessageEnabled
 
     [DscProperty()]
-    [System.ComponentModel.Description('TBD')]
+    [System.ComponentModel.Description('The ReportChatMessageToCustomizedAddressEnabled parameter specifies whether user reported messages and calls from Teams are sent to the reporting mailbox specified by the ReportChatMessageAddresses parameter.')]
     [System.Nullable[System.Boolean]] $ReportChatMessageToCustomizedAddressEnabled
 
     [DscProperty()]
@@ -214,6 +218,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
                 ReportPhishAddresses                        = $ReportSubmissionPolicy.ReportPhishAddresses
                 ReportPhishToCustomizedAddress              = $ReportSubmissionPolicy.ReportPhishToCustomizedAddress
                 ThirdPartyReportAddresses                   = $ReportSubmissionPolicy.ThirdPartyReportAddresses
+                ReportChatMessageAddresses                  = $ReportSubmissionPolicy.ReportChatMessageAddresses
                 ReportChatMessageEnabled                    = $ReportSubmissionPolicy.ReportChatMessageEnabled
                 ReportChatMessageToCustomizedAddressEnabled = $ReportSubmissionPolicy.ReportChatMessageToCustomizedAddressEnabled
                 Ensure                                      = 'Present'

@@ -36,6 +36,9 @@ Configuration Example
             ExchangeSenderMemberOfException = @("DigitalInitiativePublicRelations@$TenantId");
             Mode                            = "TestWithoutNotifications";
             Name                            = "Highly Confidential Sales Auto-labeling";
+            OneDriveLocation                = @("All");
+            OneDriveSharedBy                = @("AdeleV@$TenantId");
+            PolicyRBACScopes                = @("New York Office");
             Priority                        = 0;
             ApplicationId                   = $ApplicationId;
             TenantId                        = $TenantId;

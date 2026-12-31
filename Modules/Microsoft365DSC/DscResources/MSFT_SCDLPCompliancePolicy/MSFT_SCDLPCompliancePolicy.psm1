@@ -118,6 +118,10 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [MSFT_SCDLPPolicyLocation[]] $Locations
 
     [DscProperty()]
+    [System.ComponentModel.Description('The PolicyRBACScopes parameter specifies the administrative units to assign to the policy. A valid value is the display name or the Microsoft Entra ObjectID (GUID value) of the administrative unit.')]
+    [System.String[]] $PolicyRBACScopes
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specify if this policy should exist or not.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -194,6 +198,13 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
             Write-Verbose -Message "Found the Purview DLP Compliance Policy with Name {$($this.Name)}"
 
+            $policyRBACScopesValue = @()
+            if ($PolicyObject.PolicyRBACScopes.Count -gt 0)
+            {
+                $null = $this.Connect('MicrosoftGraph')
+                $policyRBACScopesValue = Resolve-M365DSCAdministrativeUnitName -CurrentValues $PolicyObject.PolicyRBACScopes -DesiredValues $this.PolicyRBACScopes
+            }
+
             $result = @{
                 Ensure                                = 'Present'
                 Name                                  = $PolicyObject.Name
@@ -224,6 +235,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 ThirdPartyAppDlpLocationException     = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocationException.Name -ElementType ([System.String])
                 EnforcementPlanes                     = $PolicyObject.EnforcementPlanes
                 Locations                             = $this.ConvertFromPolicyLocations($PolicyObject.Locations)
+                PolicyRBACScopes                      = $policyRBACScopesValue
             }
 
             return $this.AsResult($result)
@@ -274,6 +286,11 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 $groupIds += $groupId
             }
             $boundParameters[$propertyName] = $groupIds
+        }
+
+        if ($this.Ensure -eq 'Present' -and $boundParameters.ContainsKey('PolicyRBACScopes'))
+        {
+            $boundParameters.PolicyRBACScopes = Resolve-M365DSCAdministrativeUnitId -Values $this.PolicyRBACScopes
         }
 
         $endpointDlpLocationSupported = (Get-Command -Name 'New-DlpCompliancePolicy').Parameters.ContainsKey('EndpointDlpLocation')

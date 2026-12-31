@@ -44,8 +44,9 @@ Configuration Example
             PreSubmitMessage                            = "Reporting this message sends a copy of it to our security team for analysis."
             PreSubmitMessageEnabled                     = $True
             PreSubmitMessageTitle                       = "Report this message?"
+            ReportChatMessageAddresses                  = @("MeganB@$TenantId")
             ReportChatMessageEnabled                    = $True
-            ReportChatMessageToCustomizedAddressEnabled = $False
+            ReportChatMessageToCustomizedAddressEnabled = $True
             ReportJunkAddresses                         = @("MeganB@$TenantId")
             ReportJunkToCustomizedAddress               = $True
             ReportNotJunkAddresses                      = @("MeganB@$TenantId")

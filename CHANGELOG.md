@@ -301,6 +301,8 @@
     missing.
 * EXOQuarantinePolicy
   * Added property `IncludeMessagesFromBlockedSenderAddress`.
+* EXOReportSubmissionPolicy
+  * Added property `ReportChatMessageAddresses`.
 * EXORetentionPolicyTag
   * Added properties `LocalizedComment` and `LocalizedRetentionPolicyTagName`.
 * EXORoleGroup
@@ -535,7 +537,8 @@
   * Fixed an issue where the tenant isolation was turned off when `Enabled` was not
     specified.
 * SCAutoSensitivityLabelPolicy
-  * Added property `ExternalMailRightsManagementOwner`.
+  * Added properties `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`,
+    `OneDriveSharedBy` and `PolicyRBACScopes`.
   * Changed the LCM runs to reuse the list of policies for up to one minute.
 * SCAutoSensitivityLabelRule
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
@@ -547,7 +550,7 @@
 * SCDeviceConditionalAccessRule
   * Fixed an issue where the groups in `TargetGroups` were not found.
 * SCDLPCompliancePolicy
-  * Added properties `EnforcementPlanes` and `Locations`.
+  * Added properties `EnforcementPlanes`, `Locations` and `PolicyRBACScopes`.
   * Fixed an issue where location exceptions were returned with their display name.
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
@@ -592,6 +595,8 @@
   * Fixed an issue where the values of the `IrmDsbldSysEx` lists were not returned.
   * Fixed an issue where `Domains` or `Sites` could not be updated from or to an
     empty list.
+* SCLabelPolicy
+  * Added property `PolicyRBACScopes`.
 * SCPolicyConfig
   * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
     `SenderAddressLocation`.

@@ -39,9 +39,11 @@
     O365ExternalConnection = @{ Skip = 'AuthorizedAppIds' }
     PlannerTask = @{ Value = @{ StartDateTime = '2030-07-07T07:07:07.0000000Z'; DueDateTime = '2030-07-07T07:07:07.0000000Z' } }
     PPPowerAppsEnvironment = @{ Skip = 'MacroRegion' }
+    SCAutoSensitivityLabelPolicy = @{ Value = @{ PolicyRBACScopes = '7c1d2f7e-0000-4000-8000-000000000007' } }
     SCComplianceSearch = @{ Value = @{ Language = 'de-DE' }; Map = @{ Language = 'Language.Name' }; Skip = 'Case' }
     SCComplianceTag = @{ Skip = 'EventType' }
     SCDeviceConditionalAccessRule = @{ Always = 'Get-Group' }
+    SCDLPCompliancePolicy = @{ Value = @{ PolicyRBACScopes = '7c1d2f7e-0000-4000-8000-000000000007' } }
     TeamsOnlineVoicemailPolicy = @{ Skip = 'MaximumRecordingLength' }
     TeamsVoiceRoute = @{ Service = @{ Usage = 'ContractOnlinePstnUsages'; Identity = 'ContractOnlinePstnGatewayList' }; Value = @{ Identity = 'ContractOnlinePstnGatewayList' }; Always = 'Get-CsOnlinePstnUsage', 'Get-CsOnlinePSTNGateway' }
     TeamsVoiceRoutingPolicy = @{ Service = @{ Usage = 'ContractOnlinePstnUsages' }; Always = 'Get-CsOnlinePstnUsage' }
