@@ -180,6 +180,18 @@
         "IntuneDeviceConfigurationSCEPCertificatePolicyWindows10"
       ]
     },
+    "IntuneMicrosoftTunnelConfiguration": {
+      "relations": [
+        {
+          "property": "MicrosoftTunnelConfiguration",
+          "targetResource": "IntuneMicrosoftTunnelConfiguration",
+          "targetKeyProperty": "DisplayName"
+        }
+      ],
+      "resources": [
+        "IntuneMicrosoftTunnelSite"
+      ]
+    },
     "IntuneMobileAppCategories": {
       "relations": [
         {
@@ -359,6 +371,7 @@
         "IntuneFirewallRulesPolicyWindows10ConfigMgr",
         "IntuneManagedInstallerPolicyWindows10",
         "IntuneMicrosoftTunnelConfiguration",
+        "IntuneMicrosoftTunnelSite",
         "IntuneMobileAppsBuiltInStoreApp",
         "IntuneMobileAppsBundleMacOS",
         "IntuneMobileAppsDefenderForEndpointMacOS",

@@ -5469,6 +5469,138 @@
       "Type": "System.String"
     }
   ],
+  "Get-MgBetaDeviceManagementMicrosoftTunnelSite": [
+    {
+      "Name": "MicrosoftTunnelSiteId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
+  "Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration": [
+    {
+      "Name": "MicrosoftTunnelSiteId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "Get-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "MobileThreatDefenseConnectorId",
@@ -23075,6 +23207,100 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "New-MgBetaDeviceManagementMicrosoftTunnelSite": [
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "Description",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InternalNetworkProbeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "MicrosoftTunnelConfiguration",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "MicrosoftTunnelServers",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "PublicAddress",
+      "Type": "System.String"
+    },
+    {
+      "Name": "RoleScopeTagIds",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "UpgradeAutomatically",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "UpgradeAvailable",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "UpgradeWindowEndTime",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UpgradeWindowStartTime",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UpgradeWindowUtcOffsetInMinutes",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "New-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "BodyParameter",
@@ -35479,6 +35705,56 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "Remove-MgBetaDeviceManagementMicrosoftTunnelSite": [
+    {
+      "Name": "MicrosoftTunnelSiteId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "IfMatch",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "PassThru",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "Remove-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "MobileThreatDefenseConnectorId",
@@ -46855,6 +47131,108 @@
     {
       "Name": "SplitDns",
       "Type": "System.String[]"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
+  "Update-MgBetaDeviceManagementMicrosoftTunnelSite": [
+    {
+      "Name": "MicrosoftTunnelSiteId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "Description",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InternalNetworkProbeUrl",
+      "Type": "System.String"
+    },
+    {
+      "Name": "MicrosoftTunnelConfiguration",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "MicrosoftTunnelServers",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "PublicAddress",
+      "Type": "System.String"
+    },
+    {
+      "Name": "RoleScopeTagIds",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "UpgradeAutomatically",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "UpgradeAvailable",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "UpgradeWindowEndTime",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UpgradeWindowStartTime",
+      "Type": "System.String"
+    },
+    {
+      "Name": "UpgradeWindowUtcOffsetInMinutes",
+      "Type": "System.Int32"
     },
     {
       "Name": "Break",

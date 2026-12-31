@@ -471,6 +471,7 @@
     'IntuneMaintenanceWindowsPolicyWindows10',
     'IntuneManagedInstallerPolicyWindows10',
     'IntuneMicrosoftTunnelConfiguration',
+    'IntuneMicrosoftTunnelSite',
     'IntuneMobileAppsAutoUpdateCatalogAppWindows10',
     'IntuneMobileAppsBuiltInStoreApp',
     'IntuneMobileAppsBundleMacOS',

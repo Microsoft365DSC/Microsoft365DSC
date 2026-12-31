@@ -7392,6 +7392,157 @@ function Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/microsoftTunnelConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('MicrosoftTunnelSiteId') -and [System.String]::IsNullOrEmpty($MicrosoftTunnelSiteId)) { Write-Error -Message "Cannot bind argument to parameter 'MicrosoftTunnelSiteId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('MicrosoftTunnelSiteId') -and -not [System.String]::IsNullOrEmpty($MicrosoftTunnelSiteId)) { "/beta/deviceManagement/microsoftTunnelSites/$($MicrosoftTunnelSiteId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/microsoftTunnelSites" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
+function Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('MicrosoftTunnelSiteId') -and [System.String]::IsNullOrEmpty($MicrosoftTunnelSiteId)) { Write-Error -Message "Cannot bind argument to parameter 'MicrosoftTunnelSiteId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/microsoftTunnelSites/$($MicrosoftTunnelSiteId)/microsoftTunnelConfiguration" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDeviceManagementMobileThreatDefenseConnector
 {
     [CmdletBinding()]
@@ -27363,6 +27514,106 @@ function New-MgBetaDeviceManagementMicrosoftTunnelConfiguration
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $InternalNetworkProbeUrl,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftTunnelConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftTunnelServers,
+
+        [Parameter()]
+        [System.String]
+        $PublicAddress,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAutomatically,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAvailable,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowEndTime,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowStartTime,
+
+        [Parameter()]
+        [System.Int32]
+        $UpgradeWindowUtcOffsetInMinutes,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelSites" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaDeviceManagementMobileThreatDefenseConnector
 {
     [CmdletBinding()]
@@ -40832,6 +41083,63 @@ function Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelConfigurations/$($MicrosoftTunnelConfigurationId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('MicrosoftTunnelSiteId') -and [System.String]::IsNullOrEmpty($MicrosoftTunnelSiteId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'MicrosoftTunnelSiteId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelSites/$($MicrosoftTunnelSiteId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaDeviceManagementMobileThreatDefenseConnector
 {
     [CmdletBinding()]
@@ -53571,6 +53879,115 @@ function Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelConfigurations/$($MicrosoftTunnelConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('MicrosoftTunnelConfigurationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $InternalNetworkProbeUrl,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftTunnelConfiguration,
+
+        [Parameter()]
+        [System.Object]
+        $MicrosoftTunnelServers,
+
+        [Parameter()]
+        [System.String]
+        $PublicAddress,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAutomatically,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAvailable,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowEndTime,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowStartTime,
+
+        [Parameter()]
+        [System.Int32]
+        $UpgradeWindowUtcOffsetInMinutes,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('MicrosoftTunnelSiteId') -and [System.String]::IsNullOrEmpty($MicrosoftTunnelSiteId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'MicrosoftTunnelSiteId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/microsoftTunnelSites/$($MicrosoftTunnelSiteId)" -Method 'PATCH' -ExtraExcludeParams @('MicrosoftTunnelSiteId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaDeviceManagementMobileThreatDefenseConnector
 {
     [CmdletBinding()]
@@ -64454,6 +64871,8 @@ Export-ModuleMember -Function @(
     'Get-MgBetaDeviceManagementIntuneBrandingProfileAssignment',
     'Get-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration',
+    'Get-MgBetaDeviceManagementMicrosoftTunnelSite',
+    'Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration',
     'Get-MgBetaDeviceManagementMobileThreatDefenseConnector',
     'Get-MgBetaDeviceManagementMonitoringAlertRule',
     'Get-MgBetaDeviceManagementNotificationMessageTemplate',
@@ -64666,6 +65085,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaDeviceManagementIntuneBrandingProfile',
     'New-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'New-MgBetaDeviceManagementMicrosoftTunnelConfiguration',
+    'New-MgBetaDeviceManagementMicrosoftTunnelSite',
     'New-MgBetaDeviceManagementMobileThreatDefenseConnector',
     'New-MgBetaDeviceManagementMonitoringAlertRule',
     'New-MgBetaDeviceManagementNotificationMessageTemplate',
@@ -64816,6 +65236,7 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaDeviceManagementIntuneBrandingProfile',
     'Remove-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration',
+    'Remove-MgBetaDeviceManagementMicrosoftTunnelSite',
     'Remove-MgBetaDeviceManagementMobileThreatDefenseConnector',
     'Remove-MgBetaDeviceManagementNotificationMessageTemplate',
     'Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage',
@@ -64970,6 +65391,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaDeviceManagementIntuneBrandingProfile',
     'Update-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration',
+    'Update-MgBetaDeviceManagementMicrosoftTunnelSite',
     'Update-MgBetaDeviceManagementMobileThreatDefenseConnector',
     'Update-MgBetaDeviceManagementMonitoringAlertRule',
     'Update-MgBetaDeviceManagementNotificationMessageTemplate',

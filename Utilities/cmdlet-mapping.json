@@ -1065,6 +1065,33 @@
       }
     ]
   },
+  "Get-MgBetaDeviceManagementMicrosoftTunnelSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/microsoftTunnelSites/{microsoftTunnelSite-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/microsoftTunnelSites",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/microsoftTunnelSites/{microsoftTunnelSite-id}/microsoftTunnelConfiguration",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaDeviceManagementMobileThreatDefenseConnector": {
     "SourceModule": "Microsoft.Graph.Beta.DeviceManagement.Administration",
     "ApiVersion": "beta",
@@ -4019,6 +4046,17 @@
       }
     ]
   },
+  "New-MgBetaDeviceManagementMicrosoftTunnelSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/microsoftTunnelSites",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaDeviceManagementMobileThreatDefenseConnector": {
     "SourceModule": "Microsoft.Graph.Beta.DeviceManagement.Administration",
     "ApiVersion": "beta",
@@ -5643,6 +5681,17 @@
       {
         "Method": "DELETE",
         "URI": "/deviceManagement/microsoftTunnelConfigurations/{microsoftTunnelConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaDeviceManagementMicrosoftTunnelSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/deviceManagement/microsoftTunnelSites/{microsoftTunnelSite-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -7304,6 +7353,17 @@
       {
         "Method": "PATCH",
         "URI": "/deviceManagement/microsoftTunnelConfigurations/{microsoftTunnelConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaDeviceManagementMicrosoftTunnelSite": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/deviceManagement/microsoftTunnelSites/{microsoftTunnelSite-id}",
         "ApiVersion": "beta"
       }
     ]
