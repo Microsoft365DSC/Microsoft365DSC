@@ -43,6 +43,8 @@ function New-M365DSCClassModuleFile
         PrimaryKey                 = $ResourceModel.PrimaryKey
         Workload                   = Get-M365DSCConnectionWorkload -Workload $ResourceModel.Workload
         HasEnsure                  = -not $ResourceModel.IsSingleInstance
+        CanBeMissing               = $true
+        UsesCurrentInstance        = $true
         PropertyBlock              = New-M365DSCClassPropertyBlock -Properties $ResourceModel.Properties
         ExportOnlyPropertyBlock    = New-M365DSCExportOnlyPropertyBlock -ResourceModel $ResourceModel
         GetInstanceBlock           = New-M365DSCGetInstanceBlock -ResourceModel $ResourceModel
@@ -70,6 +72,8 @@ function New-M365DSCClassModuleFile
     if ($ResourceModel.IsSingleInstance)
     {
         $tokens.ExportedInstanceCondition = '-not $this.ExportedInstance'
+        $tokens.CanBeMissing = $ResourceModel.Workload -notin @('MicrosoftGraph', 'Intune')
+        $tokens.UsesCurrentInstance = $tokens.UpdateInvocationBlock.Contains('$currentInstance')
     }
 
     $cmdlets = $ResourceModel.Cmdlets
@@ -196,14 +200,12 @@ function New-M365DSCGetInstanceBlock
     if ($ResourceModel.IsSingleInstance)
     {
         $singletonArguments = ''
-        $errorAction = 'SilentlyContinue'
         if (-not [System.String]::IsNullOrEmpty($cmdlets.SingletonId))
         {
             $singletonArguments = ' ' + (Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters)
-            $errorAction = 'Stop'
         }
 
-        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction $errorAction"
+        return "$indent`$$VariableName = $getCmdlet$singletonArguments -ErrorAction Stop"
     }
 
     $keyArguments = Get-M365DSCKeyArgumentString -ResourceModel $ResourceModel -Keys $cmdlets.GetKeyParameters

@@ -247,7 +247,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             @($model.Properties | Where-Object -Property IsKey -EQ $true).Name | Should -Be @('IsSingleInstance')
             $model.Properties.Name | Should -Not -Contain 'Ensure'
 
-            (New-M365DSCGetInstanceBlock -ResourceModel $model).Trim() | Should -Be '$getValue = Get-MgTestPolicy -ErrorAction SilentlyContinue'
+            (New-M365DSCGetInstanceBlock -ResourceModel $model).Trim() | Should -Be '$getValue = Get-MgTestPolicy -ErrorAction Stop'
             New-M365DSCSetInvocationBlock -ResourceModel $model -Operation 'Update' |
                 Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Update-MgTestPolicy -TestPolicyId $currentInstance.Id -BodyParameter $updateParameters'))
 

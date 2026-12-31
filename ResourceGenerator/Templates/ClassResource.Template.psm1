@@ -18,7 +18,11 @@ class <ResourceName> : <BaseClassName>
             return $remote
         }
 
+<#IF HasEnsure#>
         Write-Verbose -Message "Getting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+<#ELSE#>
+        Write-Verbose -Message 'Getting configuration of the <ResourceDescription>'
+<#ENDIF HasEnsure#>
 
         try
         {
@@ -30,25 +34,37 @@ class <ResourceName> : <BaseClassName>
 
                 $this.AddTelemetry('Get')
 
+<#IF CanBeMissing#>
                 $nullResult = $this.GetBoundParameters()
 <#IF HasEnsure#>
                 $nullResult.Ensure = 'Absent'
 <#ENDIF HasEnsure#>
 
+<#ENDIF CanBeMissing#>
 <GetInstanceBlock>
+<#IF CanBeMissing#>
 
                 if ($null -eq $getValue)
                 {
+<#IF HasEnsure#>
                     Write-Verbose -Message "Could not find the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+<#ELSE#>
+                    Write-Verbose -Message 'Could not find the <ResourceDescription>'
+<#ENDIF HasEnsure#>
                     return $this.AsResult($nullResult)
                 }
+<#ENDIF CanBeMissing#>
             }
             else
             {
                 $getValue = $this.ExportedInstance
             }
 
+<#IF HasEnsure#>
             Write-Verbose -Message "Found the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+<#ELSE#>
+            Write-Verbose -Message 'Found the <ResourceDescription>'
+<#ENDIF HasEnsure#>
 
 <#IF ComplexConversionBlock#>
 <ComplexConversionBlock>
@@ -79,7 +95,11 @@ class <ResourceName> : <BaseClassName>
             return
         }
 
+<#IF HasEnsure#>
         Write-Verbose -Message "Setting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+<#ELSE#>
+        Write-Verbose -Message 'Setting configuration of the <ResourceDescription>'
+<#ENDIF HasEnsure#>
 
         Confirm-M365DSCDependencies
 
@@ -89,8 +109,10 @@ class <ResourceName> : <BaseClassName>
         {
             $null = $this.Connect('<Workload>')
 
+<#IF UsesCurrentInstance#>
             $currentInstance = $this.Get().ToHashtable()
 
+<#ENDIF UsesCurrentInstance#>
 <SetPreambleBlock>
 
 <#IF HasEnsure#>
@@ -113,7 +135,7 @@ class <ResourceName> : <BaseClassName>
 <RemoveInvocationBlock>
             }
 <#ELSE#>
-            Write-Verbose -Message "Updating the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
+            Write-Verbose -Message 'Updating the <ResourceDescription>'
 
 <UpdateInvocationBlock>
 <#ENDIF HasEnsure#>
