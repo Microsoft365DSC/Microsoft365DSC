@@ -542,6 +542,9 @@
   * Added properties `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`,
     `OneDriveSharedBy` and `PolicyRBACScopes`.
   * Changed the LCM runs to reuse the list of policies for up to one minute.
+  * Fixed an issue where changed locations were not updated.
+  * Fixed an issue where the `Add` and `Remove` properties of the locations always
+    resulted in a drift.
 * SCAutoSensitivityLabelRule
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
@@ -599,6 +602,8 @@
     empty list.
 * SCLabelPolicy
   * Added property `PolicyRBACScopes`.
+  * Fixed an issue where labels and locations added outside of DSC were not detected.
+  * Fixed an issue where a policy with a label of a label group could not be updated.
 * SCPolicyConfig
   * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
     `SenderAddressLocation`.

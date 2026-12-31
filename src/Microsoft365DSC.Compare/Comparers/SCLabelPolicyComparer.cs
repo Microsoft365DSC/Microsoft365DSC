@@ -10,11 +10,21 @@ namespace Microsoft365DSC.Compare.Comparers
         private static readonly string[] DeltaProperties =
             ["ModernGroupLocation", "ModernGroupLocationException", "ExchangeLocation", "ExchangeLocationException", "Labels"];
 
+        private static readonly string[] AutoLabelDeltaProperties =
+            ["ExchangeLocation", "OneDriveLocation", "OneDriveLocationException", "SharePointLocation", "SharePointLocationException"];
+
         public static void Compare(CompareRuleContext context)
         {
             CompareAdvancedSettings(context);
+            CompareDeltaProperties(context, DeltaProperties);
+        }
 
-            foreach (string property in DeltaProperties)
+        public static void CompareAutoSensitivityLabelPolicy(CompareRuleContext context) =>
+            CompareDeltaProperties(context, AutoLabelDeltaProperties);
+
+        private static void CompareDeltaProperties(CompareRuleContext context, string[] properties)
+        {
+            foreach (string property in properties)
             {
                 object? desired = RuleValues.GetValue(context.Desired, property);
                 object? added = RuleValues.GetValue(context.Desired, "Add" + property);
@@ -64,7 +74,7 @@ namespace Microsoft365DSC.Compare.Comparers
         private static List<string> BuildExpectedList(object? desired, object? current, object? removed, object? added)
         {
             List<string> data = [];
-            AddMissing(data, ListTexts(current).Concat(ListTexts(desired)));
+            AddMissing(data, ListTexts(desired ?? current));
 
             foreach (string item in ListTexts(removed))
             {

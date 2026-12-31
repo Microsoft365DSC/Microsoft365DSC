@@ -191,6 +191,7 @@ namespace Microsoft365DSC.Compare
         {
             ["SCLabelPolicy"] = _ => SCLabelPolicyComparer.Compare,
             ["SCSensitivityLabel"] = _ => SCSensitivityLabelComparer.Compare,
+            ["SCAutoSensitivityLabelPolicy"] = _ => SCLabelPolicyComparer.CompareAutoSensitivityLabelPolicy,
             ["SCAutoSensitivityLabelRule"] = _ => SensitiveInformationComparer.CompareAutoSensitivityLabelRule,
             ["SCDLPComplianceRule"] = _ => SensitiveInformationComparer.CompareDlpComplianceRule,
             ["FeatureUpdateRollout"] = _ => FeatureUpdateRolloutComparer.Compare,

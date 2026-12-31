@@ -327,6 +327,17 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             $updateParameters = $boundParameters
             $SetParams = Remove-M365DSCAuthenticationParameter -BoundParameters $updateParameters
 
+            foreach ($locationName in @('ExchangeLocation', 'OneDriveLocation', 'OneDriveLocationException', 'SharePointLocation', 'SharePointLocationException'))
+            {
+                if (-not $SetParams.ContainsKey("Add$locationName") -and -not $SetParams.ContainsKey("Remove$locationName"))
+                {
+                    Update-M365DSCLocationParameter -Parameters $SetParams `
+                        -CurrentValues $CurrentPolicy `
+                        -DesiredValues $this `
+                        -LocationNames $locationName
+                }
+            }
+
             #Remove unused parameters for Set-Label cmdlet
             $SetParams.Remove('Name') | Out-Null
             $SetParams.Remove('ExchangeLocationException') | Out-Null
@@ -415,6 +426,27 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             }
         }
         return $dscContent.ToString()
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @(
+                'AddExchangeLocation'
+                'AddOneDriveLocation'
+                'AddOneDriveLocationException'
+                'AddSharePointLocation'
+                'AddSharePointLocationException'
+                'RemoveExchangeLocation'
+                'RemoveOneDriveLocation'
+                'RemoveOneDriveLocationException'
+                'RemoveSharePointLocation'
+                'RemoveSharePointLocationException'
+            )
+            CompareRules       = @(
+                @{ Type = 'CustomCompare'; Name = 'SCAutoSensitivityLabelPolicy' }
+            )
+        }
     }
 
     hidden static [System.String[]] GetRecipientAddresses([System.Object] $Values)

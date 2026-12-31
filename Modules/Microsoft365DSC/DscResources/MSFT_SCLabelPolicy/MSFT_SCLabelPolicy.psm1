@@ -192,13 +192,28 @@ class SCLabelPolicy : M365DSCResourceBase
                 $policyRBACScopesValue = Resolve-M365DSCAdministrativeUnitName -CurrentValues $policy.PolicyRBACScopes -DesiredValues $this.PolicyRBACScopes
             }
 
+            $labelsValue = $policy.Labels
+            if ($this.Labels.Count -gt 0 -and @($labelsValue | Where-Object -FilterScript { $_ -notin $this.Labels }).Count -gt 0)
+            {
+                # Purview adds and removes the group of a label together with the label.
+                $labelGroups = @(Get-Label -ErrorAction Stop | Where-Object -Property IsLabelGroup -EQ $true).Name
+                $labelsValue = @($labelsValue | Where-Object -FilterScript { $_ -in $this.Labels -or $_ -notin $labelGroups })
+            }
+
+            $exchangeLocationValue = $this.GetLocationIdentities($policy.ExchangeLocation)
+            if ($policyRBACScopesValue.Count -gt 0 -and $this.ExchangeLocation.Count -gt 0 -and 'All' -notin $this.ExchangeLocation -and $exchangeLocationValue.Count -gt 1)
+            {
+                # Purview adds All to the mailboxes of a policy with administrative units.
+                $exchangeLocationValue = @($exchangeLocationValue | Where-Object -FilterScript { $_ -ne 'All' })
+            }
+
             $result = @{
                 Name                         = $policy.Name
                 Comment                      = $policy.Comment
                 AdvancedSettings             = $advancedSettingsValue
                 Ensure                       = 'Present'
-                Labels                       = $policy.Labels
-                ExchangeLocation             = $this.GetLocationIdentities($policy.ExchangeLocation)
+                Labels                       = $labelsValue
+                ExchangeLocation             = $exchangeLocationValue
                 ExchangeLocationException    = $this.GetLocationIdentities($policy.ExchangeLocationException)
                 ModernGroupLocation          = $this.GetLocationIdentities($policy.ModernGroupLocation)
                 ModernGroupLocationException = $this.GetLocationIdentities($policy.ModernGroupLocationException)
