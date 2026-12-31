@@ -89,7 +89,9 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $resourceGroupInstance = Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction SilentlyContinue
+                $resourceGroupInstance = Invoke-M365DSCCommand -ScriptBlock {
+                    Get-AzResourceGroup -Id "/subscriptions/$($this.SubscriptionId)/resourceGroups/$($this.ResourceGroupName)" -ErrorAction Stop
+                } -SuppressNotFoundError
                 if ($null -eq $resourceGroupInstance)
                 {
                     Write-Verbose -Message "Could not find the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"

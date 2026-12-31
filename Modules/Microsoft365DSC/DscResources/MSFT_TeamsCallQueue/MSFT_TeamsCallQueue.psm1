@@ -610,7 +610,7 @@ class TeamsCallQueue : M365DSCResourceBase
             $userIds = @()
             foreach ($user in $this.$propertyName)
             {
-                $onlineUser = Get-CsOnlineUser -Identity $user -Properties Id -ErrorAction SilentlyContinue
+                $onlineUser = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineUser -Identity $user -Properties Id -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $onlineUser)
                 {
                     Write-Warning -Message "Unable to retrieve details for user $user. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."
@@ -721,8 +721,8 @@ class TeamsCallQueue : M365DSCResourceBase
     hidden [System.Object] GetCallQueue()
     {
         $queueName = $this.Name
-        $queue = Get-CsCallQueue -NameFilter $queueName `
-            -ErrorAction SilentlyContinue | Where-Object -FilterScript { $_.Name -eq $queueName }
+        $queues = Invoke-M365DSCCommand -ScriptBlock { Get-CsCallQueue -NameFilter $queueName -ErrorAction Stop } -SuppressNotFoundError
+        $queue = $queues | Where-Object -Property Name -EQ -Value $queueName
 
         if ($null -eq $queue)
         {
@@ -738,7 +738,7 @@ class TeamsCallQueue : M365DSCResourceBase
         $userNames = @()
         foreach ($userId in $UserIds)
         {
-            $onlineUser = Get-CsOnlineUser -Identity $userId -Properties UserPrincipalName -ErrorAction SilentlyContinue
+            $onlineUser = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineUser -Identity $userId -Properties UserPrincipalName -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $onlineUser)
             {
                 Write-Warning -Message "Unable to retrieve details for $Description with object id $userId. Ensure the user exists and the account used for authentication has the necessary permissions to read user details."

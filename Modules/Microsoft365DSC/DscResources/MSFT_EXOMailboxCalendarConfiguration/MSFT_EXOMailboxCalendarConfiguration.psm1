@@ -243,7 +243,7 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
             # The cmdlet will show the warning "Events from Email parameters of this cmdlet are deprecated. Use Get-EventsFromEmailConfiguration instead."
             # However, the new cmdlet does not work and throws an Internal Server Error exception
             # Keep using Get-MailboxCalendarConfiguration for now
-            $config = Get-MailboxCalendarConfiguration -Identity $this.Identity -ErrorAction SilentlyContinue
+            $config = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxCalendarConfiguration -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $config)
             {

@@ -113,7 +113,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $roleAssignment = Get-ManagementRoleAssignment -Identity $this.Name -ErrorAction SilentlyContinue
+                $roleAssignment = Invoke-M365DSCCommand -ScriptBlock { Get-ManagementRoleAssignment -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $roleAssignment)
                 {
@@ -162,7 +162,7 @@ class EXOManagementRoleAssignment : M365DSCResourceBase
                     if (-not [System.String]::IsNullOrEmpty($this.ExclusiveRecipientWriteScope) -and `
                             $this.ExclusiveRecipientWriteScope -ne $ExclusiveRecipientWriteScopeValue)
                     {
-                        $exclusiveScope = Get-ManagementScope -Identity $this.ExclusiveRecipientWriteScope -ErrorAction SilentlyContinue
+                        $exclusiveScope = Invoke-M365DSCCommand -ScriptBlock { Get-ManagementScope -Identity $this.ExclusiveRecipientWriteScope -ErrorAction Stop } -SuppressNotFoundError
                         if ($null -ne $exclusiveScope -and $exclusiveScope.Name -eq $ExclusiveRecipientWriteScopeValue)
                         {
                             $ExclusiveRecipientWriteScopeValue = $this.ExclusiveRecipientWriteScope

@@ -129,7 +129,7 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
             $nullReturn = $this.GetBoundParameters()
             $nullReturn.Ensure = 'Absent'
 
-            $config = Get-MailboxAutoReplyConfiguration -Identity $this.Identity -ErrorAction SilentlyContinue
+            $config = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxAutoReplyConfiguration -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $config)
             {
                 Write-Verbose -Message "Mailbox for $($this.Identity) does not exist."

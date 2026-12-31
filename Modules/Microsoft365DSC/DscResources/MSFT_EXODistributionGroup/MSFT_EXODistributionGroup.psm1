@@ -300,11 +300,13 @@ class EXODistributionGroup : M365DSCResourceBase
                 $displayNameProperties = $this.ResourceCache['displayNameProperties']
                 if (-not [System.String]::IsNullOrEmpty($this.PrimarySmtpAddress))
                 {
-                    $distributionGroup = Get-DistributionGroup -Identity $this.PrimarySmtpAddress @displayNameProperties -ErrorAction SilentlyContinue
+                    $distributionGroup = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-DistributionGroup -Identity $this.PrimarySmtpAddress @displayNameProperties -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
                 else
                 {
-                    $distributionGroup = Get-DistributionGroup -Identity $this.Identity @displayNameProperties -ErrorAction SilentlyContinue
+                    $distributionGroup = Invoke-M365DSCCommand -ScriptBlock { Get-DistributionGroup -Identity $this.Identity @displayNameProperties -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 if ($null -eq $distributionGroup)

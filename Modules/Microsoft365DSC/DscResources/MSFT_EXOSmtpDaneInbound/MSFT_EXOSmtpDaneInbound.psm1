@@ -68,7 +68,7 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-AcceptedDomain -Identity $this.DomainName -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-AcceptedDomain -Identity $this.DomainName -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance -or $instance.SmtpDaneStatus -ne 'Enabled')
                 {
                     Write-Verbose -Message "Could not find the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"

@@ -107,7 +107,7 @@ class EXOHostedOutboundSpamFilterRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $HostedOutboundSpamFilterRule = Get-HostedOutboundSpamFilterRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $HostedOutboundSpamFilterRule = Invoke-M365DSCCommand -ScriptBlock { Get-HostedOutboundSpamFilterRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if (-not $HostedOutboundSpamFilterRule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Hosted Outbound Spam Filter Rule with Identity {$($this.Identity)}"

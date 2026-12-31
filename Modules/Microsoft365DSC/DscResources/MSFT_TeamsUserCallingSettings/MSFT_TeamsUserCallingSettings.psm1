@@ -129,7 +129,7 @@ class TeamsUserCallingSettings : M365DSCResourceBase
             $nullReturn = $this.GetBoundParameters()
             $nullReturn.Ensure = 'Absent'
 
-            $instance = Get-CsUserCallingSettings -Identity $this.Identity -ErrorAction 'SilentlyContinue'
+            $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsUserCallingSettings -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $instance)
             {

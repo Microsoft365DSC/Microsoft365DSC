@@ -73,7 +73,7 @@ class EXOMailboxFolderPermission : M365DSCResourceBase
             $nullResult = $this.GetBoundParameters()
             $nullResult.Ensure = 'Absent'
 
-            $instances = Get-MailboxFolderPermission -Identity $this.Identity -ErrorAction SilentlyContinue
+            $instances = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxFolderPermission -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $instances)
             {
                 Write-Verbose -Message "Could not find the Exchange Online Mailbox Folder Permission with Identity {$($this.Identity)}"

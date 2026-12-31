@@ -174,7 +174,7 @@ class EXOReportSubmissionPolicy : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
                 $nullReturn.IsSingleInstance = 'Yes'
 
-                $ReportSubmissionPolicy = Get-ReportSubmissionPolicy -ErrorAction SilentlyContinue
+                $ReportSubmissionPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-ReportSubmissionPolicy -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $ReportSubmissionPolicy)
                 {
                     Write-Verbose -Message 'Could not find the Exchange Online Report Submission Policy'

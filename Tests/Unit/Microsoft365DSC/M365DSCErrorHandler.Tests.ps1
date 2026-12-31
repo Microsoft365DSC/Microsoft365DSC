@@ -1,3 +1,12 @@
+class ApiException : System.Exception
+{
+    [System.Int32] $ErrorCode
+
+    ApiException([System.String] $message) : base($message)
+    {
+    }
+}
+
 BeforeAll {
     Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCErrorHandler.psm1" -Force
 }
@@ -139,6 +148,10 @@ Describe 'Test-M365DSCNotFoundError' {
     Context 'When the error is an Exchange "not found"' {
         It 'Should return $true for "<Message>"' -ForEach @(
             @{ Message = "The operation couldn't be completed because object 'TestDomain.com' couldn't be found on 'YOURSERVER.outlook.com'." }
+            @{ Message = "Couldn't find 'Missing' as a recipient." }
+            @{ Message = "The migration batch `"Missing`" can't be found." }
+            @{ Message = '|Microsoft.Exchange.Management.UnifiedPolicy.ErrorNoKeywordDictionaryDefinedException|No keyword dictionary file found.' }
+            @{ Message = "There isn't a calendar folder that matches 00000000-0000-0000-0000-000000000000:\Missing." }
             @{ Message = "The specified object was not found in the store." }
             @{ Message = "PlaceNotFoundInDirectory - 'Status(StatusCode=""NotFound"", Detail=""NotFound, InternalMessage: Exception was thrown."")'" }
             @{ Message = "|Microsoft.Exchange.Management.Tasks.ComplianceCaseTaskException|Unable to execute the task. Reason: The compliance case ""Contoso Litigation 2026"" doesn't exist. Please create the case." }
@@ -156,11 +169,14 @@ Describe 'Test-M365DSCNotFoundError' {
         }
     }
 
-    Context 'When the error is a SharePoint/PnP "not found"' {
+    Context 'When the error is a SharePoint/PnP or Teams "not found"' {
         It 'Should return $true for "<Message>"' -ForEach @(
             @{ Message = 'Site Script Not Found' }
             @{ Message = 'File Not Found.' }
             @{ Message = 'Group cannot be found.' }
+            @{ Message = 'Cannot get site https://contoso.sharepoint.com/sites/missing.' }
+            @{ Message = 'NotFound in /v1.0/groups/ endpoint' }
+            @{ Message = 'Could not resolve user identity sip:missing@contoso.com' }
         ) {
             try
             {
@@ -235,13 +251,16 @@ Describe 'Test-M365DSCNotFoundError' {
             @{ StatusCode = 404; Message = 'The request failed.' }
             @{ StatusCode = 400; Message = 'ResourceNotFound: An error has occurred' }
             @{ StatusCode = 400; Message = 'The appId ''12345'' of the service principal does not reference a valid application object.' }
+            @{ StatusCode = 400; Message = 'The specified user "Missing" cannot be found, is missing license, or does not belong to the tenant.' }
         ) {
             $responseException = [System.Exception]::new($Message)
             $responseException | Add-Member -MemberType NoteProperty -Name Response -Value ([pscustomobject]@{ StatusCode = $StatusCode })
             $statusException = [System.Exception]::new($Message)
             $statusException | Add-Member -MemberType NoteProperty -Name StatusCode -Value ([System.Net.HttpStatusCode] $StatusCode)
+            $teamsException = [ApiException]::new($Message)
+            $teamsException.ErrorCode = $StatusCode
 
-            foreach ($exception in @($responseException, $statusException))
+            foreach ($exception in @($responseException, $statusException, $teamsException))
             {
                 $errorRecord = [System.Management.Automation.ErrorRecord]::new($exception, 'Test', 'NotSpecified', $null)
                 Test-M365DSCNotFoundError -ErrorRecord $errorRecord | Should -BeTrue

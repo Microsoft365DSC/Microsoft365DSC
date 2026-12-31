@@ -86,7 +86,7 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-ATPBuiltInProtectionRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-ATPBuiltInProtectionRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"

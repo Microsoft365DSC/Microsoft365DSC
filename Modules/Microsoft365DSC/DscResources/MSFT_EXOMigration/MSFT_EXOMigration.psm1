@@ -114,7 +114,7 @@ class EXOMigration : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-MigrationBatch -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-MigrationBatch -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Migration with Identity {$($this.Identity)}"

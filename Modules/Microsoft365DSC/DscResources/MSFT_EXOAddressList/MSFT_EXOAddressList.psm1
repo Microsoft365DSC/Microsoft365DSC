@@ -160,7 +160,7 @@ class EXOAddressList : M365DSCResourceBase
                     return $this.AsResult($nullReturn)
                 }
 
-                $AddressList = Get-AddressList -Identity $this.Name -ErrorAction SilentlyContinue
+                $AddressList = Invoke-M365DSCCommand -ScriptBlock { Get-AddressList -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $AddressList)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Address List with Name {$($this.Name)}"

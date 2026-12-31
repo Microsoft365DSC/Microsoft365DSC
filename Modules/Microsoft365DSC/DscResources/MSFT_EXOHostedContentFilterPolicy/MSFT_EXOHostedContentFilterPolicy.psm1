@@ -281,7 +281,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $HostedContentFilterPolicy = Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $HostedContentFilterPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $HostedContentFilterPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Hosted Content Filter Policy with Identity {$($this.Identity)}"
@@ -402,7 +402,7 @@ class EXOHostedContentFilterPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $HostedContentFilterPolicy = Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+        $HostedContentFilterPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-HostedContentFilterPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $HostedContentFilterPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.IntraOrgFilterState -eq 'Default')

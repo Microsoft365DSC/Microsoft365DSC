@@ -96,7 +96,7 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $OnPremisesOrganization = Get-OnPremisesOrganization -Identity $this.Identity -ErrorAction SilentlyContinue
+                $OnPremisesOrganization = Invoke-M365DSCCommand -ScriptBlock { Get-OnPremisesOrganization -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $OnPremisesOrganization)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online On Premises Organization with Identity {$($this.Identity)}"

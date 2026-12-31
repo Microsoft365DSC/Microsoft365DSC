@@ -80,7 +80,7 @@ class TeamsTemplatesPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $policy = Get-CsTeamsTemplatePermissionPolicy -Identity $this.Identity -ErrorAction 'SilentlyContinue'
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsTemplatePermissionPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

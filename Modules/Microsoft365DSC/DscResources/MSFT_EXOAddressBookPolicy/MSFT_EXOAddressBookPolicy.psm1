@@ -84,7 +84,7 @@ class EXOAddressBookPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $AddressBookPolicy = Get-AddressBookPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $AddressBookPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-AddressBookPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $AddressBookPolicy)
                 {

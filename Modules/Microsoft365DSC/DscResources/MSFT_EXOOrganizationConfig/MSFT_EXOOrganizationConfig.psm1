@@ -562,7 +562,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $ConfigSettings = Get-OrganizationConfig -RetrieveEwsOperationAccessPolicy -ErrorAction SilentlyContinue
+                $ConfigSettings = Get-OrganizationConfig -RetrieveEwsOperationAccessPolicy -ErrorAction Stop
                 if ($null -eq $ConfigSettings)
                 {
                     throw 'There was an error retrieving values from the Get function in EXOOrganizationConfig.'

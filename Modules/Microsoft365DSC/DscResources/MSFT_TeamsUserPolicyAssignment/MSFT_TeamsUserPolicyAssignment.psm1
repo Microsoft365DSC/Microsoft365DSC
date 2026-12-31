@@ -163,10 +163,17 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
             }
             else
             {
-                $assignmentErrors = $null
-                $assignment = Get-CsUserPolicyAssignment -Identity $this.User -ErrorAction SilentlyContinue -ErrorVariable assignmentErrors
-                if ($assignmentErrors.Count -gt 0)
+                try
                 {
+                    $assignment = Invoke-M365DSCCommand -ScriptBlock { Get-CsUserPolicyAssignment -Identity $this.User -ErrorAction Stop }
+                }
+                catch
+                {
+                    if (-not (Test-M365DSCNotFoundError -ErrorRecord $_))
+                    {
+                        throw
+                    }
+
                     Write-Verbose -Message "Could not find the Teams User Policy Assignment with User {$($this.User)}"
                     return $this.AsResult($null)
                 }

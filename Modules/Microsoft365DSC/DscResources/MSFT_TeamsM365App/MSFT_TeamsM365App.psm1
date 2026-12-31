@@ -85,7 +85,7 @@ class TeamsM365App : M365DSCResourceBase
                 $nullResult = @{
                     Id = $this.Id
                 }
-                $instance = Get-M365TeamsApp -Id $this.Id -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-M365TeamsApp -Id $this.Id -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

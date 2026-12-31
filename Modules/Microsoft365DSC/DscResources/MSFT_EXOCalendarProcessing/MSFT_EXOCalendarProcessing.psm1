@@ -227,7 +227,7 @@ class EXOCalendarProcessing : M365DSCResourceBase
             $nullReturn = $this.GetBoundParameters()
             $nullReturn.Ensure = 'Absent'
 
-            $calendarProc = Get-CalendarProcessing -Identity $this.Identity -ErrorAction SilentlyContinue
+            $calendarProc = Invoke-M365DSCCommand -ScriptBlock { Get-CalendarProcessing -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $calendarProc)
             {
@@ -461,14 +461,14 @@ class EXOCalendarProcessing : M365DSCResourceBase
             return $resolvedIdentity
         }
 
-        $user = Get-User -Identity $Identity -ErrorAction SilentlyContinue
+        $user = Invoke-M365DSCCommand -ScriptBlock { Get-User -Identity $Identity -ErrorAction Stop } -SuppressNotFoundError
         if ($null -ne $user)
         {
             $resolvedIdentity = $user.UserPrincipalName
         }
         else
         {
-            $recipient = Get-Recipient -Identity $Identity -ErrorAction SilentlyContinue
+            $recipient = Invoke-M365DSCCommand -ScriptBlock { Get-Recipient -Identity $Identity -ErrorAction Stop } -SuppressNotFoundError
             if ($null -ne $recipient)
             {
                 $resolvedIdentity = $recipient.PrimarySmtpAddress

@@ -72,7 +72,7 @@ class EXOPolicyTipConfig : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $PolicyTipConfig = Get-PolicyTipConfig -Identity $this.Name -ErrorAction SilentlyContinue
+                $PolicyTipConfig = Invoke-M365DSCCommand -ScriptBlock { Get-PolicyTipConfig -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $PolicyTipConfig)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Policy Tip Config with Name {$($this.Name)}"

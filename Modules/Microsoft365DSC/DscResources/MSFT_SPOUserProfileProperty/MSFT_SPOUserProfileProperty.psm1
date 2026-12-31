@@ -79,7 +79,7 @@ class SPOUserProfileProperty : M365DSCResourceBase
                 Ensure   = 'Absent'
             }
 
-            $currentProperties = Get-PnPUserProfileProperty -Account $this.UserName -ErrorAction SilentlyContinue
+            $currentProperties = Invoke-M365DSCCommand -ScriptBlock { Get-PnPUserProfileProperty -Account $this.UserName -ErrorAction Stop } -SuppressNotFoundError
 
             if ($null -eq $currentProperties.AccountName)
             {

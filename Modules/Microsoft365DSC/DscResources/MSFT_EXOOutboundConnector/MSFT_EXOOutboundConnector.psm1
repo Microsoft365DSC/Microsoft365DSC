@@ -145,7 +145,9 @@ class EXOOutboundConnector : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $OutBoundConnector = Get-OutBoundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction SilentlyContinue
+                $OutBoundConnector = Invoke-M365DSCCommand -ScriptBlock {
+                    Get-OutBoundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction Stop
+                } -SuppressNotFoundError
                 if ($null -eq $OutBoundConnector)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Outbound Connector with Identity {$($this.Identity)}"
@@ -215,7 +217,7 @@ class EXOOutboundConnector : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $OutBoundConnector = Get-OutboundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction SilentlyContinue
+        $OutBoundConnector = Invoke-M365DSCCommand -ScriptBlock { Get-OutboundConnector -Identity $this.Identity -IncludeTestModeConnectors:$true -ErrorAction Stop } -SuppressNotFoundError
         $OutBoundConnectorParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ($this.Ensure -eq 'Present' -and $null -eq $OutBoundConnector)

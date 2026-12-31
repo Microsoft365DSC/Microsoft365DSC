@@ -82,7 +82,7 @@ class EXOReportSubmissionRule : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
                 $nullReturn.IsSingleInstance = 'Yes'
 
-                $ReportSubmissionRule = Get-ReportSubmissionRule -ErrorAction SilentlyContinue
+                $ReportSubmissionRule = Invoke-M365DSCCommand -ScriptBlock { Get-ReportSubmissionRule -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $ReportSubmissionRule)
                 {
                     Write-Verbose -Message 'Could not find the Exchange Online Report Submission Rule'

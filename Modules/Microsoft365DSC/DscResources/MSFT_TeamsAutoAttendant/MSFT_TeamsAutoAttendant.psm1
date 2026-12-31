@@ -672,8 +672,8 @@ class TeamsAutoAttendant : M365DSCResourceBase
 
     hidden static [System.Object] GetAutoAttendantInstance([System.String] $AutoAttendantName)
     {
-        $candidates = @(Get-CsAutoAttendant -NameFilter $AutoAttendantName -ErrorAction SilentlyContinue |
-                Where-Object -FilterScript { $_.Name -eq $AutoAttendantName })
+        $autoAttendants = Invoke-M365DSCCommand -ScriptBlock { Get-CsAutoAttendant -NameFilter $AutoAttendantName -ErrorAction Stop } -SuppressNotFoundError
+        $candidates = @($autoAttendants | Where-Object -Property Name -EQ -Value $AutoAttendantName)
 
         if ($candidates.Count -gt 1)
         {
@@ -698,7 +698,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
         if (-not $Cache.PrincipalNames.ContainsKey($ObjectId))
         {
             $principalName = $ObjectId
-            $account = Get-CsOnlineUser -Identity $ObjectId -Properties UserPrincipalName -ErrorAction SilentlyContinue
+            $account = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineUser -Identity $ObjectId -Properties UserPrincipalName -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $account)
             {
                 Write-Warning -Message "Unable to resolve the account with object id {$ObjectId} referenced by a Teams Auto Attendant. Ensure the account exists and can be read by the account used for authentication."
@@ -729,7 +729,7 @@ class TeamsAutoAttendant : M365DSCResourceBase
 
         if (-not $Cache.PrincipalIds.ContainsKey($PrincipalName))
         {
-            $account = Get-CsOnlineUser -Identity $PrincipalName -Properties Identity -ErrorAction SilentlyContinue
+            $account = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineUser -Identity $PrincipalName -Properties Identity -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $account)
             {
                 Write-Warning -Message "Unable to resolve the account {$PrincipalName} referenced by a Teams Auto Attendant. Ensure the account exists and can be read by the account used for authentication."

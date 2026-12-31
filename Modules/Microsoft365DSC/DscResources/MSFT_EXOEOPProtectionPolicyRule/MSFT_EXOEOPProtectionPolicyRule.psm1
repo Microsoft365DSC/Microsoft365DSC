@@ -112,7 +112,7 @@ class EXOEOPProtectionPolicyRule : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-EOPProtectionPolicyRule -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-EOPProtectionPolicyRule -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online EOP Protection Policy Rule with Identity {$($this.Identity)}"

@@ -93,8 +93,7 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $config = Get-CsTeamsMeetingBroadcastPolicy -Identity $this.Identity `
-                    -ErrorAction SilentlyContinue
+                $config = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsMeetingBroadcastPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

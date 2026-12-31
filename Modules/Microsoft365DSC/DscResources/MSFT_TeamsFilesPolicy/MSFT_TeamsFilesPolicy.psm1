@@ -92,7 +92,7 @@ class TeamsFilesPolicy : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-CsTeamsFilesPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsFilesPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

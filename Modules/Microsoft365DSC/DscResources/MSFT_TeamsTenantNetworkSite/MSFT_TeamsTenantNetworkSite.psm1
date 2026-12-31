@@ -103,7 +103,7 @@ class TeamsTenantNetworkSite : M365DSCResourceBase
                 $nullResult = $boundParameters
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-CsTenantNetworkSite -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTenantNetworkSite -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

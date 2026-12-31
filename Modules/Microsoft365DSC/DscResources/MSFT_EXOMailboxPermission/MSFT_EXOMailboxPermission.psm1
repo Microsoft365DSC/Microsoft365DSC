@@ -93,7 +93,7 @@ class EXOMailboxPermission : M365DSCResourceBase
                     Ensure   = 'Absent'
                 }
 
-                [Array]$permissions = Get-MailboxPermission -Identity $this.Identity -ErrorAction SilentlyContinue
+                [Array]$permissions = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxPermission -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 $permission = $permissions | Where-Object -FilterScript {
                     $_.User -eq $this.User -and
                     $_.InheritanceType -eq $this.InheritanceType -and

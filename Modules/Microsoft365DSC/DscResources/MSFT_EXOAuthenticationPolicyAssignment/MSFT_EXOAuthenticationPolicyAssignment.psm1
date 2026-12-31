@@ -72,7 +72,7 @@ class EXOAuthenticationPolicyAssignment : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $user = Get-User -Identity $this.UserName -ErrorAction SilentlyContinue
+                $user = Invoke-M365DSCCommand -ScriptBlock { Get-User -Identity $this.UserName -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $user)
                 {
                     Write-Verbose -Message "Could not find user {$($this.UserName)}."

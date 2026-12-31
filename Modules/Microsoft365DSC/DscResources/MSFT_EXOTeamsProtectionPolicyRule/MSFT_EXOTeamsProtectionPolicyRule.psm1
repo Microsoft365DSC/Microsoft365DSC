@@ -87,7 +87,7 @@ class EXOTeamsProtectionPolicyRule : M365DSCResourceBase
 
             if (-not $this.ExportedInstance)
             {
-                $getValue = Get-TeamsProtectionPolicyRule -ErrorAction SilentlyContinue
+                $getValue = Invoke-M365DSCCommand -ScriptBlock { Get-TeamsProtectionPolicyRule -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {
@@ -142,7 +142,7 @@ class EXOTeamsProtectionPolicyRule : M365DSCResourceBase
 
             $boundParameters.Remove('IsSingleInstance') | Out-Null
 
-            $currentRule = Get-TeamsProtectionPolicyRule -ErrorAction SilentlyContinue
+            $currentRule = Invoke-M365DSCCommand -ScriptBlock { Get-TeamsProtectionPolicyRule -ErrorAction Stop } -SuppressNotFoundError
             if ($null -eq $currentRule)
             {
                 $policy = Get-TeamsProtectionPolicy

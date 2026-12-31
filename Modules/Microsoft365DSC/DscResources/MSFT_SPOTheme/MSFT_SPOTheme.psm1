@@ -82,7 +82,7 @@ class SPOTheme : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Getting theme $($this.Name)"
-                $theme = Get-PnPTenantTheme -Name $this.Name -ErrorAction SilentlyContinue
+                $theme = Get-PnPTenantTheme -ErrorAction Stop | Where-Object -Property Name -EQ -Value $this.Name
             }
             else
             {
@@ -152,15 +152,7 @@ class SPOTheme : M365DSCResourceBase
                 Palette    = $hashPalette
             }
 
-            try
-            {
-                $existingTheme = Get-PnPTenantTheme -Name $this.Name -ErrorAction SilentlyContinue
-            }
-            catch
-            {
-                Write-Verbose -Message "Theme $($this.Name) does not yet exist."
-            }
-
+            $existingTheme = Get-PnPTenantTheme -ErrorAction Stop | Where-Object -Property Name -EQ -Value $this.Name
             if ($null -eq $existingTheme)
             {
                 Write-Verbose -Message "Theme {$($this.Name)} doesn't already exist. Creating it."

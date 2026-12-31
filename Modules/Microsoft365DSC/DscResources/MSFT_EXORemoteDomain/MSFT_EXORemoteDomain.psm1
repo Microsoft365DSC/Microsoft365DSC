@@ -162,7 +162,7 @@ class EXORemoteDomain : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $RemoteDomain = Get-RemoteDomain -Identity $this.Identity -ErrorAction SilentlyContinue
+                $RemoteDomain = Invoke-M365DSCCommand -ScriptBlock { Get-RemoteDomain -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $RemoteDomain)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Remote Domain with Identity {$($this.Identity)}"

@@ -358,12 +358,17 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         }
 
         $readMock = {
-            if ($Global:Contract.Mode -eq 'ReadError')
-            {
-                throw 'ContractReadError'
-            }
             $arguments = $PesterBoundParameters
             $isGraph = $commandName -like 'Get-Mg*' -or $commandName -like 'Get-M365DSC*'
+            if ($Global:Contract.Mode -eq 'ReadError')
+            {
+                # Graph commands only hide that an object does not exist
+                if (-not $isGraph -and "$($arguments.ErrorAction)" -in @('Ignore', 'SilentlyContinue'))
+                {
+                    return
+                }
+                throw 'ContractReadError'
+            }
             if ($commandName -match '^Get-Mg(Beta)?(User|Group|ServicePrincipal|Application|DirectoryObject)$')
             {
                 $lookup = ''

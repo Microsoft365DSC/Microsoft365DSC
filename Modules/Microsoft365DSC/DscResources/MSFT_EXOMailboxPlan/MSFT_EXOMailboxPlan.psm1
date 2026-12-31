@@ -106,7 +106,7 @@ class EXOMailboxPlan : M365DSCResourceBase
                     Ensure   = 'Absent'
                 }
 
-                $MailboxPlan = Get-MailboxPlan -Identity $this.Identity -ErrorAction SilentlyContinue
+                $MailboxPlan = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxPlan -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $MailboxPlan)
                 {
                     if (-not [System.String]::IsNullOrEmpty($this.DisplayName))

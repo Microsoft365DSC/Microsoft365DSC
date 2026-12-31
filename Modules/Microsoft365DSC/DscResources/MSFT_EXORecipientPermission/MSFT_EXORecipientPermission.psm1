@@ -77,7 +77,9 @@ class EXORecipientPermission : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 Write-Verbose -Message "Retrieving Recipient Permissions by Identity {$($this.Identity)}, Trustee {$($this.Trustee)} and AccessRights {$($this.AccessRights)}"
-                $recipientPermission = Get-RecipientPermission -Identity $this.Identity -Trustee $this.Trustee -AccessRights $this.AccessRights -ErrorAction SilentlyContinue
+                $recipientPermission = Invoke-M365DSCCommand -ScriptBlock {
+                    Get-RecipientPermission -Identity $this.Identity -Trustee $this.Trustee -AccessRights $this.AccessRights -ErrorAction Stop
+                } -SuppressNotFoundError
 
                 if ($null -eq $recipientPermission)
                 {

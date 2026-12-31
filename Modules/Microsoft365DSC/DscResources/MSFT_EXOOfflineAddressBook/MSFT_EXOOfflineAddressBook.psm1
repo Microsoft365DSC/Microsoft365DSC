@@ -85,7 +85,7 @@ class EXOOfflineAddressBook : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $OfflineAddressBook = Get-OfflineAddressBook -Identity $this.Name -ErrorAction SilentlyContinue
+                $OfflineAddressBook = Invoke-M365DSCCommand -ScriptBlock { Get-OfflineAddressBook -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $OfflineAddressBook)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Offline Address Book with Name {$($this.Name)}"

@@ -236,8 +236,7 @@ class TeamsMessagingPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $policy = Get-CsTeamsMessagingPolicy -Identity $this.Identity `
-                    -ErrorAction SilentlyContinue
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsMessagingPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

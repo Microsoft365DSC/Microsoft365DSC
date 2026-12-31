@@ -94,10 +94,10 @@ class EXOAvailabilityAddressSpace : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $AvailabilityAddressSpace = Get-AvailabilityAddressSpace -Identity $this.Identity -ErrorAction SilentlyContinue
+                $AvailabilityAddressSpace = Invoke-M365DSCCommand -ScriptBlock { Get-AvailabilityAddressSpace -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $AvailabilityAddressSpace -and -not [System.String]::IsNullOrEmpty($this.ForestName))
                 {
-                    $AvailabilityAddressSpace = Get-AvailabilityAddressSpace -Identity $this.ForestName -ErrorAction SilentlyContinue
+                    $AvailabilityAddressSpace = Invoke-M365DSCCommand -ScriptBlock { Get-AvailabilityAddressSpace -Identity $this.ForestName -ErrorAction Stop } -SuppressNotFoundError
                 }
                 if ($null -eq $AvailabilityAddressSpace)
                 {

@@ -95,17 +95,13 @@ class SPOStorageEntity : M365DSCResourceBase
 
                 Write-Verbose -Message "Getting storage entity $($this.Key)"
                 $entityStorageParms = @{ }
-                $entityStorageParms.Add('Key', $this.Key)
-
                 if ($null -ne $this.EntityScope -and '' -ne $this.EntityScope)
                 {
                     $entityStorageParms.Add('Scope', $this.EntityScope)
                 }
 
-                $Entity = Get-PnPStorageEntity @entityStorageParms -ErrorAction SilentlyContinue
-                ## Get-PnPStorageEntity seems to not return $null when not found
-                ## so checking key
-                if ($null -eq $Entity.Key)
+                $Entity = Get-PnPStorageEntity @entityStorageParms -ErrorAction Stop | Where-Object -Property Key -EQ -Value $this.Key
+                if ($null -eq $Entity)
                 {
                     Write-Verbose -Message "Could not find the SharePoint Online Storage Entity with Key {$($this.Key)}"
                     return $this.AsResult($nullReturn)

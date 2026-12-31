@@ -208,7 +208,7 @@ class EXOCASMailboxSettings : M365DSCResourceBase
                     Ensure   = 'Absent'
                 }
 
-                $mailboxCasSettings = Get-CASMailbox -Identity $this.Identity -ErrorAction SilentlyContinue
+                $mailboxCasSettings = Invoke-M365DSCCommand -ScriptBlock { Get-CASMailbox -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $mailboxCasSettings)
                 {
                     Write-Verbose -Message 'The specified Mailbox does not exist.'

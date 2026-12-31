@@ -106,7 +106,7 @@ class EXORetentionPolicyTag : M365DSCResourceBase
                 $nullResult = $this.GetBoundParameters()
                 $nullResult.Ensure = 'Absent'
 
-                $instance = Get-RetentionPolicyTag -Identity $this.Identity -ErrorAction SilentlyContinue
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionPolicyTag -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $instance)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Retention Policy Tag with Identity {$($this.Identity)}"

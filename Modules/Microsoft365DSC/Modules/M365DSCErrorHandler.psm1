@@ -141,6 +141,12 @@ function Get-M365DSCErrorStatusCode
         }
     }
 
+    # The Microsoft Teams module returns the status code in its own exception type
+    if ($ErrorRecord.Exception.GetType().Name -eq 'ApiException')
+    {
+        return ($ErrorRecord.Exception.ErrorCode -as [System.Int32])
+    }
+
     return 0
 }
 
@@ -337,6 +343,13 @@ function Test-M365DSCNotFoundError
         '*could not be found*',
         '*couldn''t be found*',
         '*cannot be found*',
+        '*can''t be found*',
+        '*Couldn''t find * as a recipient*',
+        '*There isn''t a calendar folder that matches*',
+        '*Could not resolve user identity*',
+        '*Cannot get site http*',
+        '*No keyword dictionary file found*',
+        '*NotFound in * endpoint*',
         '*Item not found*',
         '*File Not Found*',
         '*Not Found*',
@@ -349,7 +362,8 @@ function Test-M365DSCNotFoundError
         $notFoundPatterns = @(
             '*ResourceNotFound*',
             '*does not exist*',
-            '*does not reference a valid application object*'
+            '*does not reference a valid application object*',
+            '*cannot be found, is missing license*'
         )
     }
 

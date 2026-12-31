@@ -81,7 +81,7 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $RoleAssignmentPolicy = Get-RoleAssignmentPolicy -Identity $this.Name -ErrorAction SilentlyContinue
+                $RoleAssignmentPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-RoleAssignmentPolicy -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $RoleAssignmentPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
@@ -156,7 +156,8 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Absent' -and $currentRoleAssignmentPolicyConfig.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Removing the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
-            foreach ($roleAssignment in @(Get-ManagementRoleAssignment -RoleAssignee $this.Name -ErrorAction SilentlyContinue))
+            $roleAssignments = Invoke-M365DSCCommand -ScriptBlock { Get-ManagementRoleAssignment -RoleAssignee $this.Name -ErrorAction Stop } -SuppressNotFoundError
+            foreach ($roleAssignment in $roleAssignments)
             {
                 Write-Verbose -Message "Removing Management Role Assignment {$($roleAssignment.Name)} from Role Assignment Policy {$($this.Name)}"
                 Remove-ManagementRoleAssignment -Identity $roleAssignment.Name -Confirm:$false

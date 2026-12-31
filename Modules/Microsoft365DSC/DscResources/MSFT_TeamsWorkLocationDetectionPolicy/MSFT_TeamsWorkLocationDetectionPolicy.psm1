@@ -79,8 +79,7 @@ class TeamsWorkLocationDetectionPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsTeamsWorkLocationDetectionPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsWorkLocationDetectionPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

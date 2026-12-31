@@ -81,7 +81,7 @@ class EXOEmailTenantSettings : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $EmailTenantSettings = Get-EmailTenantSettings -ErrorAction SilentlyContinue
+                $EmailTenantSettings = Get-EmailTenantSettings -ErrorAction Stop
                 if ($null -eq $EmailTenantSettings)
                 {
                     throw 'Could not find the Email Tenant Settings.'

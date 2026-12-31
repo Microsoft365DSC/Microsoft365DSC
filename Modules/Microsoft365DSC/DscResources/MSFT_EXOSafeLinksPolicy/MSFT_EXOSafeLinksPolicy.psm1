@@ -124,7 +124,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $SafeLinksPolicy = Get-SafeLinksPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $SafeLinksPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-SafeLinksPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $SafeLinksPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Safe Links Policy with Identity {$($this.Identity)}"
@@ -183,7 +183,7 @@ class EXOSafeLinksPolicy : M365DSCResourceBase
 
         $null = $this.Connect('ExchangeOnline')
 
-        $SafeLinksPolicy = Get-SafeLinksPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+        $SafeLinksPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-SafeLinksPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
         $SafeLinksPolicyParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
         if ('Present' -eq $this.Ensure -and $null -eq $SafeLinksPolicy)

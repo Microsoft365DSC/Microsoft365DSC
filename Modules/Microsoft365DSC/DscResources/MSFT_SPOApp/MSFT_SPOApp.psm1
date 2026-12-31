@@ -85,7 +85,7 @@ class SPOApp : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $app = Get-PnPApp -Identity $this.Identity -ErrorAction SilentlyContinue
+                $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {
@@ -200,12 +200,12 @@ class SPOApp : M365DSCResourceBase
                     Write-M365DSCHost -Message "    |---[$i/$($filesToDownload.Count)] $($file.Name)" -DeferWrite
 
                     $identityValue = $file.Name.ToLower().Replace('.app', '').Replace('.sppkg', '')
-                    $app = Get-PnPApp -Identity $identityValue -ErrorAction SilentlyContinue
+                    $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $identityValue -ErrorAction Stop } -SuppressNotFoundError
 
                     if ($null -eq $app)
                     {
                         $identityValue = $file.Title
-                        $app = Get-PnPApp -Identity $file.Title -ErrorAction SilentlyContinue
+                        $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $file.Title -ErrorAction Stop } -SuppressNotFoundError
                     }
                     if ($null -ne $app)
                     {

@@ -107,21 +107,14 @@ class AzureRoleDefinition : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 $AzureRoleDefinition = $null
-                try
+                if ([System.Guid]::TryParse($this.Id, [ref][System.Guid]::Empty))
                 {
-                    if (-not [System.String]::IsNullOrEmpty($this.Id))
-                    {
-                        $AzureRoleDefinition = Get-AzRoleDefinition -Id $this.Id -ErrorAction SilentlyContinue
-                    }
-                }
-                catch
-                {
-                    Write-Verbose -Message "Could not retrieve Azure Role Definition by Id: {$($this.Id)}"
+                    $AzureRoleDefinition = Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -Id $this.Id -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 if ($null -eq $AzureRoleDefinition)
                 {
-                    $AzureRoleDefinition = Get-AzRoleDefinition -Name $this.CustomRoleName -ErrorAction SilentlyContinue
+                    $AzureRoleDefinition = Invoke-M365DSCCommand -ScriptBlock { Get-AzRoleDefinition -Name $this.CustomRoleName -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 if ($null -eq $AzureRoleDefinition)

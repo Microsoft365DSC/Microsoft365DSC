@@ -367,11 +367,11 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
 
                 if (-not [System.String]::IsNullOrEmpty($this.PrimarySmtpAddress))
                 {
-                    $instance = Get-DynamicDistributionGroup -Identity $this.PrimarySmtpAddress -ErrorAction SilentlyContinue
+                    $instance = Invoke-M365DSCCommand -ScriptBlock { Get-DynamicDistributionGroup -Identity $this.PrimarySmtpAddress -ErrorAction Stop } -SuppressNotFoundError
                 }
                 else
                 {
-                    $instance = Get-DynamicDistributionGroup -Identity $this.Identity -ErrorAction SilentlyContinue
+                    $instance = Invoke-M365DSCCommand -ScriptBlock { Get-DynamicDistributionGroup -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 if ($null -eq $instance)
@@ -718,7 +718,7 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
         {
             if (-not $recipientsCache.ContainsKey($name))
             {
-                $recipient = Get-Recipient -Identity $name -ErrorAction SilentlyContinue | Select-Object -First 1
+                $recipient = Invoke-M365DSCCommand -ScriptBlock { Get-Recipient -Identity $name -ErrorAction Stop } -SuppressNotFoundError | Select-Object -First 1
                 if ($null -ne $recipient)
                 {
                     $recipientsCache[$name] = @{

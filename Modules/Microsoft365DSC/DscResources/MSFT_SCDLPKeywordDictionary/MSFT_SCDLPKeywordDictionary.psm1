@@ -86,7 +86,7 @@ class SCDLPKeywordDictionary : M365DSCResourceBase
                 $getValue = $null
                 if (-not [System.String]::IsNullOrEmpty($this.Name))
                 {
-                    $getValue = Get-DlpKeywordDictionary -Name $this.Name -ErrorAction SilentlyContinue
+                    $getValue = Invoke-M365DSCCommand -ScriptBlock { Get-DlpKeywordDictionary -Name $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 }
             }
             else

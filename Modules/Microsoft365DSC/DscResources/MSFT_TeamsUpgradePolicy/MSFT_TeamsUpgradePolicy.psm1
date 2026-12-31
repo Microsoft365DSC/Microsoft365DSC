@@ -71,8 +71,7 @@ class TeamsUpgradePolicy : M365DSCResourceBase
 
                 Write-Verbose -Message 'Checking the Teams Upgrade Policies'
 
-                $policy = Get-CsTeamsUpgradePolicy -Identity $this.Identity `
-                    -ErrorAction SilentlyContinue
+                $policy = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsUpgradePolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 if ($null -eq $policy)
                 {

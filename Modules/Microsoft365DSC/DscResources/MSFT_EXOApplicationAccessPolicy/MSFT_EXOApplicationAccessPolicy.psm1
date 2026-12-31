@@ -86,7 +86,7 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
                 $nullReturn.Ensure = 'Absent'
 
                 $ApplicationAccessPolicy = $null
-                [Array]$ApplicationAccessPolicy = Get-ApplicationAccessPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                [Array]$ApplicationAccessPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-ApplicationAccessPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
 
                 $ScopeIdentityValue = $null
                 if ($null -ne $ApplicationAccessPolicy)
@@ -96,12 +96,14 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
                 elseif (-not [System.String]::IsNullOrEmpty($this.PolicyScopeGroupId))
                 {
                     $scopeIdentityGroup = $null
-                    $scopeIdentityGroup = Get-Group -Identity $this.PolicyScopeGroupId -ErrorAction SilentlyContinue
+                    $scopeIdentityGroup = Invoke-M365DSCCommand -ScriptBlock { Get-Group -Identity $this.PolicyScopeGroupId -ErrorAction Stop } -SuppressNotFoundError
 
                     if ($null -ne $scopeIdentityGroup)
                     {
                         $ScopeIdentityValue = $scopeIdentityGroup.WindowsEmailAddress
-                        $ApplicationAccessPolicy = Get-ApplicationAccessPolicy -ErrorAction SilentlyContinue | Where-Object -FilterScript { $this.AppID -eq $_.AppId -and $_.ScopeIdentity -eq $scopeIdentityGroup }
+                        $ApplicationAccessPolicy = Invoke-M365DSCCommand -ScriptBlock {
+                            Get-ApplicationAccessPolicy -ErrorAction Stop
+                        } -SuppressNotFoundError | Where-Object -FilterScript { $this.AppID -eq $_.AppId -and $_.ScopeIdentity -eq $scopeIdentityGroup }
                     }
                     else
                     {

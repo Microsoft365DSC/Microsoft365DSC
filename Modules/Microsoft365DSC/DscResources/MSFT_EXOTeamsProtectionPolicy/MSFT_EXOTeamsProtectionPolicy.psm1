@@ -87,7 +87,7 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
                     ZapEnabled                       = $null
                 }
 
-                $ProtectionPolicy = Get-TeamsProtectionPolicy -ErrorAction SilentlyContinue
+                $ProtectionPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-TeamsProtectionPolicy -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $ProtectionPolicy)
                 {
                     Write-Verbose -Message 'Could not find the Exchange Online Teams Protection Policy'

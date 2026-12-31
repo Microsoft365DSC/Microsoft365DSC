@@ -74,8 +74,7 @@ class TeamsVirtualAppointmentsPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsTeamsVirtualAppointmentsPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsTeamsVirtualAppointmentsPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

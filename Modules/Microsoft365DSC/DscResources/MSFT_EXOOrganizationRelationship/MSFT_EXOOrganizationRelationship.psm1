@@ -152,7 +152,7 @@ class EXOOrganizationRelationship : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $OrganizationRelationship = Get-OrganizationRelationship -Identity $this.Name -ErrorAction SilentlyContinue
+                $OrganizationRelationship = Invoke-M365DSCCommand -ScriptBlock { Get-OrganizationRelationship -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $OrganizationRelationship)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Organization Relationship with Name {$($this.Name)}"

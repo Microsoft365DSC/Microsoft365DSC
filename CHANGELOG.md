@@ -292,6 +292,8 @@
   * Added property `ManagedBy`.
   * Fixed an issue where role groups managed by other users could not be updated
     or removed.
+  * Fixed an issue where mail-enabled groups in `Members` were reported as drift when they
+    were specified by display name.
 * EXOSafeAttachmentPolicy
   * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
     configuration without an error.
@@ -743,7 +745,8 @@
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
     the export.
-  * Fixed generated resources with a fixed identifier hiding errors when reading.
+  * Fixed generated resources with a fixed identifier and resources of cmdlet workloads
+    hiding errors when reading.
   * Fixed an issue where settings catalog resources with device and user settings were
     generated without `-ContainsDeviceAndUserSettings`.
   * Fixed an issue where typographic quotes in descriptions created invalid resources.
@@ -802,7 +805,7 @@
   * Changed the minimum version of `DscResource.Authoring` for the adapted resource
     manifests to 0.3.0.
   * Fixed an issue where an error during retrieval was reported as a missing instance in
-    Exchange Online, Intune, SharePoint Online and Teams resources.
+    Azure, Exchange Online, Intune, SharePoint Online and Teams resources.
   * Fixed an issue where several resources reported no drift when the object did not exist.
   * Fixed an issue where complex values in another order were reported as drift when several of
     them had the same key.

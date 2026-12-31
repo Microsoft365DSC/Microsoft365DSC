@@ -296,10 +296,10 @@ function New-M365DSCGenericGetInstanceBlock
 
     if ($lookup.Mode -eq 'Singleton')
     {
-        $lookupArguments = ' -ErrorAction SilentlyContinue'
+        $lookupArguments = ' -ErrorAction Stop'
         if (-not [System.String]::IsNullOrEmpty($lookup.Parameter))
         {
-            $lookupArguments = " -$($lookup.Parameter) '$($ResourceModel.Cmdlets.SingletonIdentity)' -ErrorAction SilentlyContinue"
+            $lookupArguments = " -$($lookup.Parameter) '$($ResourceModel.Cmdlets.SingletonIdentity)' -ErrorAction Stop"
         }
 
         return "$indent`$$VariableName = $getCmdlet$lookupArguments"
@@ -315,24 +315,24 @@ function New-M365DSCGenericGetInstanceBlock
     {
         'Direct'
         {
-            $lines += "$indent    `$$VariableName = $getCmdlet -$($lookup.Parameter) `$this.$primaryKey -ErrorAction SilentlyContinue"
+            $lines += "$indent    `$$VariableName = Invoke-M365DSCCommand -ScriptBlock { $getCmdlet -$($lookup.Parameter) `$this.$primaryKey -ErrorAction Stop } -SuppressNotFoundError"
         }
         'NameFilter'
         {
             $lines += "$indent    `$lookupKey = `$this.$primaryKey"
-            $lines += "$indent    `$$VariableName = $getCmdlet -NameFilter `$lookupKey -ErrorAction SilentlyContinue |"
+            $lines += "$indent    `$$VariableName = $getCmdlet -NameFilter `$lookupKey -ErrorAction Stop |"
             $lines += "$indent        $keyMatch"
         }
         'List'
         {
             $lines += "$indent    `$lookupKey = `$this.$primaryKey"
-            $lines += "$indent    `$$VariableName = $getCmdlet -ErrorAction SilentlyContinue |"
+            $lines += "$indent    `$$VariableName = $getCmdlet -ErrorAction Stop |"
             $lines += "$indent        $keyMatch"
         }
         default
         {
             Write-Warning -Message "Cmdlet '$getCmdlet' does not exist; the generated lookup in Get() needs manual attention."
-            $lines += "$indent    `$$VariableName = $getCmdlet -ErrorAction SilentlyContinue"
+            $lines += "$indent    `$$VariableName = $getCmdlet -ErrorAction Stop"
         }
     }
 

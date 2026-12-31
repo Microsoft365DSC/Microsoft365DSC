@@ -78,8 +78,7 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsApplicationAccessPolicy -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsApplicationAccessPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

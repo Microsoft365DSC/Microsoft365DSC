@@ -85,7 +85,7 @@ class EXOJournalRule : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $rule = Get-JournalRule -Identity $this.Name -ErrorAction SilentlyContinue
+                $rule = Invoke-M365DSCCommand -ScriptBlock { Get-JournalRule -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError
                 if ($null -eq $rule)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Journal Rule with Name {$($this.Name)}"

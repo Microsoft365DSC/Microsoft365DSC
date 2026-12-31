@@ -88,7 +88,7 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $HostedConnectionFilterPolicy = Get-HostedConnectionFilterPolicy -Identity $this.Identity -ErrorAction SilentlyContinue
+                $HostedConnectionFilterPolicy = Invoke-M365DSCCommand -ScriptBlock { Get-HostedConnectionFilterPolicy -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
                 if (-not $HostedConnectionFilterPolicy)
                 {
                     Write-Verbose -Message "Could not find the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"

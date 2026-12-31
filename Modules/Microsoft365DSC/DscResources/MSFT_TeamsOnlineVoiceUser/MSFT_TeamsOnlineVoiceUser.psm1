@@ -80,8 +80,7 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $instance = Get-CsOnlineUser -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlineUser -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

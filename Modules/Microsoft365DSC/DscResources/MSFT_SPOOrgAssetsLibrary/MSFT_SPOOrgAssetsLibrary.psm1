@@ -87,7 +87,7 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
                 $nullReturn = $this.GetBoundParameters()
                 $nullReturn.Ensure = 'Absent'
 
-                $orgAssets = Get-PnPOrgAssetsLibrary -ErrorAction SilentlyContinue
+                $orgAssets = Get-PnPOrgAssetsLibrary -ErrorAction Stop
 
                 $cdn = $null
                 if ($this.CdnType -eq 'Public')

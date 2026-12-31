@@ -165,8 +165,7 @@ class TeamsOnlinePSTNGateway : M365DSCResourceBase
 
                 $this.AddTelemetry('Get')
 
-                $instance = Get-CsOnlinePSTNGateway -Identity $this.Identity `
-                    -ErrorAction 'SilentlyContinue'
+                $instance = Invoke-M365DSCCommand -ScriptBlock { Get-CsOnlinePSTNGateway -Identity $this.Identity -ErrorAction Stop } -SuppressNotFoundError
             }
             else
             {

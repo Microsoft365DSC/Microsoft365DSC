@@ -285,11 +285,18 @@ class EXOGroupSettings : M365DSCResourceBase
                 Write-Verbose -Message "Retrieving group by id {$($this.Id)}"
 
                 $displayNameProperties = $this.ResourceCache['displayNameProperties']
-                $group = Get-UnifiedGroup -Identity $this.Id -IncludeAllProperties @displayNameProperties -ErrorAction SilentlyContinue
+                $group = $null
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    $group = Invoke-M365DSCCommand -ScriptBlock { Get-UnifiedGroup -Identity $this.Id -IncludeAllProperties @displayNameProperties -ErrorAction Stop } -SuppressNotFoundError
+                }
+
                 if ($null -eq $group)
                 {
                     Write-Verbose -Message "Couldn't retrieve group by ID. Trying by DisplayName {$($this.DisplayName)}"
-                    $group = Get-UnifiedGroup -Identity $this.DisplayName -IncludeAllProperties @displayNameProperties -ErrorAction SilentlyContinue
+                    $group = Invoke-M365DSCCommand -ScriptBlock {
+                        Get-UnifiedGroup -Identity $this.DisplayName -IncludeAllProperties @displayNameProperties -ErrorAction Stop
+                    } -SuppressNotFoundError
                 }
 
                 if ($null -eq $group)

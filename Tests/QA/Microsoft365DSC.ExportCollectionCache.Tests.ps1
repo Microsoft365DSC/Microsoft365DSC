@@ -1,6 +1,7 @@
 BeforeAll {
     $resourcesPath = Join-Path -Path $PSScriptRoot -ChildPath '../../Modules/Microsoft365DSC/DscResources'
     Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../../Modules/Microsoft365DSC/Modules/M365DSCIntuneUtil.psm1') -Force -Global
+    Import-Module (Join-Path -Path $PSScriptRoot -ChildPath '../../Modules/Microsoft365DSC/Modules/M365DSCExportUtil.psm1') -Force -Global
 
     $Script:Consumers = @{}
     foreach ($file in Get-ChildItem -Path $resourcesPath -Filter 'MSFT_*.psm1' -Recurse)
