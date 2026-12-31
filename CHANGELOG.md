@@ -454,6 +454,8 @@
     retrieved or updated.
 * IntuneSecurityBaselineWindows365ForAgents
   * Initial release.
+* IntuneSettingCatalogCustomPolicyAndroidEnterprise
+  * Initial release.
 * IntuneSettingCatalogCustomPolicyiOS
   * Initial release.
 * IntuneSettingCatalogCustomPolicyLinux
