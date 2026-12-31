@@ -1,0 +1,70 @@
+{
+  "resourceName": "AADMutualTlsOauthConfiguration",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "mutualTlsOauthConfiguration",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [
+      "TlsClientAuthParameter"
+    ],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [],
+  "description": "Configures the mutual TLS configurations with the trusted certificate authorities in Entra ID.",
+  "roles": {
+    "read": [],
+    "update": []
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "MutualTlsOauthConfiguration.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "MutualTlsOauthConfiguration.ReadWrite.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "MutualTlsOauthConfiguration.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "MutualTlsOauthConfiguration.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.DirectoryManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration",
+        "New-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration",
+        "Remove-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration",
+        "Update-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration"
+      ]
+    }
+  ]
+}

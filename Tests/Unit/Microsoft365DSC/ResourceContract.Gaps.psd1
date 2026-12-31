@@ -217,6 +217,9 @@
         Get    = @('SenderDomain', 'UseCompanyBranding')
         Export = @('SenderDomain', 'UseCompanyBranding')
     }
+    AADMutualTlsOauthConfiguration = @{
+        Update = 'TlsClientAuthParameter'
+    }
     AADNamedLocationPolicy = @{
         Get    = @('IpRanges', 'OdataType')
         Create = @('CountriesAndRegions', 'CountryLookupMethod', 'IncludeUnknownCountriesAndRegions', 'IpRanges', 'IsTrusted', 'OdataType', 'ServiceTags')

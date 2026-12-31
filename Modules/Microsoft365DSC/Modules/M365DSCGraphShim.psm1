@@ -9698,6 +9698,100 @@ function Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfi
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/directory/certificateAuthorities/certificateBasedApplicationConfigurations/$($CertificateBasedApplicationConfigurationId)/trustedCertificateAuthorities" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MutualTlsOauthConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('MutualTlsOauthConfigurationId') -and [System.String]::IsNullOrEmpty($MutualTlsOauthConfigurationId)) { Write-Error -Message "Cannot bind argument to parameter 'MutualTlsOauthConfigurationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('MutualTlsOauthConfigurationId') -and -not [System.String]::IsNullOrEmpty($MutualTlsOauthConfigurationId)) { "/beta/directory/certificateAuthorities/mutualTlsOauthConfigurations/$($MutualTlsOauthConfigurationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/directory/certificateAuthorities/mutualTlsOauthConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDirectoryCustomSecurityAttributeDefinition
 {
     [CmdletBinding()]
@@ -28891,6 +28985,74 @@ function New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfi
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/certificateBasedApplicationConfigurations/$($CertificateBasedApplicationConfigurationId)/trustedCertificateAuthorities" -Method 'POST' -ExtraExcludeParams @('CertificateBasedApplicationConfigurationId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $TlsClientAuthParameter,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/mutualTlsOauthConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaDirectoryCustomSecurityAttributeDefinition
 {
     [CmdletBinding()]
@@ -41447,6 +41609,63 @@ function Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationCo
     if ($PSBoundParameters.ContainsKey('CertificateBasedApplicationConfigurationId') -and [System.String]::IsNullOrEmpty($CertificateBasedApplicationConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateBasedApplicationConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
     if ($PSBoundParameters.ContainsKey('CertificateAuthorityAsEntityId') -and [System.String]::IsNullOrEmpty($CertificateAuthorityAsEntityId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CertificateAuthorityAsEntityId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/certificateBasedApplicationConfigurations/$($CertificateBasedApplicationConfigurationId)/trustedCertificateAuthorities/$($CertificateAuthorityAsEntityId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MutualTlsOauthConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('MutualTlsOauthConfigurationId') -and [System.String]::IsNullOrEmpty($MutualTlsOauthConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'MutualTlsOauthConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/mutualTlsOauthConfigurations/$($MutualTlsOauthConfigurationId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaDirectorySetting
@@ -54808,6 +55027,83 @@ function Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationCo
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/certificateBasedApplicationConfigurations/$($CertificateBasedApplicationConfigurationId)/trustedCertificateAuthorities/$($CertificateAuthorityAsEntityId)" -Method 'PATCH' -ExtraExcludeParams @('CertificateBasedApplicationConfigurationId', 'CertificateAuthorityAsEntityId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $MutualTlsOauthConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $CertificateAuthorities,
+
+        [Parameter()]
+        [System.DateTime]
+        $DeletedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $TlsClientAuthParameter,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('MutualTlsOauthConfigurationId') -and [System.String]::IsNullOrEmpty($MutualTlsOauthConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'MutualTlsOauthConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/certificateAuthorities/mutualTlsOauthConfigurations/$($MutualTlsOauthConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('MutualTlsOauthConfigurationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaDirectoryCustomSecurityAttributeDefinition
 {
     [CmdletBinding()]
@@ -63790,6 +64086,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaDirectoryAttributeSet',
     'Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration',
     'Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority',
+    'Get-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration',
     'Get-MgBetaDirectoryCustomSecurityAttributeDefinition',
     'Get-MgBetaDirectoryDeletedItemAsApplication',
     'Get-MgBetaDirectoryDeletedItemAsGroup',
@@ -63995,6 +64292,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaDirectoryAttributeSet',
     'New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration',
     'New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority',
+    'New-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration',
     'New-MgBetaDirectoryCustomSecurityAttributeDefinition',
     'New-MgBetaDirectoryCustomSecurityAttributeDefinitionAllowedValue',
     'New-MgBetaDirectorySetting',
@@ -64141,6 +64439,7 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaDeviceManagementWindowsQualityUpdateProfile',
     'Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration',
     'Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority',
+    'Remove-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration',
     'Remove-MgBetaDirectorySetting',
     'Remove-MgBetaDomainFederationConfiguration',
     'Remove-MgBetaEntitlementManagementAccessPackage',
@@ -64293,6 +64592,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaDirectoryAttributeSet',
     'Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration',
     'Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority',
+    'Update-MgBetaDirectoryCertificateAuthorityMutualTlOauthConfiguration',
     'Update-MgBetaDirectoryCustomSecurityAttributeDefinition',
     'Update-MgBetaDirectoryCustomSecurityAttributeDefinitionAllowedValue',
     'Update-MgBetaDirectorySetting',
