@@ -295,6 +295,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOStorageEntity' -MethodName 'Export' -Parameters $testParams
                 $result | Should -BeLike '*https://fabrikam-admin.sharepoint.com*'
+                $result | Should -Match 'EntityScope\s+= "Tenant"'
             }
         }
 

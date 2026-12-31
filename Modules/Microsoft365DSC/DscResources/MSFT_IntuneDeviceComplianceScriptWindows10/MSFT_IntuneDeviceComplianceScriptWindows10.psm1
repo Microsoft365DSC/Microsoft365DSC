@@ -121,8 +121,9 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
 
                 if (-not [string]::IsNullOrEmpty($this.DisplayName))
                 {
+                    $scriptFilter = [System.Uri]::EscapeDataString("DisplayName eq '$($this.DisplayName -replace "'", "''")' and platform eq 'windows10'")
                     [array]$matchingScripts = (Invoke-M365DSCGraphRequest -Method GET `
-                        -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=DisplayName eq '$($this.DisplayName -replace "'", "''")' and platform eq 'windows10'").value
+                        -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=$scriptFilter").value
                     if ($matchingScripts.Count -gt 0)
                     {
                         $getValue = Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/deviceManagement/deviceComplianceScripts/$($matchingScripts[0].id)"
@@ -226,7 +227,7 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
         $uri = '/beta/deviceManagement/deviceComplianceScripts'
         if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            $uri += "?`$filter=$($this.Filter)"
+            $uri += "?`$filter=$([System.Uri]::EscapeDataString($this.Filter))"
         }
         return (Invoke-M365DSCGraphRequest `
                 -Method GET `

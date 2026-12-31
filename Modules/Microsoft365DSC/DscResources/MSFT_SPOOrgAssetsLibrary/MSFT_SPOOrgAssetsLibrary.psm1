@@ -137,6 +137,19 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
                 $orgthumbnailUrl = "$rootSiteUrl/$($orgAsset.LibraryUrl.decodedurl.Substring(0,$orgAsset.LibraryUrl.decodedurl.LastIndexOf('/')))/$($orgAsset.ThumbnailUrl.decodedurl)"
             }
 
+            if ([System.String]::IsNullOrEmpty($this.CdnType))
+            {
+                foreach ($originType in @('Public', 'Private'))
+                {
+                    $origins = @(Get-PnPTenantCdnOrigin -CdnType $originType -ErrorAction SilentlyContinue) -replace '\s*\(configuration pending\)$', ''
+                    if ($origins -contains $orgAsset.LibraryUrl.DecodedUrl)
+                    {
+                        $cdn = $originType
+                        break
+                    }
+                }
+            }
+
             $result = @{
                 LibraryUrl   = $orgLibraryUrl
                 ThumbnailUrl = $orgthumbnailUrl

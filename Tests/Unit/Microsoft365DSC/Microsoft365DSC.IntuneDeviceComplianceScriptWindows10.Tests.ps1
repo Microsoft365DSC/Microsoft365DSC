@@ -108,7 +108,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceComplianceScriptWindows10' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
                 Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Uri -eq '/beta/deviceManagement/deviceComplianceScripts/' } -Exactly 0
-                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Uri -eq '/beta/deviceManagement/deviceComplianceScripts?$filter=DisplayName eq ''DeviceComplianceScript'' and platform eq ''windows10''' } -Exactly 1
+                Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Uri -eq '/beta/deviceManagement/deviceComplianceScripts?$filter=DisplayName%20eq%20%27DeviceComplianceScript%27%20and%20platform%20eq%20%27windows10%27' } -Exactly 1
             }
 
             It 'Should return false from the Test method' {

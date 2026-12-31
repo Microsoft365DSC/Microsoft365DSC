@@ -68,6 +68,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ActivityBasedAuthenticationTimeoutInterval          = '06:00:00'
                     DefaultGroupAccessType                              = 'Private'
                     DelayedDelicensingEnabledState                      = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
+                    EwsAllowList                                        = @('ContosoAgent')
+                    EwsBlockList                                        = @()
                     EndUserMailNotificationForDelayedDelicensingState   = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
                     TenantAdminNotificationForDelayedDelicensingState   = 'Enabled: False; WhenLastModifiedUtc: 1/1/0001 12:00:00 AM'
                 }
@@ -222,7 +224,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOOrganizationConfig' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'EwsAllowList\s+= @\("ContosoAgent"\)'
+                $result | Should -Not -Match 'EwsBlockList'
             }
 
             It 'Should retrieve the EWS operation access policy in the Export method' {

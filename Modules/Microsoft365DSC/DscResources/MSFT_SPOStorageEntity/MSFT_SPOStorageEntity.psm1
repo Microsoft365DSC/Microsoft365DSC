@@ -118,10 +118,16 @@ class SPOStorageEntity : M365DSCResourceBase
 
             Write-Verbose -Message "Found the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
+            $scope = 'Tenant'
+            if (-not [System.String]::IsNullOrEmpty($this.EntityScope))
+            {
+                $scope = $this.EntityScope
+            }
+
             $result = @{
                 Key         = $Entity.Key
                 Value       = $Entity.Value
-                EntityScope = $this.EntityScope
+                EntityScope = $scope
                 Description = $Entity.Description
                 Comment     = $Entity.Comment
                 Ensure      = 'Present'

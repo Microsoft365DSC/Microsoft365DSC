@@ -261,6 +261,7 @@
     `MessageRecallAlertRecipientsReadMessagesOnlyEnabled`,
     `MessageRecallMaxRecallableAge`, `PostponeRoamingSignaturesUntilLater` and
     `RecipientDelimiters`.
+  * Fixed an issue where `EwsAllowList` and `EwsBlockList` were missing in the export.
 * EXOOutboundConnector
   * Added properties `MtaStsMode` and `SmtpDaneMode`.
   * Fixed an issue where a connector in test mode was not updated or removed.
@@ -382,6 +383,8 @@
 * IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled
   * Fixed an issue where `Certificate` of `DataRecoveryCertificate` was always reported as
     drift.
+* IntuneWindowsUpdateForBusinessHotpatchProfileWindows10
+  * Fixed an issue where an export with `Filter` failed.
 * O365AgentSettings
   * Initial release.
 * O365CopilotSettings
@@ -593,6 +596,7 @@
 * SPOOrgAssetsLibrary
   * Fixed an issue where the libraries of a renamed or government tenant were not found.
   * Fixed an issue where libraries were exported with an invalid `LibraryUrl`.
+  * Fixed an issue where `CdnType` was missing in the export.
 * SPOSearchResultSource
   * Fixed an issue where a created result source was inactive and could not be edited in the
     SharePoint admin center.
@@ -621,6 +625,7 @@
 * SPOStorageEntity
   * Fixed an issue where `SiteUrl` was exported with the wrong domain for a renamed or
     government tenant.
+  * Fixed an issue where `EntityScope` was missing in the export.
 * SPOTenantSettings
   * Added properties `AIBuilderEnabled`, `AllowClassicPublishingSiteCreation`,
     `AllowEveryoneExceptExternalUsersClaimInPrivateSite`,
@@ -740,8 +745,8 @@
     tenant were used after a connection to another tenant in the same session.
   * Fixed an issue where secrets, for example the pre-shared key of Wi-Fi policies, were
     written to the event log, the notifications and the verbose output.
-  * Fixed an issue where objects with an apostrophe, `&` or `#` in their name
-    were not found or not updated.
+  * Fixed an issue where objects were not found, updated or exported if their name or the
+    `Filter` contains an apostrophe, `&`, `+` or `#`.
   * Fixed an issue where changes that Exchange Online or Security and Compliance rejected
     were not reported by `Set()`.
   * Fixed an issue where changes that Azure, Microsoft Graph or Microsoft Sentinel rejected
