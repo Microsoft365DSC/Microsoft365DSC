@@ -458,6 +458,87 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Default labels with a shared display name' -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-Label -MockWith {
+                    return $Script:labels
+                }
+                Mock -CommandName Get-LabelPolicy -MockWith {
+                    return @{
+                        Name     = 'TestLabelPolicy'
+                        Settings = @("[defaultlabelid,$($Script:defaultLabelId)]")
+                    }
+                }
+            }
+
+            BeforeEach {
+                $Script:labels = @(
+                    [pscustomobject]@{ ImmutableId = [Guid]'00000000-0000-0000-0000-000000000001'; Name = 'ConfidentialEmployees'; DisplayName = 'All Employees' }
+                    [pscustomobject]@{ ImmutableId = [Guid]'00000000-0000-0000-0000-000000000002'; Name = 'HighlyConfidentialEmployees'; DisplayName = 'All Employees' }
+                    [pscustomobject]@{ ImmutableId = [Guid]'00000000-0000-0000-0000-000000000003'; Name = 'GeneralLabel'; DisplayName = 'General' }
+                    [pscustomobject]@{ ImmutableId = [Guid]'00000000-0000-0000-0000-000000000004'; Name = 'GeneralGroup'; DisplayName = 'General'; IsLabelGroup = $true }
+                )
+                $Script:defaultLabelId = '00000000-0000-0000-0000-000000000001'
+                $testParams = @{
+                    Name             = 'TestLabelPolicy'
+                    AdvancedSettings = @([MSFT_SCLabelSetting]@{ Key = 'defaultlabelid'; Value = 'ConfidentialEmployees' })
+                    Credential       = $Credential
+                    Ensure           = 'Present'
+                }
+            }
+
+            It 'Should export the display name if it is unique, otherwise the name' {
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                Invoke-M365DSCResourceMethod -ResourceName 'SCLabelPolicy' -MethodName 'Export' -Parameters @{ Credential = $Credential } |
+                    Should -Match '"ConfidentialEmployees"'
+
+                $Script:defaultLabelId = '00000000-0000-0000-0000-000000000003'
+                Invoke-M365DSCResourceMethod -ResourceName 'SCLabelPolicy' -MethodName 'Export' -Parameters @{ Credential = $Credential } |
+                    Should -Match '"General"'
+
+                $Script:labels[0].Name = 'General'
+                Invoke-M365DSCResourceMethod -ResourceName 'SCLabelPolicy' -MethodName 'Export' -Parameters @{ Credential = $Credential } |
+                    Should -Match '"GeneralLabel"'
+            }
+
+            It 'Should detect a change between two labels with the same display name' {
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Test() | Should -BeTrue
+                $Script:defaultLabelId = '00000000-0000-0000-0000-000000000002'
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Test() | Should -BeFalse
+            }
+
+            It 'Should not report a drift if the other label with the same display name is removed' {
+                $Script:labels = @($Script:labels[0])
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Test() | Should -BeTrue
+            }
+
+            It 'Should not report a drift for the shared display name of the current label' {
+                $testParams.AdvancedSettings[0].Value = 'All Employees'
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Test() | Should -BeTrue
+            }
+
+            It 'Should apply the label with the name or display name <Value>' -ForEach @(
+                @{ Value = 'HighlyConfidentialEmployees'; LabelId = '00000000-0000-0000-0000-000000000002' }
+                @{ Value = 'General'; LabelId = '00000000-0000-0000-0000-000000000003' }
+                @{ Value = 'None'; LabelId = 'None' }
+            ) {
+                $testParams.AdvancedSettings[0].Value = $Value
+                (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-LabelPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $AdvancedSettings.defaultlabelid -eq $LabelId
+                }
+            }
+
+            It 'Should not update the policy for the value <Value>' -ForEach @(
+                @{ Value = 'All Employees'; Message = 'Found 2 labels*' }
+                @{ Value = '00000000-0000-0000-0000-000000000001'; Message = "Label*doesn't exist*" }
+            ) {
+                $testParams.AdvancedSettings[0].Value = $Value
+                { (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property $testParams).Set() } | Should -Throw $Message
+                Should -Invoke -CommandName Set-LabelPolicy -Exactly 0 -Scope It
+            }
+        }
+
         Context -Name 'AdvancedSettings comparison' -Fixture {
             BeforeAll {
                 $compareRules = (New-M365DSCResourceInstance -ResourceName 'SCLabelPolicy' -Property @{

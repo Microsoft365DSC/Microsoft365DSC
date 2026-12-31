@@ -612,6 +612,8 @@
   * Added property `PolicyRBACScopes`.
   * Fixed an issue where labels and locations added outside of DSC were not detected.
   * Fixed an issue where a policy with a label of a label group could not be updated.
+  * Fixed an issue where default labels with the same display name could not be told apart
+    or applied. A default label can now also be specified by its name.
 * SCPolicyConfig
   * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
     `SenderAddressLocation`.

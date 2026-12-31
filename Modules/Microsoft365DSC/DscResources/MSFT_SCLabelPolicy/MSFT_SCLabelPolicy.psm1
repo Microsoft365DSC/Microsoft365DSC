@@ -520,17 +520,18 @@ class SCLabelPolicy : M365DSCResourceBase
                 {
                     if ($null -eq $allLabels)
                     {
-                        $allLabels = @(Get-Label)
+                        $allLabels = @(Get-Label | Where-Object -Property IsLabelGroup -NE $true)
                     }
-                    $label = $allLabels | Where-Object -Property DisplayName -EQ $obj.Value
-                    if ($null -eq $label)
+                    $matchingLabels = @($allLabels | Where-Object -FilterScript { $_.Name -eq $obj.Value -or $_.DisplayName -eq $obj.Value })
+                    if ($matchingLabels.Count -eq 0)
                     {
                         throw "Label {$($obj.value)} doesn't exist. Please define the Sensitivy label first before trying to assign it to a policy."
                     }
-                    else
+                    if ($matchingLabels.Count -gt 1)
                     {
-                        $settingsValues = $label.ImmutableId.ToString()
+                        throw "Found $($matchingLabels.Count) labels with the name or display name {$($obj.Value)}. Use the name of the label instead."
                     }
+                    $settingsValues = $matchingLabels[0].ImmutableId.ToString()
                 }
                 else
                 {
@@ -554,7 +555,7 @@ class SCLabelPolicy : M365DSCResourceBase
     hidden [System.Object[]] ConvertStringToAdvancedSettings([System.String[]] $AdvancedSettings)
     {
         $settings = @()
-        $labelLookup = $null
+        $allLabels = $null
         foreach ($setting in $AdvancedSettings)
         {
             Write-Verbose -Message "SETTING: $setting"
@@ -579,22 +580,28 @@ class SCLabelPolicy : M365DSCResourceBase
                 {
                     if ($values -ne 'None')
                     {
-                        if ($null -eq $labelLookup)
+                        if ($null -eq $allLabels)
                         {
-                            $labelLookup = @{}
-                            foreach ($lbl in (Get-Label -ErrorAction SilentlyContinue))
-                            {
-                                if ($null -ne $lbl.ImmutableId)
-                                {
-                                    $labelLookup[$lbl.ImmutableId.ToString()] = $lbl.DisplayName
-                                }
-                            }
+                            $allLabels = @(Get-Label -ErrorAction SilentlyContinue | Where-Object -Property IsLabelGroup -NE $true)
                         }
 
-                        $resolved = $labelLookup[$values.ToString()]
-                        if (-not [System.String]::IsNullOrEmpty($resolved))
+                        $label = $allLabels | Where-Object -Property ImmutableId -EQ $values
+                        if ($null -ne $label)
                         {
-                            $values = $resolved
+                            [System.String]$desiredValue = ($this.AdvancedSettings | Where-Object -Property Key -EQ $settingKey).Value
+                            $matchingLabels = @($allLabels | Where-Object -FilterScript { $_.Name -eq $label.DisplayName -or $_.DisplayName -eq $label.DisplayName })
+                            if ($desiredValue -in @($label.Name, $label.DisplayName))
+                            {
+                                $values = $desiredValue
+                            }
+                            elseif ($matchingLabels.Count -eq 1)
+                            {
+                                $values = $label.DisplayName
+                            }
+                            else
+                            {
+                                $values = $label.Name
+                            }
                         }
                     }
                 }
