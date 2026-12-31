@@ -61099,6 +61099,29 @@ function Get-MgBetaIdentityAuthenticationEventFlow
     )
 }
 
+function Get-MgBetaIdentityConditionalAccessSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Get-MgBetaPolicyDefaultAppManagementPolicy
 {
     [CmdletBinding()]
@@ -61675,6 +61698,41 @@ function Update-MgBetaIdentityAuthenticationEventFlow
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm
+    )
+}
+
+function Update-MgBetaIdentityConditionalAccessSetting
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Exclusions,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $ModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
     )
 }
 

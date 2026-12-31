@@ -1,0 +1,81 @@
+{
+  "resourceName": "AADConditionalAccessSettings",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "conditionalAccessSettings",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaIdentityConditionalAccessSetting",
+    "cmdletVerb": "Update",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "The service sets the id. IsSingleInstance identifies the settings."
+    },
+    {
+      "name": "ModifiedDateTime",
+      "reason": "ReadOnly",
+      "note": "The service sets the time of the last change."
+    }
+  ],
+  "description": "This resource configures the tenant-wide Conditional Access settings, such as the user actions that are excluded from policies that target all resources.",
+  "roles": {
+    "read": [
+      "Security Reader"
+    ],
+    "update": [
+      "Conditional Access Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Policy.Read.ConditionalAccess"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.ConditionalAccess"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Policy.Read.ConditionalAccess"
+          }
+        ],
+        "update": [
+          {
+            "name": "Policy.ReadWrite.ConditionalAccess"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.SignIns"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaIdentityConditionalAccessSetting",
+        "Update-MgBetaIdentityConditionalAccessSetting"
+      ]
+    }
+  ]
+}

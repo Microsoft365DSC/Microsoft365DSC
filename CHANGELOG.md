@@ -72,6 +72,8 @@
     `ExcludeApplications` when it could not be read.
   * Fixed an issue where continuous access evaluation was not applied when it
     was the only session control in a policy.
+* AADConditionalAccessSettings
+  * Initial release.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.
   * Fixed an issue where outbound targets were returned as ids.
