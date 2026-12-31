@@ -596,6 +596,8 @@
 * SCDLPSensitiveInformationTypeRulePackage
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where an update waited for a confirmation.
+* SCFeatureConfiguration
+  * Initial release.
 * SCFilePlanPropertyCategory
   * Changed the LCM runs to reuse the list of categories for up to one minute.
 * SCFilePlanPropertySubCategory

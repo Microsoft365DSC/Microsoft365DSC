@@ -590,6 +590,7 @@
     'SCDLPKeywordDictionary',
     'SCDLPSensitiveInformationType',
     'SCDLPSensitiveInformationTypeRulePackage',
+    'SCFeatureConfiguration',
     'SCFilePlanPropertyAuthority',
     'SCFilePlanPropertyCategory',
     'SCFilePlanPropertyCitation',
