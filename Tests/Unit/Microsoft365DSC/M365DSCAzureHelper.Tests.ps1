@@ -128,3 +128,89 @@ Describe 'Azure Billing helpers' {
         }
     }
 }
+
+Describe 'Azure Policy helpers' {
+    Context 'When the subscription inherits objects from a management group' {
+        BeforeAll {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                switch -Wildcard ($Path)
+                {
+                    '/providers/Microsoft.Management/managementGroups[?]*'
+                    {
+                        return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/providers/Microsoft.Management/managementGroups/mg1"}]}' }
+                    }
+                    '/subscriptions[?]*'
+                    {
+                        return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/subscriptions/sub1"}]}' }
+                    }
+                    default
+                    {
+                        return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/subscriptions/sub1/providers/Microsoft.Authorization/policyDefinitions/own","properties":{"metadata":{"reviewedOn":"2026-01-01T00:00:00.000Z"}}},{"id":"/providers/Microsoft.Management/managementGroups/mg1/providers/Microsoft.Authorization/policyDefinitions/inherited"}]}' }
+                    }
+                }
+            }
+        }
+
+        It 'Should return each object once at the scope that it was created in' {
+            $result = @(Get-M365DSCAzurePolicyObject -Type 'policyDefinitions' -ApiVersion '2023-04-01')
+            $result.id | Should -Be @(
+                '/providers/Microsoft.Management/managementGroups/mg1/providers/Microsoft.Authorization/policyDefinitions/inherited',
+                '/subscriptions/sub1/providers/Microsoft.Authorization/policyDefinitions/own'
+            )
+            $result[1].properties.metadata.reviewedOn | Should -Be '2026-01-01T00:00:00.000Z'
+
+            Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                $Path -eq "/subscriptions/sub1/providers/Microsoft.Authorization/policyDefinitions?api-version=2023-04-01&`$filter=policyType eq 'Custom'"
+            }
+        }
+    }
+
+    Context 'When the account has no access to the management groups' {
+        BeforeAll {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/subscriptions/sub1"}]}' }
+            }
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Path -like '*managementGroups*' } -MockWith {
+                return [PSCustomObject]@{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed","message":"No access."}}' }
+            }
+        }
+
+        It 'Should read the subscriptions and write a warning' {
+            $null = Get-M365DSCAzurePolicyObject -Type 'policyDefinitions' -ApiVersion '2023-04-01' -WarningVariable warnings -WarningAction SilentlyContinue
+            "$warnings" | Should -Match 'no access to the Azure scope {/providers/Microsoft.Management/managementGroups}'
+            Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter { $Path -like '/subscriptions/sub1/*' }
+        }
+    }
+
+    Context 'When the JSON of a policy object is compared' {
+        BeforeAll {
+            $policyRule = ConvertFrom-Json '{"if":{"field":"location","equals":"westeurope"},"then":{"effect":"audit"}}'
+        }
+
+        It 'Should return the desired JSON when only the format, the order and the case are different' {
+            $desiredJson = '{ "then": { "effect": "Audit" }, "if": { "equals": "westeurope", "field": "location" } }'
+            ConvertTo-M365DSCAzurePolicyJson -InputObject $policyRule -DesiredJson $desiredJson | Should -BeExactly $desiredJson
+        }
+
+        It 'Should return the current JSON when the content is different' {
+            ConvertTo-M365DSCAzurePolicyJson -InputObject $policyRule -DesiredJson '{"then":{"effect":"deny"}}' |
+                Should -BeExactly '{"if":{"field":"location","equals":"westeurope"},"then":{"effect":"audit"}}'
+        }
+
+        It 'Should treat the same date in another format as equal' {
+            $metadata = ConvertFrom-Json '{"reviewedOn":"2027-01-01T00:00:00Z"}' -DateKind String
+            $desiredJson = '{"reviewedOn":"2027-01-01T00:00:00.000Z"}'
+            ConvertTo-M365DSCAzurePolicyJson -InputObject $metadata -DesiredJson $desiredJson | Should -BeExactly $desiredJson
+        }
+
+        It 'Should ignore excluded values on both sides' {
+            $metadata = ConvertFrom-Json '{"category":"Storage","createdBy":"user1"}'
+            $desiredJson = '{ "category": "Storage", "createdBy": "user2" }'
+            ConvertTo-M365DSCAzurePolicyJson -InputObject $metadata -DesiredJson $desiredJson -ExcludeProperty 'createdBy' | Should -BeExactly $desiredJson
+        }
+
+        It 'Should return the desired JSON when both are empty' {
+            ConvertTo-M365DSCAzurePolicyJson -InputObject $null -DesiredJson '{}' | Should -BeExactly '{}'
+        }
+    }
+}

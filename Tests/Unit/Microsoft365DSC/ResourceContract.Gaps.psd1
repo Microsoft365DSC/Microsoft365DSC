@@ -430,6 +430,12 @@
         Remove = '*'
         Export = @('EventHubAuthorizationRuleId', 'EventHubName', 'ServiceBusRuleId', 'StorageAccountId', 'SubscriptionId', 'WorkspaceId')
     }
+    AzurePolicyDefinition = @{
+        Absent = '*'
+        Create = @('Metadata', 'Parameters', 'PolicyRule', 'SubscriptionId')
+        Update = @('Metadata', 'Parameters', 'PolicyRule', 'SubscriptionId')
+        Export = '*'
+    }
     AzureRoleAssignmentScheduleRequest = @{
         Present = '*'
         Create  = '*'
