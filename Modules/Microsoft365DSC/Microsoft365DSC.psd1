@@ -386,6 +386,7 @@
     'IntuneAppProtectionPolicyWindows10',
     'IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager',
     'IntuneAzureNetworkConnectionWindows365',
+    'IntuneCloudCertificationAuthority',
     'IntuneCloudProvisioningPolicyWindows365',
     'IntuneCorporateDeviceIdentifier',
     'IntuneCustomizationBrandingProfile',

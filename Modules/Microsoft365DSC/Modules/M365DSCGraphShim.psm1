@@ -4691,6 +4691,96 @@ function Get-MgBetaDeviceManagementAssignmentFilter
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/assignmentFilters" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { Write-Error -Message "Cannot bind argument to parameter 'CloudCertificationAuthorityId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and -not [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { "/beta/deviceManagement/cloudCertificationAuthority/$($CloudCertificationAuthorityId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/cloudCertificationAuthority" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDeviceManagementConfigurationPolicy
 {
     [CmdletBinding()]
@@ -22672,6 +22762,67 @@ function Import-MgBetaDeviceManagementImportedDeviceIdentityList
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/importedDeviceIdentities/importDeviceIdentityList" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function Invoke-MgBetaChangeDeviceManagementCloudCertificationAuthorityStatus
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityStatus,
+
+        [Parameter()]
+        [System.Int32]
+        $CertificationAuthorityVersion,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudCertificationAuthorityId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/cloudCertificationAuthority/$($CloudCertificationAuthorityId)/changeCloudCertificationAuthorityStatus" -Method 'POST' -ExtraExcludeParams @('CloudCertificationAuthorityId') -ErrorAction $ErrorActionPreference
+}
+
 function Invoke-MgBetaForceDomainDelete
 {
     [CmdletBinding()]
@@ -26035,6 +26186,122 @@ function New-MgBetaDeviceManagementAssignmentFilter
     )
 
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/assignmentFilters" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateKeySize,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityHashingAlgorithm,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityIssuerId,
+
+        [Parameter()]
+        [System.String]
+        $CommonName,
+
+        [Parameter()]
+        [System.String]
+        $CountryName,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExtendedKeyUsages,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KeyPlatform,
+
+        [Parameter()]
+        [System.String]
+        $LocalityName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationUnit,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $StateName,
+
+        [Parameter()]
+        [System.Int32]
+        $ValidityPeriodInYears,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/cloudCertificationAuthority" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
 function New-MgBetaDeviceManagementConfigurationPolicy
@@ -40182,6 +40449,59 @@ function Remove-MgBetaDeviceManagementAssignmentFilter
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/assignmentFilters/$($DeviceAndAppManagementAssignmentFilterId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudCertificationAuthorityId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/cloudCertificationAuthority/$($CloudCertificationAuthorityId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaDeviceManagementConfigurationPolicy
 {
     [CmdletBinding()]
@@ -47253,6 +47573,63 @@ function Restore-MgBetaDirectoryDeletedItem
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/directory/deletedItems/$($DirectoryObjectId)/restore" -Method 'POST' -ExtraExcludeParams @('DirectoryObjectId') -ErrorAction $ErrorActionPreference
 }
 
+function Revoke-MgBetaDeviceManagementCloudCertificationAuthorityCertificate
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Int32]
+        $CertificationAuthorityVersion,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudCertificationAuthorityId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/cloudCertificationAuthority/$($CloudCertificationAuthorityId)/revokeCloudCertificationAuthorityCertificate" -Method 'POST' -ExtraExcludeParams @('CloudCertificationAuthorityId') -ErrorAction $ErrorActionPreference
+}
+
 function Set-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget
 {
     [CmdletBinding()]
@@ -52553,6 +52930,127 @@ function Update-MgBetaDeviceManagementAssignmentFilter
 
     if ($PSBoundParameters.ContainsKey('DeviceAndAppManagementAssignmentFilterId') -and [System.String]::IsNullOrEmpty($DeviceAndAppManagementAssignmentFilterId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'DeviceAndAppManagementAssignmentFilterId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/assignmentFilters/$($DeviceAndAppManagementAssignmentFilterId)" -Method 'PATCH' -ExtraExcludeParams @('DeviceAndAppManagementAssignmentFilterId') -ErrorAction $ErrorActionPreference
+}
+
+function Update-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateKeySize,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityHashingAlgorithm,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityIssuerId,
+
+        [Parameter()]
+        [System.String]
+        $CommonName,
+
+        [Parameter()]
+        [System.String]
+        $CountryName,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExtendedKeyUsages,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KeyPlatform,
+
+        [Parameter()]
+        [System.String]
+        $LocalityName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationUnit,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $StateName,
+
+        [Parameter()]
+        [System.Int32]
+        $ValidityPeriodInYears,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('CloudCertificationAuthorityId') -and [System.String]::IsNullOrEmpty($CloudCertificationAuthorityId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'CloudCertificationAuthorityId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/cloudCertificationAuthority/$($CloudCertificationAuthorityId)" -Method 'PATCH' -ExtraExcludeParams @('CloudCertificationAuthorityId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgBetaDeviceManagementDeviceCategory
@@ -64842,6 +65340,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaDeviceManagementAndroidManagedStoreAccountEnterpriseSetting',
     'Get-MgBetaDeviceManagementApplePushNotificationCertificate',
     'Get-MgBetaDeviceManagementAssignmentFilter',
+    'Get-MgBetaDeviceManagementCloudCertificationAuthority',
     'Get-MgBetaDeviceManagementConfigurationPolicy',
     'Get-MgBetaDeviceManagementConfigurationPolicyAssignment',
     'Get-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget',
@@ -65045,6 +65544,7 @@ Export-ModuleMember -Function @(
     'Get-MgServicePrincipal',
     'Get-MgUser',
     'Import-MgBetaDeviceManagementImportedDeviceIdentityList',
+    'Invoke-MgBetaChangeDeviceManagementCloudCertificationAuthorityStatus',
     'Invoke-MgBetaForceDomainDelete',
     'Invoke-MgBetaInstantiateApplicationTemplate',
     'Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule',
@@ -65070,6 +65570,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaDeviceAppManagementWindowsManagedAppProtection',
     'New-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile',
     'New-MgBetaDeviceManagementAssignmentFilter',
+    'New-MgBetaDeviceManagementCloudCertificationAuthority',
     'New-MgBetaDeviceManagementConfigurationPolicy',
     'New-MgBetaDeviceManagementDerivedCredential',
     'New-MgBetaDeviceManagementDeviceCategory',
@@ -65220,6 +65721,7 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaDeviceAppManagementWindowsManagedAppProtection',
     'Remove-MgBetaDeviceManagementAndroidDeviceOwnerEnrollmentProfile',
     'Remove-MgBetaDeviceManagementAssignmentFilter',
+    'Remove-MgBetaDeviceManagementCloudCertificationAuthority',
     'Remove-MgBetaDeviceManagementConfigurationPolicy',
     'Remove-MgBetaDeviceManagementDerivedCredential',
     'Remove-MgBetaDeviceManagementDeviceCategory',
@@ -65341,6 +65843,7 @@ Export-ModuleMember -Function @(
     'Remove-MgPlannerTask',
     'Remove-MgUser',
     'Restore-MgBetaDirectoryDeletedItem',
+    'Revoke-MgBetaDeviceManagementCloudCertificationAuthorityCertificate',
     'Set-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget',
     'Set-MgBetaDeviceManagementDeviceEnrollmentConfiguration',
     'Set-MgBetaDeviceManagementDeviceEnrollmentConfigurationPriority',
@@ -65379,6 +65882,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaDeviceManagement',
     'Update-MgBetaDeviceManagementApplePushNotificationCertificate',
     'Update-MgBetaDeviceManagementAssignmentFilter',
+    'Update-MgBetaDeviceManagementCloudCertificationAuthority',
     'Update-MgBetaDeviceManagementDeviceCategory',
     'Update-MgBetaDeviceManagementDeviceCompliancePolicy',
     'Update-MgBetaDeviceManagementDeviceConfiguration',

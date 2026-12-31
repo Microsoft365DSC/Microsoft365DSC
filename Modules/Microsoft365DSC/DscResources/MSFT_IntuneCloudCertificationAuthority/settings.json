@@ -1,0 +1,175 @@
+{
+  "resourceName": "IntuneCloudCertificationAuthority",
+  "generatedFrom": {
+    "workload": "Intune",
+    "apiVersion": "beta",
+    "entityType": "cloudCertificationAuthority",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaDeviceManagementCloudCertificationAuthority",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [
+      "CertificateKeySize",
+      "CertificationAuthorityIssuerId",
+      "CloudCertificationAuthorityHashingAlgorithm",
+      "CloudCertificationAuthorityType",
+      "CommonName",
+      "CountryName",
+      "ExtendedKeyUsages",
+      "LocalityName",
+      "OrganizationName",
+      "OrganizationUnit",
+      "StateName",
+      "ValidityPeriodInYears"
+    ],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "CertificateDownloadUrl",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "CertificateRevocationListUrl",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "CertificateSigningRequest",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "CertificationAuthorityIssuerUri",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "ETag",
+      "reason": "ReadOnly",
+      "note": "The service always returns null."
+    },
+    {
+      "name": "GeographicRegion",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "IssuerCommonName",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "KeyPlatform",
+      "reason": "ReadOnly",
+      "note": "The service selects the platform."
+    },
+    {
+      "name": "OcspResponderUri",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "RootCertificateCommonName",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "ScepServerUrl",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "SerialNumber",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "SubjectName",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "Thumbprint",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "ValidityEndDateTime",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "ValidityStartDateTime",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "VersionNumber",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    }
+  ],
+  "description": "Configures the root and issuing certification authorities of Microsoft Cloud PKI in Intune.",
+  "roles": {
+    "read": [],
+    "update": [
+      "Intune Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "DeviceManagementCloudCA.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "DeviceManagementCloudCA.ReadWrite.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "DeviceManagementCloudCA.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.DeviceManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.DeviceManagement",
+      "cmdlets": [
+        "Get-MgBetaDeviceManagementCloudCertificationAuthority",
+        "Invoke-MgBetaChangeDeviceManagementCloudCertificationAuthorityStatus",
+        "New-MgBetaDeviceManagementCloudCertificationAuthority",
+        "Remove-MgBetaDeviceManagementCloudCertificationAuthority",
+        "Revoke-MgBetaDeviceManagementCloudCertificationAuthorityCertificate",
+        "Update-MgBetaDeviceManagementCloudCertificationAuthority"
+      ]
+    }
+  ]
+}

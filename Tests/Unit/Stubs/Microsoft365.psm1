@@ -26990,6 +26990,104 @@ function Get-MgBetaAdminEdgeInternetExplorerModeSiteListSite
     )
 }
 
+function Get-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Invoke-MgBetaChangeDeviceManagementCloudCertificationAuthorityStatus
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityStatus,
+
+        [Parameter()]
+        [System.Int32]
+        $CertificationAuthorityVersion,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function New-MgBetaAdminEdgeInternetExplorerModeSiteList
 {
     [CmdletBinding()]
@@ -27307,6 +27405,97 @@ function New-MgBetaAdminEdgeInternetExplorerModeSiteListSite
     )
 }
 
+function New-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateKeySize,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityHashingAlgorithm,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityIssuerId,
+
+        [Parameter()]
+        [System.String]
+        $CommonName,
+
+        [Parameter()]
+        [System.String]
+        $CountryName,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExtendedKeyUsages,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KeyPlatform,
+
+        [Parameter()]
+        [System.String]
+        $LocalityName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationUnit,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $StateName,
+
+        [Parameter()]
+        [System.Int32]
+        $ValidityPeriodInYears,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Publish-MgBetaAdminEdgeInternetExplorerModeSiteList
 {
     [CmdletBinding()]
@@ -27560,6 +27749,60 @@ function Remove-MgBetaAdminEdgeInternetExplorerModeSiteListSite
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
         $Confirm
+    )
+}
+
+function Remove-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru
+    )
+}
+
+function Revoke-MgBetaDeviceManagementCloudCertificationAuthorityCertificate
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Int32]
+        $CertificationAuthorityVersion,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
     )
 }
 
@@ -29005,6 +29248,101 @@ function Remove-MgBetaDeviceManagementScript
         $Confirm
     )
 }
+function Update-MgBetaDeviceManagementCloudCertificationAuthority
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $CertificateKeySize,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityHashingAlgorithm,
+
+        [Parameter()]
+        [System.String]
+        $CloudCertificationAuthorityType,
+
+        [Parameter()]
+        [System.String]
+        $CertificationAuthorityIssuerId,
+
+        [Parameter()]
+        [System.String]
+        $CommonName,
+
+        [Parameter()]
+        [System.String]
+        $CountryName,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object[]]
+        $ExtendedKeyUsages,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $KeyPlatform,
+
+        [Parameter()]
+        [System.String]
+        $LocalityName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationName,
+
+        [Parameter()]
+        [System.String]
+        $OrganizationUnit,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $StateName,
+
+        [Parameter()]
+        [System.Int32]
+        $ValidityPeriodInYears,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration
 {
     [CmdletBinding()]

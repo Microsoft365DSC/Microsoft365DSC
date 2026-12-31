@@ -567,5 +567,228 @@
         "ApiVersion": "beta"
       }
     ]
+  },
+  "Get-MgBetaDeviceManagementCloudCertificationAuthority": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.Read.All"
+    ],
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/cloudCertificationAuthority/{cloudCertificationAuthority-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/cloudCertificationAuthority",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CloudCertificationAuthorityId", "Type": "System.String" },
+      { "Name": "ExpandProperty", "Type": "System.String[]" },
+      { "Name": "Property", "Type": "System.String[]" },
+      { "Name": "Filter", "Type": "System.String" },
+      { "Name": "Search", "Type": "System.String" },
+      { "Name": "Skip", "Type": "System.Int32" },
+      { "Name": "Sort", "Type": "System.String[]" },
+      { "Name": "Top", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "PageSize", "Type": "System.Int32" },
+      { "Name": "All", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "CountVariable", "Type": "System.String" }
+    ]
+  },
+  "New-MgBetaDeviceManagementCloudCertificationAuthority": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/cloudCertificationAuthority",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "CertificateKeySize", "Type": "System.String" },
+      { "Name": "CloudCertificationAuthorityHashingAlgorithm", "Type": "System.String" },
+      { "Name": "CloudCertificationAuthorityType", "Type": "System.String" },
+      { "Name": "CertificationAuthorityIssuerId", "Type": "System.String" },
+      { "Name": "CommonName", "Type": "System.String" },
+      { "Name": "CountryName", "Type": "System.String" },
+      { "Name": "Description", "Type": "System.String" },
+      { "Name": "DisplayName", "Type": "System.String" },
+      { "Name": "ExtendedKeyUsages", "Type": "System.Object[]" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "KeyPlatform", "Type": "System.String" },
+      { "Name": "LocalityName", "Type": "System.String" },
+      { "Name": "OrganizationName", "Type": "System.String" },
+      { "Name": "OrganizationUnit", "Type": "System.String" },
+      { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
+      { "Name": "StateName", "Type": "System.String" },
+      { "Name": "ValidityPeriodInYears", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Remove-MgBetaDeviceManagementCloudCertificationAuthority": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/deviceManagement/cloudCertificationAuthority/{cloudCertificationAuthority-id}",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CloudCertificationAuthorityId", "Type": "System.String" },
+      { "Name": "IfMatch", "Type": "System.String" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "PassThru", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Update-MgBetaDeviceManagementCloudCertificationAuthority": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/deviceManagement/cloudCertificationAuthority/{cloudCertificationAuthority-id}",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CloudCertificationAuthorityId", "Type": "System.String" },
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "CertificateKeySize", "Type": "System.String" },
+      { "Name": "CloudCertificationAuthorityHashingAlgorithm", "Type": "System.String" },
+      { "Name": "CloudCertificationAuthorityType", "Type": "System.String" },
+      { "Name": "CertificationAuthorityIssuerId", "Type": "System.String" },
+      { "Name": "CommonName", "Type": "System.String" },
+      { "Name": "CountryName", "Type": "System.String" },
+      { "Name": "Description", "Type": "System.String" },
+      { "Name": "DisplayName", "Type": "System.String" },
+      { "Name": "ExtendedKeyUsages", "Type": "System.Object[]" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "KeyPlatform", "Type": "System.String" },
+      { "Name": "LocalityName", "Type": "System.String" },
+      { "Name": "OrganizationName", "Type": "System.String" },
+      { "Name": "OrganizationUnit", "Type": "System.String" },
+      { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
+      { "Name": "StateName", "Type": "System.String" },
+      { "Name": "ValidityPeriodInYears", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Invoke-MgBetaChangeDeviceManagementCloudCertificationAuthorityStatus": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/cloudCertificationAuthority/{cloudCertificationAuthority-id}/changeCloudCertificationAuthorityStatus",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CloudCertificationAuthorityId", "Type": "System.String" },
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "CertificationAuthorityStatus", "Type": "System.String" },
+      { "Name": "CertificationAuthorityVersion", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Revoke-MgBetaDeviceManagementCloudCertificationAuthorityCertificate": {
+    "Reason": "The Graph SDK has no cmdlet for the certification authorities of Cloud PKI, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementCloudCA.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/cloudCertificationAuthority/{cloudCertificationAuthority-id}/revokeCloudCertificationAuthorityCertificate",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "CloudCertificationAuthorityId", "Type": "System.String" },
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "CertificationAuthorityVersion", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
   }
 }
