@@ -726,7 +726,8 @@
   * Added the workload `MicrosoftPlaces`.
   * Fixed the resource generator leaving out the content of nested complex types in
     the export.
-  * Fixed generated resources with a fixed identifier hiding errors when reading.
+  * Fixed generated resources with a fixed identifier and resources of cmdlet workloads
+    hiding errors when reading.
   * Fixed an issue where settings catalog resources with device and user settings were
     generated without `-ContainsDeviceAndUserSettings`.
   * Fixed an issue where typographic quotes in descriptions created invalid resources.

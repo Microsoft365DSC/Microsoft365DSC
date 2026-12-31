@@ -480,14 +480,22 @@ function Set-MgFakePartnerSync
             $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'List')
 
             $block | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('$lookupKey = $this.Name'))
+            $block | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('$getValue = Get-M365DSCFakeGadget -ErrorAction Stop |'))
             $block | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Where-Object -FilterScript { $_.Name -eq $lookupKey }'))
             $block | Should -Not -Match 'FilterScript \{[^}]*\$this'
             Get-ParseError -Content $block | Should -BeNullOrEmpty
         }
 
+        It 'Reads the key directly and hides only that the object does not exist' {
+            $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'Direct' -Parameter 'Identity')
+
+            $block | Should -Match ([System.Text.RegularExpressions.Regex]::Escape('$getValue = Invoke-M365DSCCommand -ScriptBlock { Get-M365DSCFakeGadget -Identity $this.Name -ErrorAction Stop } -SuppressNotFoundError'))
+            Get-ParseError -Content $block | Should -BeNullOrEmpty
+        }
+
         It 'Narrows the list with NameFilter' {
             New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'NameFilter' -Parameter 'NameFilter') |
-                Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Get-M365DSCFakeGadget -NameFilter $lookupKey'))
+                Should -Match ([System.Text.RegularExpressions.Regex]::Escape('Get-M365DSCFakeGadget -NameFilter $lookupKey -ErrorAction Stop |'))
         }
 
         It 'Removes the instance with the Id of the service object instead of the key' {
@@ -501,10 +509,10 @@ function Set-MgFakePartnerSync
 
         It 'Reads the only instance of a singleton without a key, and the Global one for Teams' {
             $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'Singleton')
-            $block.Trim() | Should -Be '$getValue = Get-M365DSCFakeGadget -ErrorAction SilentlyContinue'
+            $block.Trim() | Should -Be '$getValue = Get-M365DSCFakeGadget -ErrorAction Stop'
 
             $block = New-M365DSCGetInstanceBlock -ResourceModel (New-FakeModel -Mode 'Singleton' -Parameter 'Identity')
-            $block.Trim() | Should -Be "`$getValue = Get-M365DSCFakeGadget -Identity 'Global' -ErrorAction SilentlyContinue"
+            $block.Trim() | Should -Be "`$getValue = Get-M365DSCFakeGadget -Identity 'Global' -ErrorAction Stop"
         }
     }
 
@@ -615,7 +623,7 @@ function Set-MgFakePartnerSync
         }
 
         It 'Reads, updates and exports the Global instance of a singleton' {
-            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`$getValue = Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction SilentlyContinue"))
+            $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`$getValue = Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction Stop"))
             $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("`r`n            `$updateParameters.Identity = 'Global'`r`n"))
             $script:configurationModule | Should -Match ([System.Text.RegularExpressions.Regex]::Escape("return Get-CsM365DSCFakeConfiguration -Identity 'Global' -ErrorAction Stop"))
             $script:configurationModule | Should -Not -Match '\$Filter|enumIsSingleInstance'
