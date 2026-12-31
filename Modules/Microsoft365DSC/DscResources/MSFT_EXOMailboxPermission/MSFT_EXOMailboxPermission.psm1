@@ -223,7 +223,7 @@ class EXOMailboxPermission : M365DSCResourceBase
                 [Array]$permissions = $permissionsByMailbox[[System.String]$mailbox.Identity]
                 if ($permissions.Count -eq 0)
                 {
-                    [Array]$permissions = Get-MailboxPermission -Identity $mailbox.UserPrincipalName
+                    [Array]$permissions = Invoke-M365DSCCommand -ScriptBlock { Get-MailboxPermission -Identity $mailbox.UserPrincipalName -ErrorAction Stop } -SuppressNotFoundError
                 }
 
                 $j = 1
