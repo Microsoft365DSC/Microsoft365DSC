@@ -434,6 +434,8 @@
     only a part of the baseline.
   * Fixed an issue where policies with `MinDevicePasswordComplexCharacters` could not be
     retrieved or updated.
+* IntuneSecurityBaselineWindows365ForAgents
+  * Initial release.
 * IntuneVPNConfigurationPolicyAndroidDeviceOwner
   * Added property `IdentityCertificate`.
 * IntuneVPNConfigurationPolicyAndroidWork
