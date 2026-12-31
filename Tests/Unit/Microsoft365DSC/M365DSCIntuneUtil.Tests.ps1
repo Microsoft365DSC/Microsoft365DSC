@@ -1,6 +1,7 @@
 BeforeAll {
     $Script:IntuneUtilModule = $null
     $Script:ErrorHandlerModule = $null
+    $Script:GraphUtilModule = $null
     $Script:DllLoaderModule = $null
 
     $stubFunctions = @{
@@ -8,6 +9,7 @@ BeforeAll {
             'Invoke-MgGraphRequest',
             'Get-MgGroup',
             'Get-MgBetaDeviceManagementAssignmentFilter',
+            'Get-MgBetaDeviceManagementDeviceConfiguration',
             'Get-MgBetaDeviceAppManagementMobileAppCategory',
             'Get-MgBetaDeviceManagementTemplateCategory',
             'Get-MgBetaDeviceManagementTemplateCategoryRecommendedSetting'
@@ -31,6 +33,7 @@ BeforeAll {
     {
         $Script:DllLoaderModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCDllLoader.psm1" -Global -PassThru
         $Script:ErrorHandlerModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCErrorHandler.psm1" -Global -PassThru
+        $Script:GraphUtilModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCGraphUtil.psm1" -Global -DisableNameChecking -PassThru
         $Script:IntuneUtilModule = Import-Module "$PSScriptRoot/../../../Modules/Microsoft365DSC/Modules/M365DSCIntuneUtil.psm1" -DisableNameChecking -PassThru
     }
 
@@ -53,6 +56,10 @@ AfterAll {
     if ($null -ne $Script:IntuneUtilModule)
     {
         Remove-Module -ModuleInfo $Script:IntuneUtilModule -Force -ErrorAction SilentlyContinue
+    }
+    if ($null -ne $Script:GraphUtilModule)
+    {
+        Remove-Module -ModuleInfo $Script:GraphUtilModule -Force -ErrorAction SilentlyContinue
     }
     if ($null -ne $Script:ErrorHandlerModule)
     {
@@ -723,5 +730,75 @@ Describe 'Invoke-M365DSCIntuneMobileAppInitialUpload' {
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-MgGraphRequest -Exactly -Times 0 -ParameterFilter { $Uri -like '*/commit' }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Write-Verbose -ParameterFilter { $Message -eq 'Uploading file to Azure Storage: https://storage.example/blob' }
         Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Write-Verbose -Exactly -Times 0 -ParameterFilter { $Message -like '*sig=*' }
+    }
+}
+
+Describe 'Intune certificate references' {
+    BeforeAll {
+        $Script:referenceParameters = @{
+            PolicyId  = $Script:PolicyId
+            ODataType = 'microsoft.graph.windowsWifiEnterpriseEAPConfiguration'
+        }
+    }
+
+    BeforeEach {
+        $Script:reference = @{
+            value = @(
+                @{ id = 'root1'; displayName = 'Root 1' }
+                @{ id = 'root2'; displayName = 'Root 2' }
+            )
+        }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
+            return @{ ResourceUrl = 'https://graph.microsoft.com/' }
+        }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+            if ($Method -eq 'GET')
+            {
+                return $Script:reference
+            }
+        }
+        Mock -ModuleName M365DSCIntuneUtil -CommandName Get-MgBetaDeviceManagementDeviceConfiguration -MockWith {
+            if ($DeviceConfigurationId -eq $Script:PolicyId -or $Filter -eq "displayName eq 'Contoso''s Root'")
+            {
+                return @{ id = 'known'; '@odata.type' = '#microsoft.graph.windows81TrustedRootCertificate' }
+            }
+        }
+    }
+
+    It 'Should return a list, a single certificate and nothing' {
+        (Get-M365DSCIntuneCertificateReference @referenceParameters -Name 'rootCertificatesForServerValidation').id | Should -Be @('root1', 'root2')
+
+        $Script:reference = @{ id = 'identity1'; displayName = 'Identity 1' }
+        (Get-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication').id | Should -Be 'identity1'
+
+        $Script:reference = $null
+        Get-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' | Should -BeNullOrEmpty
+    }
+
+    It 'Should find a certificate by id, by display name and throw when it does not exist' {
+        $type = '#microsoft.graph.windows81TrustedRootCertificate'
+        Resolve-M365DSCIntuneCertificateId -Certificate $Script:PolicyId -ODataType $type | Should -Be 'known'
+        Resolve-M365DSCIntuneCertificateId -Certificate "Contoso's Root" -ODataType $type | Should -Be 'known'
+        Resolve-M365DSCIntuneCertificateId -Certificate '' -ODataType $type | Should -BeNullOrEmpty
+        { Resolve-M365DSCIntuneCertificateId -Certificate 'Missing' -ODataType $type } | Should -Throw -ExpectedMessage '*{Missing}*'
+        { Resolve-M365DSCIntuneCertificateId -Certificate $Script:PolicyId -ODataType '#microsoft.graph.windows81SCEPCertificateProfile' } | Should -Throw
+    }
+
+    It 'Should add and remove certificates of a list' {
+        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'rootCertificatesForServerValidation' -CertificateId @('root2', 'root3')
+
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'POST' -and $Body -like "*('root3')*" }
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'DELETE' -and $Uri -like '*/rootCertificatesForServerValidation/root1/$ref' }
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 2 -ParameterFilter { $Method -ne 'GET' }
+    }
+
+    It 'Should replace and remove a single certificate' {
+        $Script:reference = @{ id = 'identity1'; displayName = 'Identity 1' }
+        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' -CertificateId 'identity2'
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'PUT' -and $Body -like "*('identity2')*" }
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 0 -ParameterFilter { $Method -eq 'DELETE' }
+
+        Update-M365DSCIntuneCertificateReference @referenceParameters -Name 'identityCertificateForClientAuthentication' -CertificateId @()
+        Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Invoke-M365DSCGraphRequest -Exactly -Times 1 -ParameterFilter { $Method -eq 'DELETE' -and $Uri -like "*`$ref?`$id=*('identity1')" }
     }
 }

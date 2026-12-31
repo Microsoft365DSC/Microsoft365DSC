@@ -388,6 +388,9 @@
     retrieved or updated.
 * IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwnerBasic
   * Initial release.
+* IntuneWifiEnterpriseConfigurationPolicyWindows10
+  * Initial release.
+    FIXES [#5839](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/5839)
 * IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled
   * Fixed an issue where `Certificate` of `DataRecoveryCertificate` was always reported as
     drift.

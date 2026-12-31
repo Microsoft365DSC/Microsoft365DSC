@@ -518,6 +518,7 @@
     'IntuneWifiConfigurationPolicyIOS',
     'IntuneWifiConfigurationPolicyMacOS',
     'IntuneWifiConfigurationPolicyWindows10',
+    'IntuneWifiEnterpriseConfigurationPolicyWindows10',
     'IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined',
     'IntuneWindowsAutopilotDeploymentProfileAzureADJoined',
     'IntuneWindowsAutopilotDevicePreparationAutomaticPolicy',
