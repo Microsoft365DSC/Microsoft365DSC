@@ -458,6 +458,8 @@
   * Initial release.
 * IntuneSettingCatalogCustomPolicyMacOS
   * Initial release.
+* IntuneTrustedRootCertificateAndroidOpenSourceProject
+  * Initial release.
 * IntuneTrustedRootCertificateMacOS
   * Initial release.
 * IntuneVPNConfigurationPolicyAndroidDeviceOwner

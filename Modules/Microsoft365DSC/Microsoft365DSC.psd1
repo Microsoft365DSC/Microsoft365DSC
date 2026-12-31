@@ -521,6 +521,7 @@
     'IntuneSettingCatalogCustomPolicyWindows10',
     'IntuneTermsAndConditions',
     'IntuneTrustedRootCertificateAndroidDeviceOwner',
+    'IntuneTrustedRootCertificateAndroidOpenSourceProject',
     'IntuneTrustedRootCertificateAndroidWork',
     'IntuneTrustedRootCertificateIOS',
     'IntuneTrustedRootCertificateMacOS',

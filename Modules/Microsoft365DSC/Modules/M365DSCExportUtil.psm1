@@ -1280,6 +1280,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'IntuneDeviceFeaturesConfigurationPolicyIOS',
             'IntuneDeviceFeaturesConfigurationPolicyMacOS',
             'IntuneTrustedRootCertificateAndroidDeviceOwner',
+            'IntuneTrustedRootCertificateAndroidOpenSourceProject',
             'IntuneTrustedRootCertificateAndroidWork',
             'IntuneTrustedRootCertificateIOS',
             'IntuneTrustedRootCertificateMacOS',
