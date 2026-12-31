@@ -123,23 +123,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The Group should exist but it DOES NOT' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName            = 'DSCGroup'
-                    Description            = 'Microsoft DSC Group'
-                    SecurityEnabled        = $True
-                    MailEnabled            = $True
-                    MailNickname           = 'M365DSC'
-                    GroupTypes             = @('Unified')
-                    Visibility             = 'Private'
-                    Theme                  = 'Blue'
-                    WritebackConfiguration = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
+                    DisplayName                         = 'DSCGroup'
+                    Description                         = 'Microsoft DSC Group'
+                    SecurityEnabled                     = $True
+                    MailEnabled                         = $True
+                    MailNickname                        = 'M365DSC'
+                    GroupTypes                          = @('Unified')
+                    Visibility                          = 'Private'
+                    Theme                               = 'Blue'
+                    ResourceBehaviorOptions             = @('WelcomeEmailDisabled')
+                    WritebackConfiguration              = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
                         IsEnabled           = $true
                         OnPremisesGroupType = 'universalDistributionGroup'
                     })
                     GroupLifecyclePolicySelectedEnabled = $false
-                    Owners                 = @('john.smith@contoso.com')
-                    Members                = @('john.smith@contoso.com', 'jane.doe@contoso.com', 'CI/CD Deploy')
-                    Ensure                 = 'Present'
-                    Credential             = $Credential
+                    Owners                              = @('john.smith@contoso.com')
+                    Members                             = @('john.smith@contoso.com', 'jane.doe@contoso.com', 'CI/CD Deploy')
+                    Ensure                              = 'Present'
+                    Credential                          = $Credential
                 }
 
                 Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -181,6 +182,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaGroup' -Exactly 1 -ParameterFilter {
                     -not $BodyParameter.ContainsKey('GroupLifecyclePolicySelectedEnabled') -and
+                    $BodyParameter.ResourceBehaviorOptions -contains 'WelcomeEmailDisabled' -and
                     $BodyParameter.'owners@odata.bind'.Count -eq 1 -and $BodyParameter.'owners@odata.bind'[0] -like '*/directoryObjects/id-john.smith@contoso.com' -and
                     $BodyParameter.'members@odata.bind'.Count -eq 3 -and $BodyParameter.'members@odata.bind'[1] -like '*/directoryObjects/id-jane.doe@contoso.com' -and
                     $BodyParameter.'members@odata.bind'[2] -like '*/directoryObjects/id-service-principal'
@@ -244,21 +246,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The Group Exists and Values are already in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName            = 'DSCGroup'
-                    ID                     = '12345-12345-12345-12345-12345'
-                    Description            = 'Microsoft DSC Group'
-                    SecurityEnabled        = $True
-                    MailEnabled            = $True
-                    MailNickname           = 'M365DSC'
-                    GroupTypes             = @('Unified')
-                    Visibility             = 'Private'
-                    Theme                  = 'Blue'
-                    WritebackConfiguration = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
+                    DisplayName             = 'DSCGroup'
+                    ID                      = '12345-12345-12345-12345-12345'
+                    Description             = 'Microsoft DSC Group'
+                    SecurityEnabled         = $True
+                    MailEnabled             = $True
+                    MailNickname            = 'M365DSC'
+                    GroupTypes              = @('Unified')
+                    Visibility              = 'Private'
+                    Theme                   = 'Blue'
+                    ResourceBehaviorOptions = @('WelcomeEmailDisabled')
+                    WritebackConfiguration  = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
                         IsEnabled           = $true
                         OnPremisesGroupType = 'universalDistributionGroup'
                     })
-                    Ensure                 = 'Present'
-                    Credential             = $Credential
+                    Ensure                  = 'Present'
+                    Credential              = $Credential
                 }
 
 
@@ -268,16 +271,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-MgBetaGroup -MockWith {
                     return @{
-                        DisplayName            = 'DSCGroup'
-                        ID                     = '12345-12345-12345-12345-12345'
-                        Description            = 'Microsoft DSC Group'
-                        SecurityEnabled        = $True
-                        MailEnabled            = $True
-                        MailNickname           = 'M365DSC'
-                        GroupTypes             = @('Unified')
-                        Visibility             = 'Private'
-                        Theme                  = 'Blue'
-                        WritebackConfiguration = @{
+                        DisplayName             = 'DSCGroup'
+                        ID                      = '12345-12345-12345-12345-12345'
+                        Description             = 'Microsoft DSC Group'
+                        SecurityEnabled         = $True
+                        MailEnabled             = $True
+                        MailNickname            = 'M365DSC'
+                        GroupTypes              = @('Unified')
+                        Visibility              = 'Private'
+                        Theme                   = 'Blue'
+                        ResourceBehaviorOptions = @('HideGroupInOutlook')
+                        WritebackConfiguration  = @{
                             isEnabled           = $true
                             onPremisesGroupType = 'universalDistributionGroup'
                         }
@@ -286,7 +290,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return Values from the Get method' {
-                (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Get().ToHashtable()
+                (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Get().ResourceBehaviorOptions | Should -Be 'HideGroupInOutlook'
                 Should -Invoke -CommandName 'Get-MgBetaGroup' -Exactly 1
                 Should -Invoke -CommandName 'Get-MgBetaRoleManagementDirectoryRoleDefinition' -Exactly 0
             }
@@ -511,20 +515,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'The Group exists and values are NOT in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName            = 'DSCGroup'
-                    Description            = 'Microsoft DSC Group'
-                    SecurityEnabled        = $True
-                    MailEnabled            = $True
-                    MailNickname           = 'M365DSC'
-                    GroupTypes             = @('Unified')
-                    Visibility             = 'Private'
-                    Theme                  = 'Blue'
-                    WritebackConfiguration = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
+                    DisplayName             = 'DSCGroup'
+                    Description             = 'Microsoft DSC Group'
+                    SecurityEnabled         = $True
+                    MailEnabled             = $True
+                    MailNickname            = 'M365DSC'
+                    GroupTypes              = @('Unified')
+                    Visibility              = 'Private'
+                    Theme                   = 'Blue'
+                    ResourceBehaviorOptions = @('WelcomeEmailDisabled')
+                    WritebackConfiguration  = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
                         IsEnabled           = $true
                         OnPremisesGroupType = 'universalDistributionGroup'
                     })
-                    Ensure                 = 'Present'
-                    Credential             = $Credential
+                    Ensure                  = 'Present'
+                    Credential              = $Credential
                 }
 
                 Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -532,21 +537,28 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 Mock -CommandName Get-MgBetaGroup -MockWith {
-                    return @{
-                        DisplayName            = 'DSCGroup'
-                        Description            = 'Microsoft DSC' #Drift
-                        SecurityEnabled        = $True
-                        GroupTypes             = @('Unified')
-                        MailEnabled            = $True
-                        MailNickname           = 'M365DSC'
-                        Visibility             = 'Private'
-                        Id                     = '12345-12345-12345-12345-12345'
-                        Theme                  = 'Blue'
-                        WritebackConfiguration = @{
-                            isEnabled           = $true
-                            onPremisesGroupType = 'universalDistributionGroup'
+                    return @(
+                        @{
+                            DisplayName  = 'DSCGroup'
+                            Id           = '67890-67890-67890-67890-67890'
+                            MailNickname = 'OtherNickname'
                         }
-                    }
+                        @{
+                            DisplayName            = 'DSCGroup'
+                            Description            = 'Microsoft DSC' #Drift
+                            SecurityEnabled        = $True
+                            GroupTypes             = @('Unified')
+                            MailEnabled            = $True
+                            MailNickname           = 'M365DSC'
+                            Visibility             = 'Private'
+                            Id                     = '12345-12345-12345-12345-12345'
+                            Theme                  = 'Blue'
+                            WritebackConfiguration = @{
+                                isEnabled           = $true
+                                onPremisesGroupType = 'universalDistributionGroup'
+                            }
+                        }
+                    )
                 }
             }
 
@@ -561,7 +573,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Update-MgBetaGroup' -Exactly 1
+                Should -Invoke -CommandName 'Update-MgBetaGroup' -Exactly 1 -ParameterFilter {
+                    $GroupId -eq '12345-12345-12345-12345-12345' -and
+                    -not $BodyParameter.ContainsKey('ResourceBehaviorOptions')
+                }
             }
         }
 

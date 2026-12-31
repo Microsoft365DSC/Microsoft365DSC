@@ -94,6 +94,10 @@
 * AADFeatureRolloutPolicy
   * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
   * Fixed an issue where an enabled policy could not be removed.
+* AADGroup
+  * Added property `ResourceBehaviorOptions`, which is only applied when a group is created.
+  * Changed the behavior when several groups have the same `DisplayName`. The resource uses
+    the group with the specified `MailNickname`.
 * AADGroupsNamingPolicy
   * Fixed an issue where the policy could not be updated with an empty
     `PrefixSuffixNamingRequirement`.

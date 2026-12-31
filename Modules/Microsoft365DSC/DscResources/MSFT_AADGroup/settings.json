@@ -277,11 +277,6 @@
       "note": "The service stamps the last renewal time"
     },
     {
-      "name": "ResourceBehaviorOptions",
-      "reason": "OwnedByOtherResource",
-      "note": "EXOGroupSettings manages the equivalent behaviors after group creation"
-    },
-    {
       "name": "ResourceProvisioningOptions",
       "reason": "OwnedByOtherResource",
       "note": "TeamsTeam provisions the team and Graph reflects it here"

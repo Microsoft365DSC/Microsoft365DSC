@@ -42,6 +42,7 @@ Configuration Example
             }
             AssignedToRole                      = @()
             IsAssignableToRole                  = $false
+            ResourceBehaviorOptions             = @("SubscribeNewGroupMembers", "WelcomeEmailDisabled")
             GroupLifecyclePolicySelectedEnabled = $false
             Ensure                              = "Present"
             ApplicationId                       = $ApplicationId
