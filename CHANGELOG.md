@@ -196,6 +196,8 @@
     the activation.
   * Fixed an issue where an update of the approver notification during activation was
     refused.
+  * Fixed an issue where the settings of a role could not be read when the policy
+    assignment did not contain the role name.
 * AzureSubscription
   * Added an error when several subscriptions have the same `DisplayName`.
   * Fixed an issue where a subscription was not found by `Id`.

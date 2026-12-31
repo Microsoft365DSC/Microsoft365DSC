@@ -1292,6 +1292,68 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
         }
+
+        Context -Name "Fallback role definition lookup escapes apostrophes and uses supported API version" -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    ScopeId                   = "subscriptions/00000000-0000-0000-0000-000000000000"
+                    RoleDefinitionDisplayName = "Team's Custom Role"
+                    SubscriptionId            = "00000000-0000-0000-0000-000000000000"
+                    Credential                = $Credential
+                }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    id         = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicyAssignments/custom_assignment"
+                                    properties = @{
+                                        roleDefinitionId = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000099"
+                                        policyId         = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleManagementPolicies/custom_policy_id"
+                                    }
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter { $Uri -like "*roleManagementPolicyAssignments*" }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            value = @(
+                                @{
+                                    id = "/subscriptions/00000000-0000-0000-0000-000000000000/providers/Microsoft.Authorization/roleDefinitions/00000000-0000-0000-0000-000000000099"
+                                }
+                            )
+                        }) -Depth 10
+                    }
+                } -ParameterFilter {
+                    $Uri -like "*providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=*" -and
+                    $Uri -like "*Team%27%27s%20Custom%20Role*"
+                }
+
+                Mock -CommandName Invoke-AzRestMethod -MockWith {
+                    return @{
+                        Content = ConvertTo-Json (@{
+                            name       = "custom_policy_id"
+                            properties = @{
+                                rules = $Script:mockRules
+                            }
+                        }) -Depth 20
+                    }
+                } -ParameterFilter { $Uri -like "*roleManagementPolicies/custom_policy_id*" }
+            }
+
+            It 'Should resolve the policy using roleDefinitions api-version 2022-04-01 and an escaped filter' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleSettings' -Property $testParams).Get()
+                $result.ActivationMaxDuration | Should -Be 'PT4H'
+                Should -Invoke -CommandName Invoke-AzRestMethod -Exactly 1 -ParameterFilter {
+                    $Uri -like "*providers/Microsoft.Authorization/roleDefinitions?api-version=2022-04-01&`$filter=*" -and
+                    $Uri -like "*Team%27%27s%20Custom%20Role*"
+                }
+            }
+        }
     }
 }
 
