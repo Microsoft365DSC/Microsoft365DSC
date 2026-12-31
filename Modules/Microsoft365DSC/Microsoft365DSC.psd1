@@ -514,6 +514,7 @@
     'IntuneSecurityBaselineWindows365',
     'IntuneSecurityBaselineWindows365ForAgents',
     'IntuneSettingCatalogASRRulesPolicyWindows10',
+    'IntuneSettingCatalogCustomPolicyiOS',
     'IntuneSettingCatalogCustomPolicyMacOS',
     'IntuneSettingCatalogCustomPolicyWindows10',
     'IntuneTermsAndConditions',
