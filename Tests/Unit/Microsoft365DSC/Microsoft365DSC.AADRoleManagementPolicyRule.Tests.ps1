@@ -222,10 +222,67 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     Credential = $Credential
                 }
+
+                Mock -CommandName Get-MgBetaRoleManagementDirectoryRoleDefinition -MockWith {
+                    return @(
+                        @{
+                            Id          = 'DefaultRoleId'
+                            DisplayName = 'DefaultRole'
+                        }
+                        @{
+                            Id          = 'ChangedRoleId'
+                            DisplayName = 'ChangedRole'
+                        }
+                    )
+                }
+
+                Mock -CommandName Get-MgBetaPolicyRoleManagementPolicyAssignment -MockWith {
+                    return @(
+                        @{
+                            PolicyId         = 'DefaultPolicyId'
+                            RoleDefinitionId = 'DefaultRoleId'
+                        }
+                        @{
+                            PolicyId         = 'ChangedPolicyId'
+                            RoleDefinitionId = 'ChangedRoleId'
+                        }
+                    )
+                }
+
+                Mock -CommandName Get-MgBetaPolicyRoleManagementPolicy -MockWith {
+                    $rule = @{
+                        '@odata.type'        = '#microsoft.graph.unifiedRoleManagementPolicyExpirationRule'
+                        Id                   = 'Expiration_Admin_Eligibility'
+                        isExpirationRequired = $true
+                        maximumDuration      = 'P180D'
+                    }
+                    return @(
+                        @{
+                            Id                   = 'DefaultPolicyId'
+                            LastModifiedDateTime = $null
+                            Rules                = @($rule)
+                        }
+                        @{
+                            Id                   = 'ChangedPolicyId'
+                            LastModifiedDateTime = [System.DateTime]::new(2026, 1, 1)
+                            Rules                = @($rule)
+                        }
+                    )
+                }
             }
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADRoleManagementPolicyRule' -MethodName 'Export' -Parameters $testParams
-                $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'DefaultRole'
+                $result | Should -Match 'ChangedRole'
+            }
+            It 'Should only export the changed roles when filtered' {
+                $testParams.Filter = 'lastModifiedDateTime ne null'
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AADRoleManagementPolicyRule' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Not -Match 'DefaultRole'
+                $result | Should -Match 'ChangedRole'
+                Should -Invoke -CommandName Get-MgBetaRoleManagementDirectoryRoleDefinition -Exactly 1 -ParameterFilter {
+                    [System.String]::IsNullOrEmpty($Filter)
+                }
             }
         }
     }

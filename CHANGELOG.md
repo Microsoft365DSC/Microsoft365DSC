@@ -123,6 +123,10 @@
   * Initial release.
 * AADRoleManagementAlertConfiguration
   * Initial release.
+* AADRoleManagementPolicyRule
+  * Added the filter `lastModifiedDateTime ne null`, which exports only the roles whose
+    settings were changed.
+    FIXES [#7698](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7698)
 * AADRoleSetting
   * Fixed an issue where `Set()` skipped a rule unless all its properties were specified.
   * Fixed an issue where `AuthenticationContextRequired` could not be turned off.
