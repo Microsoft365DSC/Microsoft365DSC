@@ -28,6 +28,11 @@
         Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}'; PolicyRule = '{"contract":"policyRule"}' }
         Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' }; PolicyRule = @{ contract = 'policyRule' } }
     }
+    AzurePolicySetDefinition = @{
+        Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}' }
+        Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' } }
+        Skip    = 'PolicyDefinitions'
+    }
     AzureRoleDefinition = @{ Map = @{ Actions = 'Permissions.Actions'; NotActions = 'Permissions.NotActions'; DataActions = 'Permissions.DataActions'; NotDataActions = 'Permissions.NotDataActions' } }
     AzureSubscription = @{ Map = @{ Id = 'name'; DisplayName = 'properties.displayName'; Status = 'properties.status'; InvoiceSectionId = 'properties.invoiceSectionId' } }
     DefenderSubscriptionPlan = @{ Map = @{ SubPlanName = 'SubPlan'; SubscriptionId = 'Subscription.Id'; SubscriptionName = 'Subscription.Name' } }

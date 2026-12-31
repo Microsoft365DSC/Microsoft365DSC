@@ -182,6 +182,59 @@ Describe 'Azure Policy helpers' {
         }
     }
 
+    Context 'When a policy object references another one' {
+        BeforeAll {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[]}' }
+            }
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Path -like '/providers/*' } -MockWith {
+                return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/providers/Microsoft.Authorization/policyDefinitions/id1","properties":{"displayName":"Unique"}},{"id":"/providers/Microsoft.Authorization/policyDefinitions/id2","properties":{"displayName":"Twice"}},{"id":"/providers/Microsoft.Authorization/policyDefinitions/id3","properties":{"displayName":"Twice"}}]}' }
+            }
+            $prefix = '/providers/Microsoft.Authorization/policyDefinitions'
+            $parameters = @{ Type = 'policyDefinitions'; ScopeId = '/subscriptions/sub1/resourceGroups/group1'; Cache = @{} }
+        }
+
+        It 'Should return the display name when it is unique and the id otherwise' {
+            Get-M365DSCAzurePolicyName -Id "$prefix/id1" @parameters | Should -Be 'Unique'
+            Get-M365DSCAzurePolicyName -Id "$prefix/id2" @parameters | Should -Be "$prefix/id2"
+            Get-M365DSCAzurePolicyName -Id "$prefix/unknown" @parameters | Should -Be "$prefix/unknown"
+        }
+
+        It 'Should return the id of a deleted object without the unique check' {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Path -like '*/deleted[?]*' } -MockWith {
+                return [PSCustomObject]@{ StatusCode = 404; Content = '{"error":{"code":"PolicyDefinitionNotFound"}}' }
+            }
+
+            Get-M365DSCAzurePolicyName -Id "$prefix/deleted" @parameters -SkipUniqueCheck | Should -Be "$prefix/deleted"
+        }
+
+        It 'Should use the list when the account has no access to the object' {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -ParameterFilter { $Path -like '*/id1[?]*' } -MockWith {
+                return [PSCustomObject]@{ StatusCode = 403; Content = '{"error":{"code":"AuthorizationFailed"}}' }
+            }
+
+            Get-M365DSCAzurePolicyName -Id "$prefix/id1" @parameters -SkipUniqueCheck | Should -Be 'Unique'
+        }
+
+        It 'Should not return an assignment of another resource group' {
+            Mock -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -MockWith {
+                return [PSCustomObject]@{ StatusCode = 200; Content = '{"value":[{"id":"/subscriptions/sub1/resourceGroups/group1/providers/Microsoft.Authorization/policyAssignments/a1","properties":{"displayName":"Same"}},{"id":"/subscriptions/sub1/resourceGroups/group2/providers/Microsoft.Authorization/policyAssignments/a2","properties":{"displayName":"Same"}}]}' }
+            }
+
+            Get-M365DSCAzurePolicyId -Reference 'Same' -Type 'policyAssignments' -ScopeId $parameters.ScopeId -Cache @{} |
+                Should -Be '/subscriptions/sub1/resourceGroups/group1/providers/Microsoft.Authorization/policyAssignments/a1'
+        }
+
+        It 'Should return the id of a display name and read the list once' {
+            $parameters.Cache = @{}
+            Get-M365DSCAzurePolicyId -Reference 'unique' @parameters | Should -Be "$prefix/id1"
+            Get-M365DSCAzurePolicyId -Reference "$prefix/id3" @parameters | Should -Be "$prefix/id3"
+            { Get-M365DSCAzurePolicyId -Reference 'Unknown' @parameters } | Should -Throw -ExpectedMessage '*Could not find*{Unknown}*'
+            { Get-M365DSCAzurePolicyId -Reference 'Twice' @parameters } | Should -Throw -ExpectedMessage '*policyDefinitions/id*policyDefinitions/id*'
+            Should -Invoke -ModuleName M365DSCAzureHelper -CommandName Invoke-AzRestMethod -Exactly 2
+        }
+    }
+
     Context 'When the JSON of a policy object is compared' {
         BeforeAll {
             $policyRule = ConvertFrom-Json '{"if":{"field":"location","equals":"westeurope"},"then":{"effect":"audit"}}'
