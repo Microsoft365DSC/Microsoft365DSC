@@ -297,7 +297,7 @@ function New-M365DSCResourceModel
     }
 
     # Every downstream artifact renders in model order. Alphabetical keeps it readable.
-    $schemaProperties = @($schemaProperties | Sort-Object -Property Name)
+    $schemaProperties = @($schemaProperties | Sort-Object -Property @{ Expression = { $_.Name -ne 'IsSingleInstance' } }, Name)
 
     $allProperties = @($schemaProperties)
     if (-not $IsSingleInstance)

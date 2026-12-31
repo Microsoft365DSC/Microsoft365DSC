@@ -251,6 +251,10 @@ function Get-M365DSCGeneratedFromBlock
     {
         $cmdletVerb = 'New'
     }
+    if ($cmdletVerb -eq 'New' -and $ResourceModel.Cmdlets.SupportsNew -eq $false)
+    {
+        $cmdletVerb = $ResourceModel.Cmdlets.UpdateCmdlet.Split('-')[0]
+    }
 
     $apiVersion = $null
     $entityType = $null

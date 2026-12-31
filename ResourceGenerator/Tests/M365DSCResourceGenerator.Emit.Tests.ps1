@@ -460,6 +460,12 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $script:singletonContent | Should -Match "return Get-MgBetaCopilotAdminPolicySetting -CopilotPolicySettingId 'microsoft\.copilot\.allowwebsearch'"
         }
 
+        It 'leaves out the key value, the check for a missing object and the unused read in Set' {
+            $script:singletonContent | Should -Match "Write-Verbose -Message 'Found the .+'"
+            $script:singletonContent | Should -Not -Match '\$this\.IsSingleInstance|\$nullResult|\$currentInstance'
+            $script:singletonModel.SchemaProperties[0].Name | Should -Be 'IsSingleInstance'
+        }
+
         It 'has no export key, because the base class does not ask a single instance resource for it' {
             $script:singletonContent | Should -Not -Match 'GetExportKey'
         }
@@ -478,6 +484,7 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             $settings.permissions.graph.application.read.name | Should -Be @('CopilotPolicySettings.Read')
             $settings.permissions.graph.application.update.name | Should -Be @('CopilotPolicySettings.ReadWrite')
             $settings.generatedFrom.singletonId | Should -Be 'microsoft.copilot.allowwebsearch'
+            $settings.generatedFrom.cmdletVerb | Should -Be 'Update'
             $settings.generatedFrom.complexPropertyTypes.valueObject | Should -Be 'copilotPolicySettingAgentUserAccessValueObject'
             @($settings.generatedFrom.PSObject.Properties.Name)[-1] | Should -Be 'generatorVersion'
         }
