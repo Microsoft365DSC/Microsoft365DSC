@@ -678,6 +678,7 @@
   * Added/Changed SHELL statements in Dockerfiles to avoid calling RUN always with `pwsh -Command`.
   * Added `-NoProfile` to the SHELL statements to speed up launching `PowerShell` in the
     RUN statements.
+  * Removed dependency on `libgssapi-krb5` from Linux release image since it's not required.
 * M365DSCConnection
   * Fixed an issue where parallel exports failed while the workers loaded modules.
 * M365DSCGraphShim
