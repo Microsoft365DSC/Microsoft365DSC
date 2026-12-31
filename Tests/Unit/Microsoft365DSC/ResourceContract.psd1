@@ -31,6 +31,10 @@
     EXOManagementRoleAssignment = @{ Always = 'Get-MgDirectoryAdministrativeUnit' }
     EXOServicePrincipal = @{ Always = 'Get-MgServicePrincipal' }
     IntuneDeviceConfigurationPkcsCertificatePolicyWindows10 = @{ Service = @{ '@odata.type' = '#microsoft.graph.windows10PkcsCertificateProfile' } }
+    IntuneMicrosoftTunnelSite = @{
+        Always = 'Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration'
+        Value  = @{ MicrosoftTunnelConfiguration = 'ContractDisplayName'; UpgradeWindowEndTime = '07:00:00'; UpgradeWindowStartTime = '05:00:00' }
+    }
     IntuneMobileAppsSystemAppAndroid = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidManagedStoreApp'; isSystemApp = $true } }
     IntuneRoleDefinition = @{ Skip = 'AllowedResourceActions', 'NotAllowedResourceActions' }
     IntuneWifiConfigurationPolicyAndroidForWork = @{ Service = @{ '@odata.type' = '#microsoft.graph.androidForWorkWifiConfiguration' } }

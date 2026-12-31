@@ -27994,6 +27994,100 @@ function Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration
     )
 }
 
+function Get-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
+function Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers
+    )
+}
+
 function Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule
 {
     [CmdletBinding()]
@@ -28158,6 +28252,116 @@ function Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration
         [Parameter()]
         [System.String]
         $MicrosoftTunnelConfigurationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function New-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $InternalNetworkProbeUrl,
+
+        [Parameter()]
+        [PSObject]
+        $MicrosoftTunnelConfiguration,
+
+        [Parameter()]
+        [PSObject[]]
+        $MicrosoftTunnelServers,
+
+        [Parameter()]
+        [System.String]
+        $PublicAddress,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAutomatically,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAvailable,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowEndTime,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowStartTime,
+
+        [Parameter()]
+        [System.Int32]
+        $UpgradeWindowUtcOffsetInMinutes,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
 
         [Parameter()]
         [PSObject]
@@ -28785,6 +28989,93 @@ function Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration
         [Parameter()]
         [System.String[]]
         $SplitDns,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Update-MgBetaDeviceManagementMicrosoftTunnelSite
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelSiteId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $InternalNetworkProbeUrl,
+
+        [Parameter()]
+        [PSObject]
+        $MicrosoftTunnelConfiguration,
+
+        [Parameter()]
+        [PSObject[]]
+        $MicrosoftTunnelServers,
+
+        [Parameter()]
+        [System.String]
+        $PublicAddress,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAutomatically,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $UpgradeAvailable,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowEndTime,
+
+        [Parameter()]
+        [System.String]
+        $UpgradeWindowStartTime,
+
+        [Parameter()]
+        [System.Int32]
+        $UpgradeWindowUtcOffsetInMinutes,
 
         [Parameter()]
         [System.Collections.IDictionary]

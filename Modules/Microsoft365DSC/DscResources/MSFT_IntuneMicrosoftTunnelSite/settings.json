@@ -1,0 +1,88 @@
+{
+  "resourceName": "IntuneMicrosoftTunnelSite",
+  "generatedFrom": {
+    "workload": "Intune",
+    "apiVersion": "beta",
+    "entityType": "microsoftTunnelSite",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaDeviceManagementMicrosoftTunnelSite",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "UpgradeAvailable",
+      "reason": "ReadOnly",
+      "note": "Set by the service when a new server version exists."
+    }
+  ],
+  "description": "Configures the sites of Microsoft Tunnel in Intune.",
+  "roles": {
+    "read": [],
+    "update": []
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "DeviceManagementConfiguration.ReadWrite.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "DeviceManagementConfiguration.Read.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "DeviceManagementConfiguration.ReadWrite.All"
+          },
+          {
+            "name": "DeviceManagementRBAC.Read.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.DeviceManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.DeviceManagement",
+      "cmdlets": [
+        "Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration",
+        "Get-MgBetaDeviceManagementMicrosoftTunnelSite",
+        "Get-MgBetaDeviceManagementMicrosoftTunnelSiteMicrosoftTunnelConfiguration",
+        "New-MgBetaDeviceManagementMicrosoftTunnelSite",
+        "Remove-MgBetaDeviceManagementMicrosoftTunnelSite",
+        "Update-MgBetaDeviceManagementMicrosoftTunnelSite"
+      ]
+    }
+  ]
+}
