@@ -1,0 +1,73 @@
+{
+  "resourceName": "AzureSubscriptionDiagnosticSettings",
+  "generatedFrom": {
+    "workload": "Azure",
+    "apiVersion": "2021-05-01-preview",
+    "entityType": "diagnosticSettings",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "MarketplacePartnerId",
+      "reason": "Deferred",
+      "note": "Needs a partner solution from the Azure Marketplace in the tenant."
+    },
+    {
+      "name": "ServiceBusRuleId",
+      "reason": "Deferred",
+      "note": "The service only keeps this value for backwards compatibility."
+    }
+  ],
+  "description": "This resource configures a diagnostic setting that exports the activity log of an Azure subscription.",
+  "roles": {
+    "read": [
+      "Monitoring Reader"
+    ],
+    "update": [
+      "Monitoring Contributor"
+    ]
+  },
+  "permissions": {
+    "Azure Service Management": {
+      "delegated": {
+        "read": [
+          {
+            "name": "user_impersonation"
+          }
+        ],
+        "update": [
+          {
+            "name": "user_impersonation"
+          }
+        ]
+      },
+      "application": {
+        "read": [],
+        "update": []
+      }
+    }
+  },
+  "requiredModules": [
+    "Az.Accounts"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov",
+    "USGovDoD"
+  ],
+  "mode": "Data",
+  "commands": [
+    {
+      "module": "Az.Accounts",
+      "cmdlets": [
+        "Connect-AzAccount",
+        "Invoke-AzRestMethod",
+        "Register-AzModule"
+      ]
+    }
+  ]
+}

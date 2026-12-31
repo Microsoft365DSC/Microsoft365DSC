@@ -230,6 +230,8 @@
   * Fixed an issue where a subscription was not found by `Id`.
   * Fixed an issue where a subscription was disabled when `Status` was not specified.
   * Fixed an issue where only the subscriptions of the last billing profile were exported.
+* AzureSubscriptionDiagnosticSettings
+  * Initial release.
 * AzureVerifiedIdFaceCheck
   * Added the missing permission `VerifiableCredential.Authority.Read`.
 * DefenderCustomDetectionRule
