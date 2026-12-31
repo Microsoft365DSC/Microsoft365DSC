@@ -6639,6 +6639,96 @@ function Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValuePresen
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/groupPolicyConfigurations/$($GroupPolicyConfigurationId)/definitionValues/$($GroupPolicyDefinitionValueId)/presentationValues" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaDeviceManagementHardwareConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $HardwareConfigurationId,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('HardwareConfigurationId') -and [System.String]::IsNullOrEmpty($HardwareConfigurationId)) { Write-Error -Message "Cannot bind argument to parameter 'HardwareConfigurationId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('HardwareConfigurationId') -and -not [System.String]::IsNullOrEmpty($HardwareConfigurationId)) { "/beta/deviceManagement/hardwareConfigurations/$($HardwareConfigurationId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/deviceManagement/hardwareConfigurations" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaDeviceManagementImportedDeviceIdentity
 {
     [CmdletBinding()]
@@ -26381,6 +26471,86 @@ function New-MgBetaDeviceManagementGroupPolicyConfiguration
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/groupPolicyConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaDeviceManagementHardwareConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $ConfigurationFileContent,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $FileName,
+
+        [Parameter()]
+        [System.String]
+        $HardwareConfigurationFormat,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PerDevicePasswordDisabled,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/hardwareConfigurations" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaDeviceManagementIntuneBrandingProfile
 {
     [CmdletBinding()]
@@ -39761,6 +39931,55 @@ function Remove-MgBetaDeviceManagementGroupPolicyConfiguration
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/groupPolicyConfigurations/$($GroupPolicyConfigurationId)" -ErrorAction $ErrorActionPreference
 }
 
+function Remove-MgBetaDeviceManagementHardwareConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $HardwareConfigurationId,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('HardwareConfigurationId') -and [System.String]::IsNullOrEmpty($HardwareConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'HardwareConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/hardwareConfigurations/$($HardwareConfigurationId)" -ErrorAction $ErrorActionPreference
+}
+
 function Remove-MgBetaDeviceManagementImportedDeviceIdentity
 {
     [CmdletBinding()]
@@ -52057,6 +52276,91 @@ function Update-MgBetaDeviceManagementGroupPolicyConfiguration
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/groupPolicyConfigurations/$($GroupPolicyConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('GroupPolicyConfigurationId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaDeviceManagementHardwareConfiguration
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $HardwareConfigurationId,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $ConfigurationFileContent,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $FileName,
+
+        [Parameter()]
+        [System.String]
+        $HardwareConfigurationFormat,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PerDevicePasswordDisabled,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('HardwareConfigurationId') -and [System.String]::IsNullOrEmpty($HardwareConfigurationId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'HardwareConfigurationId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/deviceManagement/hardwareConfigurations/$($HardwareConfigurationId)" -Method 'PATCH' -ExtraExcludeParams @('HardwareConfigurationId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaDeviceManagementIntuneBrandingProfile
 {
     [CmdletBinding()]
@@ -63129,6 +63433,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValue',
     'Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValueDefinition',
     'Get-MgBetaDeviceManagementGroupPolicyConfigurationDefinitionValuePresentationValue',
+    'Get-MgBetaDeviceManagementHardwareConfiguration',
     'Get-MgBetaDeviceManagementImportedDeviceIdentity',
     'Get-MgBetaDeviceManagementIntuneBrandingProfile',
     'Get-MgBetaDeviceManagementIntuneBrandingProfileAssignment',
@@ -63339,6 +63644,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaDeviceManagementDeviceHealthScript',
     'New-MgBetaDeviceManagementDeviceShellScript',
     'New-MgBetaDeviceManagementGroupPolicyConfiguration',
+    'New-MgBetaDeviceManagementHardwareConfiguration',
     'New-MgBetaDeviceManagementIntuneBrandingProfile',
     'New-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'New-MgBetaDeviceManagementMobileThreatDefenseConnector',
@@ -63485,6 +63791,7 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaDeviceManagementDeviceHealthScript',
     'Remove-MgBetaDeviceManagementDeviceShellScript',
     'Remove-MgBetaDeviceManagementGroupPolicyConfiguration',
+    'Remove-MgBetaDeviceManagementHardwareConfiguration',
     'Remove-MgBetaDeviceManagementImportedDeviceIdentity',
     'Remove-MgBetaDeviceManagementIntuneBrandingProfile',
     'Remove-MgBetaDeviceManagementManagedDeviceCleanupRule',
@@ -63636,6 +63943,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaDeviceManagementDeviceHealthScript',
     'Update-MgBetaDeviceManagementDeviceShellScript',
     'Update-MgBetaDeviceManagementGroupPolicyConfiguration',
+    'Update-MgBetaDeviceManagementHardwareConfiguration',
     'Update-MgBetaDeviceManagementIntuneBrandingProfile',
     'Update-MgBetaDeviceManagementManagedDeviceCleanupRule',
     'Update-MgBetaDeviceManagementMobileThreatDefenseConnector',

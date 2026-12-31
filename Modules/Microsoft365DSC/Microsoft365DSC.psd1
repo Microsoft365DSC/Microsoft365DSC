@@ -402,6 +402,7 @@
     'IntuneDeviceComplianceScriptLinux',
     'IntuneDeviceComplianceScriptWindows10',
     'IntuneDeviceConfigurationAdministrativeTemplatePolicyWindows10',
+    'IntuneDeviceConfigurationBiosPolicyWindows10',
     'IntuneDeviceConfigurationCustomAttributeMacOS',
     'IntuneDeviceConfigurationCustomPolicyiOS',
     'IntuneDeviceConfigurationCustomPolicyMacOS',
