@@ -358,48 +358,11 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCIntuneResourceBase
             $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
         }
 
-        $notificationTemplates = Get-MgBetaDeviceManagementNotificationMessageTemplate -All | Where-Object -FilterScript {
-            $_.Id -ne '8ca486fc-bee8-4ef2-983b-21e8908d11b8' # Exclude the second, unused default template
-        }
-        $complexScheduledActionsForRule = @(
-            @{
-                ruleName                      = 'PasswordRequired'
-                scheduledActionConfigurations = @()
-            }
-        )
-        foreach ($scheduledAction in $boundParameters.ScheduledActionsForRule)
+        $scheduledActions = @()
+        if ($this.Ensure -eq 'Present')
         {
-            $actionConfiguration = @{
-                actionType       = $scheduledAction.ActionType
-                gracePeriodHours = $scheduledAction.GracePeriodHours
-            }
-
-            $ccList = @()
-            if ($null -ne $scheduledAction.NotificationMessageCCList)
-            {
-                foreach ($group in $scheduledAction.NotificationMessageCCList)
-                {
-                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
-                    if ($null -ne $groupId)
-                    {
-                        $ccList += $groupId
-                    }
-                }
-            }
-            $actionConfiguration.notificationMessageCCList = $ccList
-
-            $template = [System.Guid]::Empty
-            if (-not [string]::IsNullOrEmpty($scheduledAction.NotificationTemplateId))
-            {
-                $template = $notificationTemplates | Where-Object -FilterScript { $_.DisplayName -eq $scheduledAction.NotificationTemplateId }
-                if ($null -eq $template)
-                {
-                    throw "The referenced Intune Notification Template with DisplayName {$($scheduledAction.NotificationTemplateId)} was not found"
-                }
-                $template = $template.Id
-            }
-            $actionConfiguration.notificationTemplateId = [string]$template
-            $complexScheduledActionsForRule[0].scheduledActionConfigurations += $actionConfiguration
+            $scheduledActions = ConvertTo-M365DSCIntuneScheduledAction -ScheduledActions $boundParameters.ScheduledActionsForRule `
+                -AddBlockAction:(-not $boundParameters.ContainsKey('ScheduledActionsForRule'))
         }
         $boundParameters.Remove('ScheduledActionsForRule') | Out-Null
 
@@ -411,7 +374,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCIntuneResourceBase
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.androidWorkProfileCompliancePolicy')
-            $createParameters.Add('scheduledActionsForRule', $complexScheduledActionsForRule)
+            $createParameters.Add('scheduledActionsForRule', $scheduledActions)
             $policy = New-MgBetaDeviceManagementDeviceCompliancePolicy -BodyParameter $createParameters
 
             #region Assignments
@@ -433,9 +396,12 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCIntuneResourceBase
             Update-MgBetaDeviceManagementDeviceCompliancePolicy -BodyParameter $updateParameters `
                 -DeviceCompliancePolicyId $currentDeviceAndroidPolicy.Id
 
-            Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule `
-                -DeviceCompliancePolicyId $currentDeviceAndroidPolicy.Id `
-                -DeviceComplianceScheduledActionForRules $complexScheduledActionsForRule
+            if ($this.GetBoundParameters().ContainsKey('ScheduledActionsForRule'))
+            {
+                Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule `
+                    -DeviceCompliancePolicyId $currentDeviceAndroidPolicy.Id `
+                    -DeviceComplianceScheduledActionForRules $scheduledActions
+            }
 
             #region Assignments
             if ($this.GetBoundParameters().ContainsKey('Assignments'))

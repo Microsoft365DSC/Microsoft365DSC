@@ -415,59 +415,12 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
             $boundParameters.Add('DeviceCompliancePolicyScript', $script)
         }
 
-        $notificationTemplates = Get-MgBetaDeviceManagementNotificationMessageTemplate -All | Where-Object -FilterScript {
-            $_.Id -ne '8ca486fc-bee8-4ef2-983b-21e8908d11b8' # Exclude the second, unused default template
-        }
-        $complexScheduledActionsForRule = @(
-            @{
-                ruleName                      = 'PasswordRequired'
-                scheduledActionConfigurations = @()
-            }
-        )
-        foreach ($scheduledAction in $boundParameters.ScheduledActionsForRule)
+        $scheduledActions = @()
+        if ($this.Ensure -eq 'Present')
         {
-            $actionConfiguration = @{
-                actionType       = $scheduledAction.ActionType
-                gracePeriodHours = $scheduledAction.GracePeriodHours
-            }
-
-            $ccList = @()
-            if ($null -ne $scheduledAction.NotificationMessageCCList)
-            {
-                foreach ($group in $scheduledAction.NotificationMessageCCList)
-                {
-                    $groupId = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $group
-                    if ($null -ne $groupId)
-                    {
-                        $ccList += $groupId
-                    }
-                }
-            }
-            $actionConfiguration.notificationMessageCCList = $ccList
-
-            $template = [System.Guid]::Empty
-            if (-not [string]::IsNullOrEmpty($scheduledAction.NotificationTemplate))
-            {
-                $template = $notificationTemplates | Where-Object -FilterScript { $_.DisplayName -eq $scheduledAction.NotificationTemplate }
-                if ($null -eq $template)
-                {
-                    throw "The referenced Intune Notification Template with DisplayName {$($scheduledAction.NotificationTemplate)} was not found"
-                }
-                $template = $template.Id
-            }
-            $actionConfiguration.notificationTemplateId = [string]$template
-            $complexScheduledActionsForRule[0].scheduledActionConfigurations += $actionConfiguration
+            $scheduledActions = ConvertTo-M365DSCIntuneScheduledAction -ScheduledActions $boundParameters.ScheduledActionsForRule -AddBlockAction
         }
         $boundParameters.Remove('ScheduledActionsForRule') | Out-Null
-
-        if (@($complexScheduledActionsForRule[0].scheduledActionConfigurations |
-                    Where-Object -FilterScript { $_.actionType -eq 'block' }).Count -eq 0)
-        {
-            $complexScheduledActionsForRule[0].scheduledActionConfigurations += @{
-                actionType       = 'block'
-                gracePeriodHours = 0
-            }
-        }
 
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters
 
@@ -477,7 +430,7 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
             $createParameters = $boundParameters
             $createParameters.Remove('Assignments') | Out-Null
             $createParameters.Add('@odata.type', '#microsoft.graph.windows10CompliancePolicy')
-            $createParameters.Add('scheduledActionsForRule', $complexScheduledActionsForRule)
+            $createParameters.Add('scheduledActionsForRule', $scheduledActions)
             $policy = New-MgBetaDeviceManagementDeviceCompliancePolicy -BodyParameter $createParameters
 
             if ($policy.Id)
@@ -497,9 +450,12 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
             Update-MgBetaDeviceManagementDeviceCompliancePolicy -BodyParameter $updateParameters `
                 -DeviceCompliancePolicyId $currentDeviceWindows10Policy.Id
 
-            Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule `
-                -DeviceCompliancePolicyId $currentDeviceWindows10Policy.Id `
-                -DeviceComplianceScheduledActionForRules $complexScheduledActionsForRule
+            if ($this.GetBoundParameters().ContainsKey('ScheduledActionsForRule'))
+            {
+                Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule `
+                    -DeviceCompliancePolicyId $currentDeviceWindows10Policy.Id `
+                    -DeviceComplianceScheduledActionForRules $scheduledActions
+            }
 
             if ($this.GetBoundParameters().ContainsKey('Assignments'))
             {
