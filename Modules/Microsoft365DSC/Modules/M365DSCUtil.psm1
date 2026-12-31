@@ -228,6 +228,303 @@ function Get-M365DSCArrayFromProperty
 
 <#
 .SYNOPSIS
+    Converts the locations of a Purview policy from the JSON text of the service.
+
+.DESCRIPTION
+    Groups are returned with their display name and users with their email address. An id is returned if the
+    configuration specifies the id.
+
+.PARAMETER PolicyLocations
+    Specifies the JSON text of the service.
+
+.PARAMETER DesiredLocations
+    Specifies the locations in the configuration.
+
+.OUTPUTS
+    System.Collections.Hashtable[]
+
+.EXAMPLE
+    PS> ConvertFrom-M365DSCPolicyLocation -PolicyLocations $policy.Locations -DesiredLocations $this.Locations
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertFrom-M365DSCPolicyLocation
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable[]])]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $PolicyLocations,
+
+        [Parameter()]
+        [System.Object[]]
+        $DesiredLocations
+    )
+
+    if ([System.String]::IsNullOrEmpty($PolicyLocations))
+    {
+        return $null
+    }
+
+    # Purview accepts and returns both values for Microsoft 365 Copilot.
+    $copilotLocations = @('Copilot.M365', '470f2276-e011-4e9d-a6ec-20768be3a4b0')
+    $desiredCopilotLocation = $DesiredLocations.Location | Where-Object -FilterScript { $_ -in $copilotLocations } | Select-Object -First 1
+    $desiredIdentities = @($DesiredLocations.Inclusions.Identity) + @($DesiredLocations.Exclusions.Identity)
+    $convertedLocations = @()
+    $serviceLocations = $PolicyLocations | ConvertFrom-Json
+    foreach ($policyLocation in $serviceLocations)
+    {
+        $convertedLocation = @{
+            Workload = $policyLocation.Workload
+            Location = $policyLocation.Location
+        }
+        if ($policyLocation.Location -in $copilotLocations -and $null -ne $desiredCopilotLocation)
+        {
+            $convertedLocation.Location = $desiredCopilotLocation
+        }
+        foreach ($propertyName in @('LocationSource', 'LocationType'))
+        {
+            if ($policyLocation.$propertyName -ne 'Unknown')
+            {
+                $convertedLocation.Add($propertyName, $policyLocation.$propertyName)
+            }
+        }
+        foreach ($scope in @('Inclusions', 'Exclusions'))
+        {
+            $members = @()
+            foreach ($member in $policyLocation.$scope)
+            {
+                $identity = $member.Name
+                if ($member.Identity -in $desiredIdentities)
+                {
+                    $identity = $member.Identity
+                }
+                elseif ($member.Type -eq 'Group')
+                {
+                    $identity = $member.DisplayName
+                }
+                $members += @{
+                    Type     = $member.Type
+                    Identity = $identity
+                }
+            }
+            $convertedLocation.Add($scope, $members)
+        }
+        $convertedLocations += $convertedLocation
+    }
+
+    return , $convertedLocations
+}
+
+<#
+.SYNOPSIS
+    Converts the locations of a Purview policy to the JSON text of the service.
+
+.DESCRIPTION
+    A new policy receives all locations. An existing policy receives the users and groups to add and to remove,
+    because the update cmdlets do not accept a full list. Throws if none of the users and groups to include is found.
+
+.PARAMETER DesiredLocations
+    Specifies the locations in the configuration.
+
+.PARAMETER CurrentInstance
+    Specifies the current values of the policy.
+
+.PARAMETER PolicyName
+    Specifies the name of the policy for messages.
+
+.OUTPUTS
+    System.String
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCPolicyLocation -DesiredLocations $this.Locations -CurrentInstance $currentInstance -PolicyName $this.Name
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertTo-M365DSCPolicyLocation
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter()]
+        [System.Object[]]
+        $DesiredLocations,
+
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $CurrentInstance,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $PolicyName
+    )
+
+    $convertedLocations = @()
+    $desiredKeys = @()
+    foreach ($policyLocation in $DesiredLocations)
+    {
+        $desiredKeys += "$($policyLocation.Workload)|$($policyLocation.Location)"
+        $convertedLocation = @{
+            Workload = $policyLocation.Workload
+            Location = $policyLocation.Location
+        }
+        foreach ($propertyName in @('LocationSource', 'LocationType'))
+        {
+            if (-not [System.String]::IsNullOrEmpty($policyLocation.$propertyName))
+            {
+                $convertedLocation.Add($propertyName, $policyLocation.$propertyName)
+            }
+        }
+
+        $resolvedInclusions = Resolve-M365DSCPolicyLocationMember -Members $policyLocation.Inclusions -Scope 'Inclusions' -PolicyName $PolicyName
+        if ($policyLocation.Inclusions.Length -gt 0 -and $resolvedInclusions.Length -eq 0)
+        {
+            throw "None of the groups in Inclusions of the location {$($policyLocation.Location)} in the Purview policy {$PolicyName} was found."
+        }
+
+        if ($CurrentInstance.Ensure -eq 'Absent')
+        {
+            $convertedLocation.Add('Inclusions', $resolvedInclusions)
+            if ($policyLocation.Exclusions.Length -gt 0)
+            {
+                $convertedLocation.Add('Exclusions', (Resolve-M365DSCPolicyLocationMember -Members $policyLocation.Exclusions -Scope 'Exclusions' -PolicyName $PolicyName))
+            }
+            $convertedLocations += $convertedLocation
+            continue
+        }
+
+        $currentLocation = $CurrentInstance.Locations | Where-Object -FilterScript {
+            $_.Workload -eq $policyLocation.Workload -and $_.Location -eq $policyLocation.Location
+        }
+        foreach ($scope in @('Inclusions', 'Exclusions'))
+        {
+            $desiredMembers = @()
+            foreach ($member in $policyLocation.$scope)
+            {
+                $desiredMembers += "$($member.Type)|$($member.Identity)"
+            }
+            $toRemove = $currentLocation.$scope | Where-Object -FilterScript { "$($_.Type)|$($_.Identity)" -notin $desiredMembers }
+            if ($scope -eq 'Inclusions' -and $resolvedInclusions.Length -gt 0)
+            {
+                $convertedLocation.Add('AddInclusions', $resolvedInclusions)
+            }
+            elseif ($policyLocation.$scope.Length -gt 0)
+            {
+                $convertedLocation.Add("Add$scope", (Resolve-M365DSCPolicyLocationMember -Members $policyLocation.$scope -Scope $scope -PolicyName $PolicyName))
+            }
+            if ($null -ne $toRemove -and $null -ne $policyLocation.$scope)
+            {
+                $convertedLocation.Add("Remove$scope", (Resolve-M365DSCPolicyLocationMember -Members $toRemove -Scope $scope -PolicyName $PolicyName))
+            }
+        }
+        $convertedLocations += $convertedLocation
+    }
+
+    if ($CurrentInstance.Ensure -eq 'Present')
+    {
+        foreach ($currentLocation in $CurrentInstance.Locations)
+        {
+            if ("$($currentLocation.Workload)|$($currentLocation.Location)" -in $desiredKeys)
+            {
+                continue
+            }
+
+            $convertedLocation = @{
+                Workload         = $currentLocation.Workload
+                Location         = $currentLocation.Location
+                RemoveInclusions = Resolve-M365DSCPolicyLocationMember -Members $currentLocation.Inclusions -Scope 'Inclusions' -PolicyName $PolicyName
+            }
+            if ($currentLocation.Exclusions.Length -gt 0)
+            {
+                $convertedLocation.Add('RemoveExclusions', (Resolve-M365DSCPolicyLocationMember -Members $currentLocation.Exclusions -Scope 'Exclusions' -PolicyName $PolicyName))
+            }
+            $convertedLocations += $convertedLocation
+        }
+    }
+
+    return ConvertTo-Json -InputObject $convertedLocations -Depth 5 -Compress
+}
+
+<#
+.SYNOPSIS
+    Replaces the display names of groups in a location of a Purview policy with their ids.
+
+.DESCRIPTION
+    A group that is not found is skipped with a warning. In an exclusion, the function throws.
+
+.PARAMETER Members
+    Specifies the users and groups.
+
+.PARAMETER Scope
+    Specifies whether the members are inclusions or exclusions.
+
+.PARAMETER PolicyName
+    Specifies the name of the policy for messages.
+
+.OUTPUTS
+    System.Collections.Hashtable[]
+
+.EXAMPLE
+    PS> Resolve-M365DSCPolicyLocationMember -Members $location.Inclusions -Scope 'Inclusions' -PolicyName $this.Name
+
+.FUNCTIONALITY
+    Internal
+#>
+function Resolve-M365DSCPolicyLocationMember
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable[]])]
+    param
+    (
+        [Parameter()]
+        [System.Object[]]
+        $Members,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('Inclusions', 'Exclusions')]
+        [System.String]
+        $Scope,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $PolicyName
+    )
+
+    $resolvedMembers = @()
+    foreach ($member in $Members)
+    {
+        $identity = $member.Identity
+        $isId = [System.Guid]::TryParse($identity, [ref] [System.Guid]::Empty)
+        if ($member.Type -eq 'Group' -and -not $isId)
+        {
+            $identity = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $member.Identity
+            if ([System.String]::IsNullOrEmpty($identity))
+            {
+                $message = "Group {$($member.Identity)} in $Scope of the Purview policy {$PolicyName} was not found."
+                if ($Scope -eq 'Exclusions')
+                {
+                    throw $message
+                }
+                Write-Warning -Message $message
+                continue
+            }
+        }
+        $resolvedMembers += @{
+            Type     = $member.Type
+            Identity = $identity
+        }
+    }
+
+    return , $resolvedMembers
+}
+
+<#
+.SYNOPSIS
     Replaces location parameters with the parameters that add and remove the differences.
 
 .DESCRIPTION
@@ -1815,8 +2112,10 @@ Export-ModuleMember -Function @(
     'Add-M365DSCDeltaParameter',
     'Confirm-ImportedCmdletIsAvailable',
     'ConvertFrom-M365DSCCustomSecurityAttributeBody',
+    'ConvertFrom-M365DSCPolicyLocation',
     'ConvertTo-M365DSCContainsSensitiveInformation',
     'ConvertTo-M365DSCCustomSecurityAttributeBody',
+    'ConvertTo-M365DSCPolicyLocation',
     'Get-M365DSCCrossTenantSetting',
     'Get-M365DSCRecipientAddress',
     'Get-M365DSCArrayFromProperty',

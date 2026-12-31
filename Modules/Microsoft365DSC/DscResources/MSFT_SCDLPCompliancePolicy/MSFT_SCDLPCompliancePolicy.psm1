@@ -234,7 +234,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 ThirdPartyAppDlpLocation              = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocation.Name -ElementType ([System.String])
                 ThirdPartyAppDlpLocationException     = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocationException.Name -ElementType ([System.String])
                 EnforcementPlanes                     = $PolicyObject.EnforcementPlanes
-                Locations                             = $this.ConvertFromPolicyLocations($PolicyObject.Locations)
+                Locations                             = ConvertFrom-M365DSCPolicyLocation -PolicyLocations $PolicyObject.Locations -DesiredLocations $this.Locations
                 PolicyRBACScopes                      = $policyRBACScopesValue
             }
 
@@ -304,7 +304,7 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 
         if ($this.Locations.Length -gt 0)
         {
-            $boundParameters.Locations = $this.ConvertToPolicyLocations($CurrentPolicy)
+            $boundParameters.Locations = ConvertTo-M365DSCPolicyLocation -DesiredLocations $this.Locations -CurrentInstance $CurrentPolicy -PolicyName $this.Name
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentPolicy.Ensure -eq 'Absent')
@@ -393,111 +393,6 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
         return Get-DLPCompliancePolicy -ErrorAction Stop | Where-Object -Property Mode -NE 'PendingDeletion'
     }
 
-    hidden [System.Object[]] ConvertFromPolicyLocations([System.String] $PolicyLocations)
-    {
-        if ([System.String]::IsNullOrEmpty($PolicyLocations))
-        {
-            return $null
-        }
-
-        $values = @()
-        foreach ($policyLocation in ($PolicyLocations | ConvertFrom-Json))
-        {
-            $value = @{
-                Workload = $policyLocation.Workload
-                Location = $policyLocation.Location
-            }
-            foreach ($scope in @('Inclusions', 'Exclusions'))
-            {
-                $members = @()
-                foreach ($member in $policyLocation.$scope)
-                {
-                    $identity = $member.Name
-                    if ($member.Type -eq 'Group')
-                    {
-                        $identity = $member.DisplayName
-                    }
-                    $members += @{
-                        Type     = $member.Type
-                        Identity = $identity
-                    }
-                }
-                $value.Add($scope, $members)
-            }
-            $values += $value
-        }
-
-        return $values
-    }
-
-    hidden [System.String] ConvertToPolicyLocations([System.Collections.Hashtable] $CurrentPolicy)
-    {
-        $values = @()
-        foreach ($policyLocation in $this.Locations)
-        {
-            $value = @{
-                Workload = $policyLocation.Workload
-                Location = $policyLocation.Location
-            }
-
-            if ($CurrentPolicy.Ensure -eq 'Absent')
-            {
-                $value.Add('Inclusions', @($this.ResolveLocationMembers($policyLocation.Inclusions)))
-                if ($policyLocation.Exclusions.Length -gt 0)
-                {
-                    $value.Add('Exclusions', @($this.ResolveLocationMembers($policyLocation.Exclusions)))
-                }
-                $values += $value
-                continue
-            }
-
-            $currentLocation = $CurrentPolicy.Locations | Where-Object -Property Location -EQ $policyLocation.Location
-            foreach ($scope in @('Inclusions', 'Exclusions'))
-            {
-                $desiredKeys = @()
-                foreach ($member in $policyLocation.$scope)
-                {
-                    $desiredKeys += "$($member.Type)|$($member.Identity)"
-                }
-                $toRemove = $currentLocation.$scope | Where-Object -FilterScript { "$($_.Type)|$($_.Identity)" -notin $desiredKeys }
-                if ($policyLocation.$scope.Length -gt 0)
-                {
-                    $value.Add("Add$scope", @($this.ResolveLocationMembers($policyLocation.$scope)))
-                }
-                if ($null -ne $toRemove -and $null -ne $policyLocation.$scope)
-                {
-                    $value.Add("Remove$scope", @($this.ResolveLocationMembers($toRemove)))
-                }
-            }
-            $values += $value
-        }
-
-        return ConvertTo-Json -InputObject $values -Depth 5 -Compress
-    }
-
-    hidden [System.Object[]] ResolveLocationMembers([System.Object[]] $Members)
-    {
-        $values = @()
-        foreach ($member in $Members)
-        {
-            $identity = $member.Identity
-            if ($member.Type -eq 'Group')
-            {
-                $identity = Get-M365DSCGroupIdByDisplayName -GroupDisplayName $member.Identity
-                if ($null -eq $identity)
-                {
-                    throw "Failed to find group with display name '$($member.Identity)' to add to Locations. Ensure the group exists and the display name is correct."
-                }
-            }
-            $values += @{
-                Type     = $member.Type
-                Identity = $identity
-            }
-        }
-
-        return $values
-    }
-
     # Returns one property of the members, which the cmdlet returns as JSON.
     hidden [System.String[]] GetMemberValues([System.Object[]] $Members, [System.String] $PropertyName)
     {
@@ -514,8 +409,17 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
 class MSFT_SCDLPPolicyLocation
 {
     [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Where the DLP policy applies. For Microsoft 365 Copilot, use the value Copilot.M365.')]
+    [System.ComponentModel.Description('Where the DLP policy applies. For Microsoft 365 Copilot, use the value Copilot.M365. For an application in Entra ID, use its application id.')]
     [System.String] $Location
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The source of the location, for example Entra for an application in Entra ID. Not used for Microsoft 365 Copilot.')]
+    [System.String] $LocationSource
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The type of the location. Use Individual for an application and Group for an application group. Not used for Microsoft 365 Copilot.')]
+    [ValidateSet('Individual', 'Group')]
+    [System.String] $LocationType
 
     [DscProperty(Mandatory)]
     [System.ComponentModel.Description('What the DLP policy applies to. Use the value Applications.')]

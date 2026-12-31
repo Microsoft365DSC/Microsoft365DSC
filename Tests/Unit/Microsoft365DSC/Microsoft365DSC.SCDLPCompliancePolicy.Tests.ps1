@@ -289,6 +289,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $location = $Locations | ConvertFrom-Json
                     $location.Inclusions.Identity -eq '19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc' -and $location.Exclusions.Identity -eq 'john.smith@contoso.com' -and $ErrorAction -eq 'Stop'
                 }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgGroup -MockWith {
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*None of the groups in Inclusions*'
             }
 
             It 'Should return true from the Test method when the members match' {
@@ -296,7 +300,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Name              = 'CopilotPolicy'
                         EnforcementPlanes = @('CopilotExperiences')
-                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"Group","Identity":"19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc","DisplayName":"Contoso Group","Name":"group@contoso.com"}],"Exclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"John Smith","Name":"john.smith@contoso.com"}]}]'
+                        Locations         = '[{"Workload":"Applications","Location":"470f2276-e011-4e9d-a6ec-20768be3a4b0","Inclusions":[{"Type":"Group","Identity":"19ee4a27-a2cb-4f70-8eb1-1dfc572d6ffc","DisplayName":"Contoso Group","Name":"group@contoso.com"}],"Exclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"John Smith","Name":"john.smith@contoso.com"}]}]'
                     }
                 }
                 (New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams).Test() | Should -Be $true
@@ -318,18 +322,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Name              = 'CopilotPolicy'
                         EnforcementPlanes = @('CopilotExperiences')
-                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"Jane Doe","Name":"jane.doe@contoso.com"}]}]'
+                        Locations         = '[{"Workload":"Applications","Location":"Copilot.M365","Inclusions":[{"Type":"IndividualResource","Identity":"8866f85b-ad8c-472a-abcb-4d90ce655daa","DisplayName":"Jane Doe","Name":"jane.doe@contoso.com"}]},{"Workload":"Applications","Location":"5d014bc3-279d-4cf9-ad38-c903c300b13d","LocationSource":"Entra","LocationType":"Individual","Inclusions":[{"Type":"Tenant","Identity":"All","DisplayName":"All","Name":"All"}]}]'
                     }
                 }
                 $instance = New-M365DSCResourceInstance -ResourceName 'SCDLPCompliancePolicy' -Property $testParams
+                $instance.Get().Locations[1].LocationSource | Should -Be 'Entra'
                 $instance.Test() | Should -Be $false
                 $instance.Set()
                 Should -Invoke -CommandName Set-DLPCompliancePolicy -Exactly 1 -ParameterFilter {
                     $location = $Locations | ConvertFrom-Json
                     $location.AddInclusions.Type -eq 'Group' -and
-                    $location.RemoveInclusions.Identity -eq 'jane.doe@contoso.com' -and
+                    $location[0].RemoveInclusions.Identity -eq 'jane.doe@contoso.com' -and
+                    $location[1].Location -eq '5d014bc3-279d-4cf9-ad38-c903c300b13d' -and
+                    $location[1].RemoveInclusions.Identity -eq 'All' -and
                     $location.AddExclusions.Identity -eq 'john.smith@contoso.com' -and
-                    $null -eq $location.RemoveExclusions
+                    $null -eq $location[0].RemoveExclusions
                 }
             }
         }
