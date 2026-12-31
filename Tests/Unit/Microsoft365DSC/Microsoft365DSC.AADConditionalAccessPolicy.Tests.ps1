@@ -276,6 +276,80 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Continuous access evaluation as the only session control' -Fixture {
+            BeforeEach {
+                $testParams = @{
+                    DisplayName                    = 'Block outside trusted locations'
+                    Credential                     = $Credscredential
+                    Ensure                         = 'Present'
+                    State                          = 'enabled'
+                    IncludeApplications            = @('All')
+                    IncludeUsers                   = @('All')
+                    IncludeLocations               = @('All')
+                    ExcludeLocations               = @('AllTrusted')
+                    GrantControlOperator           = 'OR'
+                    BuiltInControls                = @('block')
+                    ContinuousAccessEvaluationMode = 'strictLocation'
+                }
+                $Script:locationPolicy = @{
+                    Id            = 'LocationPolicy'
+                    DisplayName   = $testParams.DisplayName
+                    State         = 'enabled'
+                    Conditions    = @{
+                        Applications = @{ IncludeApplications = @('All') }
+                        Users        = @{ IncludeUsers = @('All') }
+                        Locations    = @{ IncludeLocations = @('All'); ExcludeLocations = @('AllTrusted') }
+                    }
+                    GrantControls = @{ Operator = 'OR'; BuiltInControls = @('block') }
+                }
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return $Script:locationPolicy
+                }
+            }
+
+            It 'Should include strict location enforcement when creating the policy' {
+                $Script:locationPolicy = $null
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $BodyParameter.grantControls.builtInControls -contains 'block' -and
+                    $BodyParameter.sessionControls.continuousAccessEvaluation.mode -ceq 'strictLocation'
+                }
+            }
+
+            It 'Should update the missing session control and detect when the policy matches' {
+                $resource = New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams
+                $resource.Test() | Should -BeFalse
+                $Global:AllDrifts.DriftInfo.PropertyName | Should -Be 'ContinuousAccessEvaluationMode'
+                $resource.Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $BodyParameter.sessionControls.continuousAccessEvaluation.mode -ceq 'strictLocation'
+                }
+                $Script:locationPolicy.SessionControls = @{ ContinuousAccessEvaluation = @{ Mode = 'strictLocation' } }
+                $resource.Test() | Should -BeTrue
+            }
+
+            It 'Should omit sessionControls when no session control is configured' {
+                $testParams.Remove('ContinuousAccessEvaluationMode')
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    -not $BodyParameter.ContainsKey('sessionControls')
+                }
+            }
+
+            It 'Should create a policy that only disables continuous access evaluation' {
+                $Script:locationPolicy = $null
+                $testParams.Remove('GrantControlOperator')
+                $testParams.Remove('BuiltInControls')
+                $testParams.Remove('IncludeLocations')
+                $testParams.Remove('ExcludeLocations')
+                $testParams.ContinuousAccessEvaluationMode = 'disabled'
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $BodyParameter.sessionControls.continuousAccessEvaluation.mode -ceq 'disabled'
+                }
+            }
+        }
+
         Context -Name 'Policy exists but is not in the Desired State' -Fixture {
             BeforeAll {
                 $testParams = @{

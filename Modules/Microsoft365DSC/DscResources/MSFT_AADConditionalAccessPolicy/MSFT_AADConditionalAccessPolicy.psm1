@@ -1530,6 +1530,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
             if ($this.GetBoundParameters().ContainsKey('ApplicationEnforcedRestrictionsIsEnabled') -or $this.GetBoundParameters().ContainsKey('CloudAppSecurityIsEnabled') `
                 -or $this.GetBoundParameters().ContainsKey('SignInFrequencyIsEnabled') -or $this.GetBoundParameters().ContainsKey('PersistentBrowserIsEnabled') `
+                -or $this.GetBoundParameters().ContainsKey('ContinuousAccessEvaluationMode') `
                 -or ($null -ne $this.DisableResilienceDefaultsIsEnabled) -or $this.GetBoundParameters().ContainsKey('SecureSignInSessionIsEnabled'))
             {
                 Write-Verbose -Message 'Set(): process session controls'

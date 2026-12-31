@@ -70,6 +70,8 @@
   * Fixed an issue where unknown entries in `AuthenticationContexts` were skipped.
   * Fixed an issue where an application was left out of `IncludeApplications` or
     `ExcludeApplications` when it could not be read.
+  * Fixed an issue where continuous access evaluation was not applied when it
+    was the only session control in a policy.
 * AADCrossTenantAccessPolicyConfigurationPartner
   * Fixed an issue where a group target listed after a user target was sent as that user.
   * Fixed an issue where outbound targets were returned as ids.
