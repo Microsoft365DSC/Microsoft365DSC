@@ -252,7 +252,7 @@ class AADFederationConfiguration : M365DSCResourceBase
         $uri = '/beta/directory/federationConfigurations/microsoft.graph.samlOrWsFedExternalDomainFederation'
         if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            $uri += "?`$filter=$($this.Filter)"
+            $uri += "?`$filter=$([System.Uri]::EscapeDataString($this.Filter))"
         }
 
         return (Invoke-M365DSCGraphRequest -Uri $uri -Method Get -All).value

@@ -272,12 +272,14 @@ class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCIntuneReso
 
     hidden [System.Object[]] GetExportInstances()
     {
-        $filterQuery = "?`$expand=assignments"
+        $complexFunctions = $null
         if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
-            $filterQuery += "&`$filter=$($this.Filter)"
+            Write-Warning -Message 'Microsoft Graph filter is not supported on this resource. Only best-effort filtering using startswith, endswith and contains is supported.'
+            $complexFunctions = Get-ComplexFunctionsFromFilterQuery -FilterQuery $this.Filter
         }
-        return (Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/deviceManagement/windowsQualityUpdatePolicies$filterQuery" -ErrorAction Stop).value
+        [array]$hotpatchProfiles = (Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/deviceManagement/windowsQualityUpdatePolicies?`$expand=assignments" -ErrorAction Stop).value
+        return Find-GraphDataUsingComplexFunctions -ComplexFunctions $complexFunctions -Policies $hotpatchProfiles
     }
 }
 

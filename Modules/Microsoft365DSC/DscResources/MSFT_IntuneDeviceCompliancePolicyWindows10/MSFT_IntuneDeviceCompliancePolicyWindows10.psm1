@@ -400,7 +400,8 @@ class IntuneDeviceCompliancePolicyWindows10 : M365DSCIntuneResourceBase
             $scriptName = $script.Displayname
             $scriptRulesContent = $script.RulesContent
 
-            $complianceScript = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=DisplayName eq '$($scriptName -replace "'", "''")'" -Method GET).value
+            $scriptFilter = [System.Uri]::EscapeDataString("DisplayName eq '$($scriptName -replace "'", "''")'")
+            $complianceScript = (Invoke-M365DSCGraphRequest -Uri "/beta/deviceManagement/deviceComplianceScripts?`$filter=$scriptFilter" -Method GET).value
             if ($complianceScript.Count -eq 0)
             {
                 throw "The referenced Intune Device Compliance Script with DisplayName {$scriptName} was not found"

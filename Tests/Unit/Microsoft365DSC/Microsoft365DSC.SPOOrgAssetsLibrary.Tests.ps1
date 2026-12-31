@@ -199,6 +199,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOOrgAssetsLibrary' -MethodName 'Export' -Parameters $testParams
                 $result | Should -BeLike '*https://contoso.sharepoint.com/sites/m365dsc/Branding*'
+                $result | Should -Match 'CdnType\s+= "Public"'
             }
         }
     }
