@@ -11807,6 +11807,100 @@ function Get-MgBetaIdentityApiConnector
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/apiConnectors" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityAuthenticationEventFlow
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and -not [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/authenticationEventsFlows" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityB2XUserFlow
 {
     [CmdletBinding()]
@@ -30379,6 +30473,265 @@ function New-MgBetaIdentityApiConnector
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/apiConnectors" -Method 'POST' -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaIdentityAuthenticationEventFlow
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Conditions,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Int32]
+        $Priority,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderByRef
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.String]
+        $OdataId,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAuthenticationMethodLoadStart/microsoft.graph.onAuthenticationMethodLoadStartExternalUsersSelfServiceSignUp/identityProviders/`$ref" -Method 'POST' -ExtraExcludeParams @('AuthenticationEventsFlowId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeByRef
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.String]
+        $OdataId,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAttributeCollection/microsoft.graph.onAttributeCollectionExternalUsersSelfServiceSignUp/attributes/`$ref" -Method 'POST' -ExtraExcludeParams @('AuthenticationEventsFlowId') -ErrorAction $ErrorActionPreference
+}
+
+function New-MgBetaIdentityAuthenticationEventFlowIncludeApplication
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $AppId,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/conditions/applications/includeApplications" -Method 'POST' -ExtraExcludeParams @('AuthenticationEventsFlowId') -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaIdentityB2XUserFlow
 {
     [CmdletBinding()]
@@ -41574,6 +41927,249 @@ function Remove-MgBetaIdentityApiConnector
 
     if ($PSBoundParameters.ContainsKey('IdentityApiConnectorId') -and [System.String]::IsNullOrEmpty($IdentityApiConnectorId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'IdentityApiConnectorId' because it is an empty string." -ErrorAction $guardAction; return }
     Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/apiConnectors/$($IdentityApiConnectorId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityAuthenticationEventFlow
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderBaseByRef
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.String]
+        $IdentityProviderBaseId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('IdentityProviderBaseId') -and [System.String]::IsNullOrEmpty($IdentityProviderBaseId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'IdentityProviderBaseId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAuthenticationMethodLoadStart/microsoft.graph.onAuthenticationMethodLoadStartExternalUsersSelfServiceSignUp/identityProviders/$($IdentityProviderBaseId)/`$ref" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeIdentityUserFlowAttributeByRef
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.String]
+        $IdentityUserFlowAttributeId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('IdentityUserFlowAttributeId') -and [System.String]::IsNullOrEmpty($IdentityUserFlowAttributeId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'IdentityUserFlowAttributeId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/microsoft.graph.externalUsersSelfServiceSignUpEventsFlow/onAttributeCollection/microsoft.graph.onAttributeCollectionExternalUsersSelfServiceSignUp/attributes/$($IdentityUserFlowAttributeId)/`$ref" -ErrorAction $ErrorActionPreference
+}
+
+function Remove-MgBetaIdentityAuthenticationEventFlowIncludeApplication
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationConditionApplicationAppId,
+
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $IfMatch,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    if ($PSBoundParameters.ContainsKey('AuthenticationConditionApplicationAppId') -and [System.String]::IsNullOrEmpty($AuthenticationConditionApplicationAppId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationConditionApplicationAppId' because it is an empty string." -ErrorAction $guardAction; return }
+    Invoke-M365DSCGraphShimDeleteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)/conditions/applications/includeApplications/$($AuthenticationConditionApplicationAppId)" -ErrorAction $ErrorActionPreference
 }
 
 function Remove-MgBetaIdentityB2XUserFlow
@@ -55100,6 +55696,83 @@ function Update-MgBetaIdentityApiConnector
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/apiConnectors/$($IdentityApiConnectorId)" -Method 'PATCH' -ExtraExcludeParams @('IdentityApiConnectorId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaIdentityAuthenticationEventFlow
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $AuthenticationEventsFlowId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Conditions,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Int32]
+        $Priority,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('AuthenticationEventsFlowId') -and [System.String]::IsNullOrEmpty($AuthenticationEventsFlowId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'AuthenticationEventsFlowId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/authenticationEventsFlows/$($AuthenticationEventsFlowId)" -Method 'PATCH' -ExtraExcludeParams @('AuthenticationEventsFlowId') -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaIdentityB2XUserFlowUserAttributeAssignment
 {
     [CmdletBinding()]
@@ -62511,6 +63184,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaGroupLifecyclePolicy',
     'Get-MgBetaGroupMember',
     'Get-MgBetaIdentityApiConnector',
+    'Get-MgBetaIdentityAuthenticationEventFlow',
     'Get-MgBetaIdentityB2XUserFlow',
     'Get-MgBetaIdentityB2XUserFlowApiConnectorConfiguration',
     'Get-MgBetaIdentityB2XUserFlowIdentityProvider',
@@ -62706,6 +63380,10 @@ Export-ModuleMember -Function @(
     'New-MgBetaGroup',
     'New-MgBetaGroupMemberByRef',
     'New-MgBetaIdentityApiConnector',
+    'New-MgBetaIdentityAuthenticationEventFlow',
+    'New-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderByRef',
+    'New-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeByRef',
+    'New-MgBetaIdentityAuthenticationEventFlowIncludeApplication',
     'New-MgBetaIdentityB2XUserFlow',
     'New-MgBetaIdentityB2XUserFlowIdentityProviderByRef',
     'New-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
@@ -62844,6 +63522,10 @@ Export-ModuleMember -Function @(
     'Remove-MgBetaGroupFromLifecyclePolicy',
     'Remove-MgBetaGroupMemberDirectoryObjectByRef',
     'Remove-MgBetaIdentityApiConnector',
+    'Remove-MgBetaIdentityAuthenticationEventFlow',
+    'Remove-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderBaseByRef',
+    'Remove-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeIdentityUserFlowAttributeByRef',
+    'Remove-MgBetaIdentityAuthenticationEventFlowIncludeApplication',
     'Remove-MgBetaIdentityB2XUserFlow',
     'Remove-MgBetaIdentityB2XUserFlowIdentityProviderBaseByRef',
     'Remove-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
@@ -62986,6 +63668,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaExternalConnection',
     'Update-MgBetaGroup',
     'Update-MgBetaIdentityApiConnector',
+    'Update-MgBetaIdentityAuthenticationEventFlow',
     'Update-MgBetaIdentityB2XUserFlowUserAttributeAssignment',
     'Update-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Update-MgBetaIdentityConditionalAccessNamedLocation',

@@ -149,6 +149,9 @@
         Remove = '*'
         Export = @('Principal', 'RoleDefinition')
     }
+    AADExternalIdUserFlow = @{
+        Update = 'Applications'
+    }
     AADFeatureRolloutPolicy = @{
         Update = @('Feature', 'IsAppliedToOrganization')
     }

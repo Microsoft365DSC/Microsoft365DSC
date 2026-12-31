@@ -1,0 +1,143 @@
+{
+  "resourceName": "AADExternalIdUserFlow",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "authenticationEventsFlow",
+    "odataSubtype": "externalUsersSelfServiceSignUpEventsFlow",
+    "cmdletNoun": "MgBetaIdentityAuthenticationEventFlow",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "OnAttributeCollectionStart",
+      "reason": "NotConfigurable",
+      "note": "Microsoft Graph does not document an update of this event in a user flow."
+    },
+    {
+      "name": "OnAttributeCollectionSubmit",
+      "reason": "NotConfigurable",
+      "note": "Microsoft Graph does not document an update of this event in a user flow."
+    },
+    {
+      "name": "OnUserCreateStart",
+      "reason": "NotConfigurable",
+      "note": "External tenants only accept member as the type of a new user."
+    },
+    {
+      "name": "Priority",
+      "reason": "NotConfigurable",
+      "note": "Microsoft Graph only accepts the priority 500."
+    }
+  ],
+  "description": "This resource configures a user flow for sign-up and sign-in in an external tenant of Microsoft Entra External ID.",
+  "roles": {
+    "read": [
+      "External ID User Flow Administrator"
+    ],
+    "update": [
+      "External ID User Flow Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "EventListener.Read.All"
+          },
+          {
+            "name": "IdentityProvider.Read.All"
+          },
+          {
+            "name": "IdentityUserFlow.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "EventListener.ReadWrite.All"
+          },
+          {
+            "name": "IdentityProvider.Read.All"
+          },
+          {
+            "name": "IdentityUserFlow.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "EventListener.Read.All"
+          },
+          {
+            "name": "IdentityProvider.Read.All"
+          },
+          {
+            "name": "IdentityUserFlow.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "EventListener.ReadWrite.All"
+          },
+          {
+            "name": "IdentityProvider.Read.All"
+          },
+          {
+            "name": "IdentityUserFlow.Read.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Applications",
+    "Microsoft.Graph.Beta.Identity.SignIns"
+  ],
+  "supportedEnvironments": [
+    "Global"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaIdentityAuthenticationEventFlow",
+        "Get-MgBetaIdentityProvider",
+        "Get-MgBetaIdentityUserFlowAttribute",
+        "New-MgBetaIdentityAuthenticationEventFlow",
+        "New-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderByRef",
+        "New-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeByRef",
+        "New-MgBetaIdentityAuthenticationEventFlowIncludeApplication",
+        "Remove-MgBetaIdentityAuthenticationEventFlow",
+        "Remove-MgBetaIdentityAuthenticationEventFlowAsOnAuthenticationMethodLoadStartExternalUserSelfServiceSignUpIdentityProviderBaseByRef",
+        "Remove-MgBetaIdentityAuthenticationEventFlowAsOnGraphAPretributeCollectionExternalUserSelfServiceSignUpAttributeIdentityUserFlowAttributeByRef",
+        "Remove-MgBetaIdentityAuthenticationEventFlowIncludeApplication",
+        "Update-MgBetaIdentityAuthenticationEventFlow"
+      ]
+    }
+  ]
+}

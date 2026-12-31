@@ -5,6 +5,17 @@
         Wrap    = 'AuthenticationMethodConfigurations'
     }
     AADEntitlementManagementRoleAssignment = @{ Service = @{ PrincipalId = 'ContractPrincipal' } }
+    AADExternalIdUserFlow = @{
+        Value  = @{ IdentityProviders = 'ContractId' }
+        Always = 'Get-MgBetaIdentityProvider'
+        Map    = @{
+            Applications      = 'Conditions.Applications.IncludeApplications.AppId'
+            IdentityProviders = 'OnAuthenticationMethodLoadStart.IdentityProviders.Id'
+            IsSignUpAllowed   = 'OnInteractiveAuthFlowStart.IsSignUpAllowed'
+            PageDescription   = 'OnAttributeCollection.AttributeCollectionPage.Views.Description'
+            PageTitle         = 'OnAttributeCollection.AttributeCollectionPage.Views.Title'
+        }
+    }
     AADFeatureRolloutPolicy = @{ Skip = 'AppliesTo' }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }

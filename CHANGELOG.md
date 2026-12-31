@@ -91,6 +91,8 @@
   * Fixed an issue where the assignment of another catalog was returned or removed when `Id`
     was not specified.
   * Fixed an issue where `Principal` was missing for groups with a role in a catalog.
+* AADExternalIdUserFlow
+  * Initial release.
 * AADFeatureRolloutPolicy
   * Fixed an issue where the groups in `AppliesTo` were not added to a new policy.
   * Fixed an issue where an enabled policy could not be removed.
