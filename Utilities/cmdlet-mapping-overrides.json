@@ -123,6 +123,34 @@
       }
     ]
   },
+  "Get-MgBetaIdentityConditionalAccessSetting": {
+    "Reason": "The Graph SDK has no cmdlet for the Conditional Access settings, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "Policy.Read.ConditionalAccess"
+    ],
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/identity/conditionalAccess/settings",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "ExpandProperty", "Type": "System.String[]" },
+      { "Name": "Property", "Type": "System.String[]" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
   "Get-MgBetaPlaceAsBuilding": {
     "Reason": "Find-MgBetaGraphCommand reports /places/building, but the list needs the OData cast segment microsoft.graph.building and the endpoint rejects a cast on a single place.",
     "Variants": [
@@ -488,6 +516,37 @@
       { "Name": "Id", "Type": "System.String" },
       { "Name": "PerDevicePasswordDisabled", "Type": "System.Management.Automation.SwitchParameter" },
       { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Update-MgBetaIdentityConditionalAccessSetting": {
+    "Reason": "The Graph SDK has no cmdlet for the Conditional Access settings, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.Identity.SignIns",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "Policy.ReadWrite.ConditionalAccess"
+    ],
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/identity/conditionalAccess/settings",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "Exclusions", "Type": "System.Object" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "ModifiedDateTime", "Type": "System.DateTime" },
       { "Name": "ResponseHeadersVariable", "Type": "System.String" },
       { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
       { "Name": "Headers", "Type": "System.Collections.IDictionary" },

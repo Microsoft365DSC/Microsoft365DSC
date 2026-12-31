@@ -13239,6 +13239,54 @@ function Get-MgBetaIdentityConditionalAccessPolicy
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/conditionalAccess/policies" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityConditionalAccessSetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identity/conditionalAccess/settings" -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityCustomAuthenticationExtension
 {
     [CmdletBinding()]
@@ -58342,6 +58390,66 @@ function Update-MgBetaIdentityConditionalAccessPolicy
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/policies/$($ConditionalAccessPolicyId)" -Method 'PATCH' -ExtraExcludeParams @('ConditionalAccessPolicyId') -ErrorAction $ErrorActionPreference
 }
 
+function Update-MgBetaIdentityConditionalAccessSetting
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.Object]
+        $Exclusions,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.DateTime]
+        $ModifiedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identity/conditionalAccess/settings" -Method 'PATCH' -ErrorAction $ErrorActionPreference
+}
+
 function Update-MgBetaIdentityCustomAuthenticationExtension
 {
     [CmdletBinding()]
@@ -65432,6 +65540,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Get-MgBetaIdentityConditionalAccessNamedLocation',
     'Get-MgBetaIdentityConditionalAccessPolicy',
+    'Get-MgBetaIdentityConditionalAccessSetting',
     'Get-MgBetaIdentityCustomAuthenticationExtension',
     'Get-MgBetaIdentityGovernanceAccessReviewDefinition',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflow',
@@ -65932,6 +66041,7 @@ Export-ModuleMember -Function @(
     'Update-MgBetaIdentityConditionalAccessAuthenticationContextClassReference',
     'Update-MgBetaIdentityConditionalAccessNamedLocation',
     'Update-MgBetaIdentityConditionalAccessPolicy',
+    'Update-MgBetaIdentityConditionalAccessSetting',
     'Update-MgBetaIdentityCustomAuthenticationExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Update-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
