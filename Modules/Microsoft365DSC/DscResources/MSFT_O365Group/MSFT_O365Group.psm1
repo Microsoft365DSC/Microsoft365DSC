@@ -159,6 +159,8 @@ class O365Group : M365DSCResourceBase
             return
         }
 
+        $this.WarnResourceDeprecated("'AADGroup' and 'EXOGroupSettings'", '')
+
         Write-Verbose -Message "Setting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         Confirm-M365DSCDependencies
@@ -473,6 +475,8 @@ class O365Group : M365DSCResourceBase
 
     [bool] Test()
     {
+        $this.WarnResourceDeprecated("'AADGroup' and 'EXOGroupSettings'", '')
+
         return ([M365DSCResourceBase] $this).Test()
     }
 
@@ -482,6 +486,8 @@ class O365Group : M365DSCResourceBase
         {
             return [string] $this.InvokeInPowerShellCore('Export')
         }
+
+        $this.WarnResourceDeprecated("'AADGroup' and 'EXOGroupSettings'", '')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 

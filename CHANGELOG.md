@@ -404,6 +404,7 @@
     resource returns an error instead of using the first group.
   * Changed the export to only include Microsoft 365 groups. Security groups and
     distribution groups are exported by `AADGroup`.
+  * Deprecated resource. Replaced with `AADGroup` and `EXOGroupSettings`.
 * O365OrgSettings
   * Added properties `AllowPlannerMobilePushNotifications`, `IsPlannerAllowed`,
     `PlannerAllowRosterCreation`, `PlannerAllowTeamsChannelContainerAccess`,
