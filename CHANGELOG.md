@@ -334,6 +334,12 @@
 * IntuneDeviceConfigurationPolicyMacOS
   * Fixed an issue where `appleEventsAllowedReceivers` in `PrivacyAccessControls`
     was exported incorrectly.
+* IntuneDeviceConfigurationSCEPCertificatePolicyWindows10
+  * Fixed an issue where a policy without a root certificate could not be created,
+    updated or exported.
+* IntuneDeviceConfigurationWiredNetworkPolicyWindows10
+  * Fixed an issue where certificates with only a display name were not applied.
+  * Fixed an issue where certificates could not be removed from a policy.
 * IntuneDeviceEnrollmentLimitRestriction
   * Fixed an issue where an update without `Priority` sent an empty priority.
 * IntuneDeviceEnrollmentPlatformRestriction

@@ -264,16 +264,20 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
             }
             #endregion
 
-            $rootCertificateForClientValidation = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'rootCertificateForClientValidation')
-            $rootCertificatesForServerValidation = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'rootCertificatesForServerValidation')
-            $identityCertificateForClientAuthentication = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'identityCertificateForClientAuthentication')
+            $certificateParameters = @{
+                PolicyId  = $getValue.Id
+                ODataType = 'microsoft.graph.windowsWiredNetworkConfiguration'
+            }
+            $rootCertificateForClientValidation = Get-M365DSCIntuneCertificateReference @certificateParameters -Name 'rootCertificateForClientValidation'
+            $rootCertificatesForServerValidation = Get-M365DSCIntuneCertificateReference @certificateParameters -Name 'rootCertificatesForServerValidation'
+            $identityCertificateForClientAuthentication = Get-M365DSCIntuneCertificateReference @certificateParameters -Name 'identityCertificateForClientAuthentication'
 
             $secondaryIdentityCertificateForClientAuthentication = $null
             $secondaryRootCertificateForClientValidation = $null
             if (-not [System.String]::IsNullOrEmpty($enumSecondaryAuthenticationMethod))
             {
-                $secondaryIdentityCertificateForClientAuthentication = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'secondaryIdentityCertificateForClientAuthentication')
-                $secondaryRootCertificateForClientValidation = $this.GetDeviceConfigurationPolicyCertificate($getValue.Id, 'secondaryRootCertificateForClientValidation')
+                $secondaryIdentityCertificateForClientAuthentication = Get-M365DSCIntuneCertificateReference @certificateParameters -Name 'secondaryIdentityCertificateForClientAuthentication'
+                $secondaryRootCertificateForClientValidation = Get-M365DSCIntuneCertificateReference @certificateParameters -Name 'secondaryRootCertificateForClientValidation'
             }
 
             $applicabilityRules = Get-M365DSCIntuneApplicabilityRules -Policy $getValue
@@ -365,18 +369,33 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
             '#microsoft.graph.windows81TrustedRootCertificate'
             '#microsoft.graph.windows10PkcsCertificateProfile'
         )
-        $certificateTypes = [ordered]@{
+        $certificateTypes = @{
             identityCertificateForClientAuthentication          = $clientCertificateTypes
             secondaryIdentityCertificateForClientAuthentication = $clientCertificateTypes
             rootCertificateForClientValidation                  = $rootCertificateTypes
+            rootCertificatesForServerValidation                 = $rootCertificateTypes
             secondaryRootCertificateForClientValidation         = $rootCertificateTypes
         }
-        foreach ($certificateType in @('RootCertificatesForServerValidation') + $certificateTypes.Keys)
+        $certificateIds = @{}
+        foreach ($certificateName in $certificateTypes.Keys)
         {
-            foreach ($suffix in @('Id', 'DisplayName', 'Ids', 'DisplayNames'))
+            $idProperty = "$($certificateName)Id"
+            $displayNameProperty = "$($certificateName)DisplayName"
+            if ($certificateName -eq 'rootCertificatesForServerValidation')
             {
-                $boundParameters.Remove("$certificateType$suffix")
+                $idProperty = 'RootCertificatesForServerValidationIds'
+                $displayNameProperty = 'RootCertificatesForServerValidationDisplayNames'
             }
+
+            $isSpecified = $boundParameters.ContainsKey($idProperty) -or $boundParameters.ContainsKey($displayNameProperty)
+            if ($this.Ensure -eq 'Present' -and $isSpecified)
+            {
+                $certificateIds[$certificateName] = Resolve-M365DSCIntuneCertificateId -Certificate $boundParameters[$idProperty] `
+                    -DisplayName $boundParameters[$displayNameProperty] `
+                    -ODataType $certificateTypes[$certificateName]
+            }
+            $boundParameters.Remove($idProperty) | Out-Null
+            $boundParameters.Remove($displayNameProperty) | Out-Null
         }
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
@@ -387,27 +406,7 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
             $createParameters.Remove('Id') | Out-Null
 
             #region resource generator code
-            if ($this.RootCertificatesForServerValidationIds.Count -gt 0)
-            {
-                $rootCertificatesForServerValidation = @()
-                foreach ($certificateId in $this.GetRootCertificateIds())
-                {
-                    $rootCertificatesForServerValidation += "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-                }
-                $createParameters.Add('rootCertificatesForServerValidation@odata.bind', $rootCertificatesForServerValidation)
-            }
-
-            foreach ($certificateType in $certificateTypes.GetEnumerator())
-            {
-                $certificateId = $this."$($certificateType.Key)Id"
-                if (-not [System.String]::IsNullOrWhiteSpace($certificateId))
-                {
-                    $certificateId = $this.GetCertificateId($certificateId, $this."$($certificateType.Key)DisplayName", $certificateType.Value)
-                    $ref = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-                    $createParameters.Add("$($certificateType.Key)@odata.bind", $ref)
-                }
-            }
-
+            $createParameters += ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds $certificateIds
             $createParameters.Add('@odata.type', '#microsoft.graph.windowsWiredNetworkConfiguration')
             $policy = New-MgBetaDeviceManagementDeviceConfiguration -BodyParameter $createParameters
             $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
@@ -442,41 +441,12 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
             }
             #endregion
 
-            if ($null -ne $this.RootCertificatesForServerValidationIds -and $this.RootCertificatesForServerValidationIds.Count -gt 0 )
+            foreach ($certificateName in $certificateIds.Keys)
             {
-                $rootCertificatesForServerValidationChecked = $this.GetRootCertificateIds()
-                $compareResult = Compare-Object -ReferenceObject $currentInstance.RootCertificatesForServerValidationIds `
-                    -DifferenceObject $rootCertificatesForServerValidationChecked
-
-                [Array]$certsToAdd = ($compareResult | Where-Object { $_.SideIndicator -eq '=>' }).InputObject
-                [Array]$certsToRemove = ($compareResult | Where-Object { $_.SideIndicator -eq '<=' }).InputObject
-
-                if ($certsToAdd.Count -gt 0)
-                {
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $certsToAdd, 'rootCertificatesForServerValidation')
-                }
-
-                if ($certsToRemove.Count -gt 0)
-                {
-                    foreach ($certificateId in $certsToRemove)
-                    {
-                        $uri = "/beta/deviceManagement/deviceConfigurations('$($currentInstance.Id)')/microsoft.graph.windowsWiredNetworkConfiguration/rootCertificatesForServerValidation/$certificateId/`$ref"
-                        $reference = @{
-                            '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-                        }
-                        $null = Invoke-M365DSCGraphRequest -Method DELETE -Uri $uri -Body ($reference | ConvertTo-Json) -ErrorAction Stop 4>$null
-                    }
-                }
-            }
-
-            foreach ($certificateType in $certificateTypes.GetEnumerator())
-            {
-                $certificateId = $this."$($certificateType.Key)Id"
-                if (-not [System.String]::IsNullOrWhiteSpace($certificateId) -and $certificateId -ne $currentInstance."$($certificateType.Key)Id")
-                {
-                    $certificateId = $this.GetCertificateId($certificateId, $this."$($certificateType.Key)DisplayName", $certificateType.Value)
-                    $this.UpdateDeviceConfigurationPolicyCertificateId($currentInstance.Id, $certificateId, $certificateType.Key)
-                }
+                Update-M365DSCIntuneCertificateReference -PolicyId $currentInstance.Id `
+                    -ODataType 'microsoft.graph.windowsWiredNetworkConfiguration' `
+                    -Name $certificateName `
+                    -CertificateId $certificateIds[$certificateName]
             }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
@@ -511,101 +481,6 @@ class IntuneDeviceConfigurationWiredNetworkPolicyWindows10 : M365DSCIntuneResour
                 @{ Type = 'RemoveWhen'; Properties = @('SecondaryRootCertificateForClientValidationId'); When = @{ Property = 'SecondaryRootCertificateForClientValidationDisplayName'; HasKey = $true } }
             )
         }
-    }
-
-    hidden [System.String] GetCertificateId([System.String] $CertificateId, [System.String] $CertificateDisplayName, [System.String[]] $OdataTypes)
-    {
-        $Certificate = Get-MgBetaDeviceManagementDeviceConfiguration `
-            -DeviceConfigurationId $CertificateId `
-            -ErrorAction SilentlyContinue | `
-                Where-Object -FilterScript {
-                $_.'@odata.type' -in $OdataTypes
-            }
-
-        if ($null -eq $Certificate)
-        {
-            Write-Verbose -Message "Could not find certificate with Id {$CertificateId}, searching by display name {$CertificateDisplayName}"
-
-            $Certificate = Get-MgBetaDeviceManagementDeviceConfiguration -All `
-                -Filter "DisplayName eq '$($CertificateDisplayName -replace "'", "''")'" `
-                -ErrorAction SilentlyContinue | `
-                    Where-Object -FilterScript {
-                    $_.'@odata.type' -in $OdataTypes
-                }
-
-            if ($null -eq $Certificate)
-            {
-                throw "Could not find certificate with Id {$CertificateId} or display name {$CertificateDisplayName}"
-            }
-
-            $CertificateId = $Certificate.Id
-            Write-Verbose -Message "Found certificate with Id {$($CertificateId)} and DisplayName {$($Certificate.DisplayName)}"
-        }
-        else
-        {
-            Write-Verbose -Message "Found certificate with Id {$CertificateId}"
-        }
-
-        return $CertificateId
-    }
-
-    hidden [System.Object] GetDeviceConfigurationPolicyCertificate([System.String] $DeviceConfigurationPolicyId, [System.String] $CertificateName)
-    {
-        try
-        {
-            $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName"
-            $result = Invoke-M365DSCGraphRequest -Method Get -Uri $uri -ErrorAction Stop 4>$null
-
-            if ($result.value)
-            {
-                return $result.value
-            }
-
-            return $result
-        }
-        catch
-        {
-            return $null
-        }
-    }
-
-    hidden [void] UpdateDeviceConfigurationPolicyCertificateId([System.String] $DeviceConfigurationPolicyId, [System.String[]] $CertificateIds, [System.String] $CertificateName)
-    {
-        if ($CertificateName -eq 'rootCertificatesForServerValidation')
-        {
-            $method = 'POST'
-        }
-        else
-        {
-            $method = 'PUT'
-        }
-
-        foreach ($certificateId in $CertificateIds)
-        {
-            $ref = @{
-                '@odata.id' = "$((Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
-            }
-
-            $uri = "/beta/deviceManagement/deviceConfigurations('$DeviceConfigurationPolicyId')/microsoft.graph.windowsWiredNetworkConfiguration/$CertificateName/`$ref"
-            $null = Invoke-M365DSCGraphRequest -Method $method -Uri $uri -Body ($ref | ConvertTo-Json) -ErrorAction Stop 4>$null
-        }
-    }
-
-    hidden [System.String[]] GetRootCertificateIds()
-    {
-        $certificateIds = @()
-        for ($i = 0; $i -lt $this.RootCertificatesForServerValidationIds.Count; $i++)
-        {
-            $certificateName = $null
-            if ($i -lt $this.RootCertificatesForServerValidationDisplayNames.Count)
-            {
-                $certificateName = $this.RootCertificatesForServerValidationDisplayNames[$i]
-            }
-
-            $certificateIds += $this.GetCertificateId($this.RootCertificatesForServerValidationIds[$i], $certificateName, @('#microsoft.graph.windows81TrustedRootCertificate'))
-        }
-
-        return $certificateIds
     }
 }
 

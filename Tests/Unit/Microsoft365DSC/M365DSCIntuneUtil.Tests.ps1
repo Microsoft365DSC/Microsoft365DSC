@@ -780,8 +780,22 @@ Describe 'Intune certificate references' {
         Resolve-M365DSCIntuneCertificateId -Certificate $Script:PolicyId -ODataType $type | Should -Be 'known'
         Resolve-M365DSCIntuneCertificateId -Certificate "Contoso's Root" -ODataType $type | Should -Be 'known'
         Resolve-M365DSCIntuneCertificateId -Certificate '' -ODataType $type | Should -BeNullOrEmpty
+        Resolve-M365DSCIntuneCertificateId -Certificate ([System.Guid]::Empty) -DisplayName "Contoso's Root" -ODataType $type | Should -Be 'known'
+        Resolve-M365DSCIntuneCertificateId -Certificate $null -DisplayName "Contoso's Root" -ODataType $type | Should -Be 'known'
         { Resolve-M365DSCIntuneCertificateId -Certificate 'Missing' -ODataType $type } | Should -Throw -ExpectedMessage '*{Missing}*'
         { Resolve-M365DSCIntuneCertificateId -Certificate $Script:PolicyId -ODataType '#microsoft.graph.windows81SCEPCertificateProfile' } | Should -Throw
+    }
+
+    It 'Should bind a list and a single certificate and skip an empty single certificate' {
+        $bindings = ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds @{
+            rootCertificatesForServerValidation        = @('root1')
+            identityCertificateForClientAuthentication = @('identity1')
+            rootCertificateForClientValidation         = @()
+        }
+
+        $bindings.Count | Should -Be 2
+        , $bindings['rootCertificatesForServerValidation@odata.bind'] | Should -BeOfType [System.Array]
+        $bindings['identityCertificateForClientAuthentication@odata.bind'] | Should -BeLike "*deviceConfigurations('identity1')"
     }
 
     It 'Should add and remove certificates of a list' {

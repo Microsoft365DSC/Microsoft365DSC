@@ -2759,6 +2759,56 @@ function Get-M365DSCIntuneCertificateReference
 
 <#
 .SYNOPSIS
+    Returns the request properties that bind certificate profiles to a new Intune device configuration policy.
+
+.PARAMETER CertificateIds
+    Specifies the ids of the certificate profiles for each reference name.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCIntuneCertificateBinding -CertificateIds @{ rootCertificate = @($certificateId) }
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertTo-M365DSCIntuneCertificateBinding
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $CertificateIds
+    )
+
+    $resourceUrl = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl
+    $bindings = @{}
+    foreach ($certificateName in $CertificateIds.Keys)
+    {
+        $references = @()
+        foreach ($certificateId in $CertificateIds[$certificateName])
+        {
+            $references += "$($resourceUrl)beta/deviceManagement/deviceConfigurations('$certificateId')"
+        }
+
+        if ($certificateName -eq 'rootCertificatesForServerValidation')
+        {
+            $bindings["$certificateName@odata.bind"] = $references
+        }
+        elseif ($references.Count -gt 0)
+        {
+            $bindings["$certificateName@odata.bind"] = $references[0]
+        }
+    }
+
+    return $bindings
+}
+
+<#
+.SYNOPSIS
     Returns the ids of Intune certificate profiles.
 
 .DESCRIPTION
@@ -2766,6 +2816,9 @@ function Get-M365DSCIntuneCertificateReference
 
 .PARAMETER Certificate
     Specifies the ids or display names of the certificate profiles.
+
+.PARAMETER DisplayName
+    Specifies the display names to search for when Certificate is empty or has an id that does not exist. The order is the same as in Certificate.
 
 .PARAMETER ODataType
     Specifies the accepted types of certificate profiles.
@@ -2789,15 +2842,25 @@ function Resolve-M365DSCIntuneCertificateId
         [System.String[]]
         $Certificate = @(),
 
+        [Parameter()]
+        [System.String[]]
+        $DisplayName = @(),
+
         [Parameter(Mandatory = $true)]
         [System.String[]]
         $ODataType
     )
 
     $certificateIds = @()
-    $specifiedCertificates = $Certificate | Where-Object -FilterScript { -not [System.String]::IsNullOrEmpty($_) }
-    foreach ($nameOrId in $specifiedCertificates)
+    $certificateCount = [System.Math]::Max($Certificate.Count, $DisplayName.Count)
+    for ($i = 0; $i -lt $certificateCount; $i++)
     {
+        $nameOrId = ''
+        if ($i -lt $Certificate.Count)
+        {
+            $nameOrId = $Certificate[$i]
+        }
+
         $certificateProfile = $null
         if ([System.Guid]::TryParse($nameOrId, [ref][System.Guid]::Empty))
         {
@@ -2807,6 +2870,16 @@ function Resolve-M365DSCIntuneCertificateId
 
         if ($null -eq $certificateProfile)
         {
+            if ($i -lt $DisplayName.Count -and -not [System.String]::IsNullOrEmpty($DisplayName[$i]))
+            {
+                $nameOrId = $DisplayName[$i]
+            }
+
+            if ([System.String]::IsNullOrEmpty($nameOrId))
+            {
+                continue
+            }
+
             $certificateProfile = Get-MgBetaDeviceManagementDeviceConfiguration -All -Filter "displayName eq '$($nameOrId -replace "'", "''")'" |
                 Where-Object -Property '@odata.type' -In -Value $ODataType |
                 Select-Object -First 1
@@ -2912,6 +2985,7 @@ Export-ModuleMember -Function @(
     'ConvertFrom-IntunePolicyAssignment',
     'ConvertTo-IntuneMobileAppAssignment',
     'ConvertTo-IntunePolicyAssignment',
+    'ConvertTo-M365DSCIntuneCertificateBinding',
     'Export-IntuneSettingCatalogPolicySettings',
     'Find-GraphDataUsingComplexFunctions',
     'Get-ComplexFunctionsFromFilterQuery',
