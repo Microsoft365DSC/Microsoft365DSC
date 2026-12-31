@@ -207,13 +207,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     return @{
                         Name                         = 'TestLabelPolicy'
                         Comment                      = 'This is a test label policy'
-                        Labels                       = @('Personal', 'General')
-                        ExchangeLocation             = @(@{ Name = 'user1@contoso.com' })
+                        Labels                       = @('Personal', 'GeneralGroup', 'General')
+                        ExchangeLocation             = @(@{ Name = 'user1@contoso.com' }, @{ Name = 'All' })
                         ExchangeLocationException    = @(@{ Name = 'except1@contoso.com' })
                         ModernGroupLocation          = @(@{ Name = 'group1@contoso.com' })
                         ModernGroupLocationException = @(@{ Name = 'exceptgroup1@contoso.com' })
+                        PolicyRBACScopes             = @('11111111-1111-1111-1111-111111111111')
                         Ensure                       = 'Present'
                     }
+                }
+
+                Mock -CommandName Get-Label -MockWith {
+                    return @(
+                        @{ Name = 'GeneralGroup'; IsLabelGroup = $true }
+                        @{ Name = 'General'; IsLabelGroup = $false }
+                    )
                 }
             }
 
@@ -486,6 +494,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     -CurrentValues @{ ExchangeLocation = @('a', 'b', '') }
                 $result.Desired.ExchangeLocation | Should -Be @('b', 'c')
                 $result.Current.ExchangeLocation | Should -Be @('a', 'b')
+
+                $result = & $Global:DscHelper.InvokeCompareRules -CompareRules $compareRules `
+                    -DesiredValues @{ Labels = @('a') } -CurrentValues @{ Labels = @('a', 'b') }
+                $result.Desired.Labels | Should -Be @('a')
+                $result.Current.Labels | Should -Be @('a', 'b')
             }
         }
 

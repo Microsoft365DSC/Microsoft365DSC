@@ -64,7 +64,7 @@ namespace Microsoft365DSC.Compare.Comparers
         private static List<string> BuildExpectedList(object? desired, object? current, object? removed, object? added)
         {
             List<string> data = [];
-            AddMissing(data, ListTexts(current).Concat(ListTexts(desired)));
+            AddMissing(data, ListTexts(desired ?? current));
 
             foreach (string item in ListTexts(removed))
             {

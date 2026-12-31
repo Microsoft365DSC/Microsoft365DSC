@@ -597,6 +597,8 @@
     empty list.
 * SCLabelPolicy
   * Added property `PolicyRBACScopes`.
+  * Fixed an issue where labels and locations added outside of DSC were not detected.
+  * Fixed an issue where a policy with a label of a label group could not be updated.
 * SCPolicyConfig
   * Added properties `ExtendTeamsDlpPoliciesToSharePointOneDrive`, `RuleErrorAction` and
     `SenderAddressLocation`.
