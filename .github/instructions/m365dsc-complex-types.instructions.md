@@ -471,8 +471,9 @@ When the generic framework functions are insufficient for a resource's complex t
 
 **Rules:**
 
-- Inline code that is used only once.
-- Code used more than once becomes a `hidden` method on the class.
+- Inline code with one caller up to 20 lines, unless it has an early return or recursion.
+- Inline code with two callers up to 5 lines, unless it has an error text or a decision that must stay the same in both places.
+- Everything else becomes a `hidden` method on the class.
 - Use a `hidden static` method, called as `[ClassName]::Method()`, where no `$this` exists, such as inside a `PostProcessing` block or from another static method. Static methods take `$this.ResourceCache` as a `[System.Collections.Hashtable] $Cache` parameter when they need to cache.
 - Name methods `VerbNoun` in PascalCase with an approved verb. The class scopes the name, no resource prefix is needed.
 
