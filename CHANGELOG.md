@@ -196,6 +196,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzurePolicyDefinition
   * Initial release.
+* AzurePolicyExemption
+  * Initial release.
 * AzurePolicySetDefinition
   * Initial release.
 * AzureRoleAssignmentScheduleRequest

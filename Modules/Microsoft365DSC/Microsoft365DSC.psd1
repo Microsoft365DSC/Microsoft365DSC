@@ -249,6 +249,7 @@
     'AzureDiagnosticSettings',
     'AzureDiagnosticSettingsCustomSecurityAttribute',
     'AzurePolicyDefinition',
+    'AzurePolicyExemption',
     'AzurePolicySetDefinition',
     'AzureRoleAssignmentScheduleRequest',
     'AzureRoleDefinition',
