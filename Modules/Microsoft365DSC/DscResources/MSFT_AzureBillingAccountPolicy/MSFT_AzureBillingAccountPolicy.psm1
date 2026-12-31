@@ -107,7 +107,7 @@ class AzureBillingAccountPolicy : M365DSCResourceBase
             }
 
             $EnterpriseAgreementPoliciesValue = $null
-            if ($null -ne $this.EnterpriseAgreementPolicies)
+            if ($null -ne $instance.properties.enterpriseAgreementPolicies)
             {
                 $EnterpriseAgreementPoliciesValue = @{
                     accountOwnerViewCharges    = $instance.properties.enterpriseAgreementPolicies.accountOwnerViewCharges

@@ -170,6 +170,7 @@
     never configured.
 * AzureBillingAccountPolicy
   * Fixed an issue where the policy was always returned as missing.
+  * Fixed an issue where `EnterpriseAgreementPolicies` was missing in the export.
 * AzureBillingAccountsRoleAssignment
   * Fixed the exported role for principals with several roles on a billing account.
 * AzureDiagnosticSettings
