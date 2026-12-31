@@ -2,7 +2,7 @@
 
 ## Description
 
-Intune Windows Update For Business Feature Update Profile for Windows10
+This resource configures feature update policies in Intune. Windows Autopatch uses them to offer a Windows version, at once or as a gradual rollout.
 
 ## RolloutSettings
 
