@@ -5387,6 +5387,88 @@
       "Type": "System.String"
     }
   ],
+  "Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration": [
+    {
+      "Name": "MicrosoftTunnelConfigurationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
   "Get-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "MobileThreatDefenseConnectorId",
@@ -22801,6 +22883,116 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "New-MgBetaDeviceManagementMicrosoftTunnelConfiguration": [
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "AdvancedSettings",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "DefaultDomainSuffix",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Description",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DisableUdpConnections",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DnsServers",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Ipv6Network",
+      "Type": "System.String"
+    },
+    {
+      "Name": "LastUpdateDateTime",
+      "Type": "System.DateTime"
+    },
+    {
+      "Name": "ListenPort",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Network",
+      "Type": "System.String"
+    },
+    {
+      "Name": "RoleScopeTagIds",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RouteExcludes",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RouteIncludes",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RoutesExclude",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RoutesInclude",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "SplitDns",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "New-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "BodyParameter",
@@ -35093,6 +35285,56 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration": [
+    {
+      "Name": "MicrosoftTunnelConfigurationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "IfMatch",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "PassThru",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "Remove-MgBetaDeviceManagementMobileThreatDefenseConnector": [
     {
       "Name": "MobileThreatDefenseConnectorId",
@@ -46301,6 +46543,124 @@
     {
       "Name": "Id",
       "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
+  "Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration": [
+    {
+      "Name": "MicrosoftTunnelConfigurationId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "AdvancedSettings",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "DefaultDomainSuffix",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Description",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DisableUdpConnections",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "DisplayName",
+      "Type": "System.String"
+    },
+    {
+      "Name": "DnsServers",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Ipv6Network",
+      "Type": "System.String"
+    },
+    {
+      "Name": "LastUpdateDateTime",
+      "Type": "System.DateTime"
+    },
+    {
+      "Name": "ListenPort",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Network",
+      "Type": "System.String"
+    },
+    {
+      "Name": "RoleScopeTagIds",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RouteExcludes",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RouteIncludes",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RoutesExclude",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "RoutesInclude",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "SplitDns",
+      "Type": "System.String[]"
     },
     {
       "Name": "Break",

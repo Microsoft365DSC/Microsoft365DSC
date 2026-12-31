@@ -401,6 +401,8 @@
     drift.
 * IntuneExploitProtectionPolicyWindows10SettingCatalog
   * Fixed an issue where a changed `DisplayName` was not applied.
+* IntuneMicrosoftTunnelConfiguration
+  * Initial release.
 * IntuneSecurityBaselineDefenderForEndpoint
   * Added the general Windows Firewall settings and those of the domain, private and public
     profile.

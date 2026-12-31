@@ -1049,6 +1049,22 @@
       }
     ]
   },
+  "Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/microsoftTunnelConfigurations/{microsoftTunnelConfiguration-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/microsoftTunnelConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaDeviceManagementMobileThreatDefenseConnector": {
     "SourceModule": "Microsoft.Graph.Beta.DeviceManagement.Administration",
     "ApiVersion": "beta",
@@ -3976,6 +3992,17 @@
       }
     ]
   },
+  "New-MgBetaDeviceManagementMicrosoftTunnelConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/microsoftTunnelConfigurations",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaDeviceManagementMobileThreatDefenseConnector": {
     "SourceModule": "Microsoft.Graph.Beta.DeviceManagement.Administration",
     "ApiVersion": "beta",
@@ -5578,6 +5605,17 @@
       {
         "Method": "DELETE",
         "URI": "/deviceManagement/managedDeviceCleanupRules/{managedDeviceCleanupRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/deviceManagement/microsoftTunnelConfigurations/{microsoftTunnelConfiguration-id}",
         "ApiVersion": "beta"
       }
     ]
@@ -7217,6 +7255,17 @@
       {
         "Method": "PATCH",
         "URI": "/deviceManagement/managedDeviceCleanupRules/{managedDeviceCleanupRule-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration": {
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/deviceManagement/microsoftTunnelConfigurations/{microsoftTunnelConfiguration-id}",
         "ApiVersion": "beta"
       }
     ]
