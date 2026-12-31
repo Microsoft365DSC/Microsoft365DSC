@@ -13810,6 +13810,100 @@ function Get-MgBetaIdentityGovernanceLifecycleWorkflowTask
     return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/lifecycleWorkflows/workflows/$($WorkflowId)/tasks" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
 }
 
+function Get-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PrivilegedAccessGroupAssignmentScheduleId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $NoPageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+
+    if ($PSBoundParameters.ContainsKey('PrivilegedAccessGroupAssignmentScheduleId') -and [System.String]::IsNullOrEmpty($PrivilegedAccessGroupAssignmentScheduleId)) { Write-Error -Message "Cannot bind argument to parameter 'PrivilegedAccessGroupAssignmentScheduleId' because it is an empty string." -ErrorAction $ErrorActionPreference; return }
+    $singleItemUri = if ($PSBoundParameters.ContainsKey('PrivilegedAccessGroupAssignmentScheduleId') -and -not [System.String]::IsNullOrEmpty($PrivilegedAccessGroupAssignmentScheduleId)) { "/beta/identityGovernance/privilegedAccess/group/assignmentSchedules/$($PrivilegedAccessGroupAssignmentScheduleId)" } else { $null }
+    return Invoke-M365DSCGraphShimGetResource -BoundParameters $PSBoundParameters -CollectionUri "/beta/identityGovernance/privilegedAccess/group/assignmentSchedules" -SingleItemUri $singleItemUri -ErrorAction $ErrorActionPreference
+}
+
 function Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule
 {
     [CmdletBinding()]
@@ -33043,6 +33137,134 @@ function New-MgBetaIdentityGovernanceLifecycleWorkflowNewVersion
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/lifecycleWorkflows/workflows/$($WorkflowId)/createNewVersion" -Method 'POST' -ExtraExcludeParams @('WorkflowId') -ErrorAction $ErrorActionPreference
 }
 
+function New-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.String]
+        $AccessId,
+
+        [Parameter()]
+        [System.String]
+        $Action,
+
+        [Parameter()]
+        [System.Object]
+        $ActivatedUsing,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [System.String]
+        $ApprovalId,
+
+        [Parameter()]
+        [System.DateTime]
+        $CompletedDateTime,
+
+        [Parameter()]
+        [System.Object]
+        $CreatedBy,
+
+        [Parameter()]
+        [System.DateTime]
+        $CreatedDateTime,
+
+        [Parameter()]
+        [System.String]
+        $CustomData,
+
+        [Parameter()]
+        [System.Object]
+        $Group,
+
+        [Parameter()]
+        [System.String]
+        $GroupId,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $IsValidationOnly,
+
+        [Parameter()]
+        [System.String]
+        $Justification,
+
+        [Parameter()]
+        [System.Object]
+        $Principal,
+
+        [Parameter()]
+        [System.String]
+        $PrincipalId,
+
+        [Parameter()]
+        [System.Object]
+        $ScheduleInfo,
+
+        [Parameter()]
+        [System.String]
+        $Status,
+
+        [Parameter()]
+        [System.Object]
+        $TargetSchedule,
+
+        [Parameter()]
+        [System.String]
+        $TargetScheduleId,
+
+        [Parameter()]
+        [System.Object]
+        $TicketInfo,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/privilegedAccess/group/assignmentScheduleRequests" -Method 'POST' -ErrorAction $ErrorActionPreference
+}
+
 function New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest
 {
     [CmdletBinding()]
@@ -48563,6 +48785,59 @@ function Set-MgUserLicense
 
     if ($PSBoundParameters.ContainsKey('UserId') -and [System.String]::IsNullOrEmpty($UserId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'UserId' because it is an empty string." -ErrorAction $guardAction; return }
     return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/v1.0/users/$($UserId)/assignLicense" -Method 'POST' -ExtraExcludeParams @('UserId') -ErrorAction $ErrorActionPreference
+}
+
+function Stop-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.String]
+        $PrivilegedAccessGroupAssignmentScheduleRequestId,
+
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Break,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelineAppend,
+
+        [Parameter()]
+        [System.Object[]]
+        $HttpPipelinePrepend,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Uri]
+        $Proxy,
+
+        [Parameter()]
+        [System.Management.Automation.PSCredential]
+        $ProxyCredential,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $ProxyUseDefaultCredentials
+    )
+
+    if ($PSBoundParameters.ContainsKey('PrivilegedAccessGroupAssignmentScheduleRequestId') -and [System.String]::IsNullOrEmpty($PrivilegedAccessGroupAssignmentScheduleRequestId)) { $guardAction = if ($ErrorActionPreference -in 'SilentlyContinue', 'Ignore') { $ErrorActionPreference } else { 'Stop' }; Write-Error -Message "Cannot bind argument to parameter 'PrivilegedAccessGroupAssignmentScheduleRequestId' because it is an empty string." -ErrorAction $guardAction; return }
+    return Invoke-M365DSCGraphShimWriteResource -BoundParameters $PSBoundParameters -Uri "/beta/identityGovernance/privilegedAccess/group/assignmentScheduleRequests/$($PrivilegedAccessGroupAssignmentScheduleRequestId)/cancel" -Method 'POST' -ExtraExcludeParams @('PrivilegedAccessGroupAssignmentScheduleRequestId') -ErrorAction $ErrorActionPreference
 }
 
 function Update-MgAdminSharepointSetting
@@ -65547,6 +65822,7 @@ Export-ModuleMember -Function @(
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowSetting',
     'Get-MgBetaIdentityGovernanceLifecycleWorkflowTask',
+    'Get-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule',
     'Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule',
     'Get-MgBetaIdentityGovernanceRoleManagementAlertConfiguration',
     'Get-MgBetaIdentityProvider',
@@ -65751,6 +66027,7 @@ Export-ModuleMember -Function @(
     'New-MgBetaIdentityGovernanceLifecycleWorkflow',
     'New-MgBetaIdentityGovernanceLifecycleWorkflowCustomTaskExtension',
     'New-MgBetaIdentityGovernanceLifecycleWorkflowNewVersion',
+    'New-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest',
     'New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest',
     'New-MgBetaIdentityProvider',
     'New-MgBetaIdentityUserFlowAttribute',
@@ -65964,6 +66241,7 @@ Export-ModuleMember -Function @(
     'Set-MgBetaServicePrincipalClaimPolicy',
     'Set-MgGroupLicense',
     'Set-MgUserLicense',
+    'Stop-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest',
     'Update-MgAdminSharepointSetting',
     'Update-MgApplication',
     'Update-MgApplicationFederatedIdentityCredential',

@@ -1,0 +1,163 @@
+{
+  "resourceName": "AADGroupAssignmentSchedule",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "privilegedAccessGroupAssignmentSchedule",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule",
+    "cmdletVerb": "New",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "AssignmentType",
+      "reason": "ReadOnly",
+      "note": "The resource manages assigned schedules only. Activated schedules belong to the user who activates them."
+    },
+    {
+      "name": "CreatedUsing",
+      "reason": "ReadOnly",
+      "note": "Contains the id of the request that created the schedule."
+    },
+    {
+      "name": "GroupId",
+      "reason": "Accepted",
+      "note": "GroupDisplayName identifies the group."
+    },
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "Each update creates a schedule with a new id."
+    },
+    {
+      "name": "MemberType",
+      "reason": "ReadOnly",
+      "note": "The service sets how the principal received the assignment."
+    },
+    {
+      "name": "ModifiedDateTime",
+      "reason": "ReadOnly",
+      "note": "The service sets the time of the last change."
+    },
+    {
+      "name": "PrincipalId",
+      "reason": "Accepted",
+      "note": "Principal and PrincipalType identify the principal."
+    },
+    {
+      "name": "ScheduleInfo.Recurrence",
+      "reason": "NotConfigurable",
+      "note": "PIM does not support it. The service accepts the value but does not store it."
+    },
+    {
+      "name": "Status",
+      "reason": "ReadOnly",
+      "note": "The service sets the status from the schedule and its request."
+    }
+  ],
+  "description": "This resource configures an active assignment in Privileged Identity Management (PIM) for Groups.",
+  "roles": {
+    "read": [
+      "Global Reader"
+    ],
+    "update": [
+      "Privileged Role Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Directory.Read.All"
+          },
+          {
+            "name": "PrivilegedAccess.Read.AzureADGroup"
+          },
+          {
+            "name": "PrivilegedAssignmentSchedule.Read.AzureADGroup"
+          }
+        ],
+        "update": [
+          {
+            "name": "Directory.Read.All"
+          },
+          {
+            "name": "PrivilegedAssignmentSchedule.ReadWrite.AzureADGroup"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Directory.Read.All"
+          },
+          {
+            "name": "PrivilegedAccess.Read.AzureADGroup"
+          },
+          {
+            "name": "PrivilegedAssignmentSchedule.Read.AzureADGroup"
+          }
+        ],
+        "update": [
+          {
+            "name": "Directory.Read.All"
+          },
+          {
+            "name": "PrivilegedAssignmentSchedule.ReadWrite.AzureADGroup"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Applications",
+    "Microsoft.Graph.Authentication",
+    "Microsoft.Graph.Beta.Identity.Governance",
+    "Microsoft.Graph.Groups",
+    "Microsoft.Graph.Users"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Applications",
+      "cmdlets": [
+        "Get-MgServicePrincipal"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Invoke-MgGraphRequest"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.Governance",
+      "cmdlets": [
+        "Get-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule",
+        "New-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest",
+        "Stop-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Groups",
+      "cmdlets": [
+        "Get-MgGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Users",
+      "cmdlets": [
+        "Get-MgUser"
+      ]
+    }
+  ]
+}

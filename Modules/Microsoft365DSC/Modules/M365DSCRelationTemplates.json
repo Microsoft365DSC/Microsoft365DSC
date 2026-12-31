@@ -807,6 +807,7 @@
         }
       ],
       "resources": [
+        "AADGroupAssignmentSchedule",
         "AADGroupEligibilitySchedule",
         "AADGroupEligibilityScheduleSettings"
       ]

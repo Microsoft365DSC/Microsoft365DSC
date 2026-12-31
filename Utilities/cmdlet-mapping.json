@@ -2093,6 +2093,22 @@
       }
     ]
   },
+  "Get-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/privilegedAccess/group/assignmentSchedules/{privilegedAccessGroupAssignmentSchedule-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/identityGovernance/privilegedAccess/group/assignmentSchedules",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
     "ApiVersion": "beta",
@@ -4662,6 +4678,17 @@
       }
     ]
   },
+  "New-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/identityGovernance/privilegedAccess/group/assignmentScheduleRequests",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
     "ApiVersion": "beta",
@@ -6958,6 +6985,17 @@
         "Method": "POST",
         "URI": "/users/{user-id}/assignLicense",
         "ApiVersion": "v1.0"
+      }
+    ]
+  },
+  "Stop-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.Governance",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/identityGovernance/privilegedAccess/group/assignmentScheduleRequests/{privilegedAccessGroupAssignmentScheduleRequest-id}/cancel",
+        "ApiVersion": "beta"
       }
     ]
   },

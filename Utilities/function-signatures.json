@@ -10953,6 +10953,88 @@
       "Type": "System.String"
     }
   ],
+  "Get-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentSchedule": [
+    {
+      "Name": "PrivilegedAccessGroupAssignmentScheduleId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ExpandProperty",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Property",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Filter",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Search",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Skip",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "Sort",
+      "Type": "System.String[]"
+    },
+    {
+      "Name": "Top",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "PageSize",
+      "Type": "System.Int32"
+    },
+    {
+      "Name": "All",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "CountVariable",
+      "Type": "System.String"
+    }
+  ],
   "Get-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilitySchedule": [
     {
       "Name": "PrivilegedAccessGroupEligibilityScheduleId",
@@ -28067,6 +28149,128 @@
       "Type": "System.Management.Automation.SwitchParameter"
     }
   ],
+  "New-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest": [
+    {
+      "Name": "BodyParameter",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "AccessId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Action",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ActivatedUsing",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "AdditionalProperties",
+      "Type": "System.Collections.Hashtable"
+    },
+    {
+      "Name": "ApprovalId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "CompletedDateTime",
+      "Type": "System.DateTime"
+    },
+    {
+      "Name": "CreatedBy",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "CreatedDateTime",
+      "Type": "System.DateTime"
+    },
+    {
+      "Name": "CustomData",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Group",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "GroupId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Id",
+      "Type": "System.String"
+    },
+    {
+      "Name": "IsValidationOnly",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Justification",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Principal",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "PrincipalId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "ScheduleInfo",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "Status",
+      "Type": "System.String"
+    },
+    {
+      "Name": "TargetSchedule",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "TargetScheduleId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "TicketInfo",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
   "New-MgBetaIdentityGovernancePrivilegedAccessGroupEligibilityScheduleRequest": [
     {
       "Name": "BodyParameter",
@@ -41965,6 +42169,52 @@
     {
       "Name": "HttpPipelinePrepend",
       "Type": "System.Object[]"
+    },
+    {
+      "Name": "Proxy",
+      "Type": "System.Uri"
+    },
+    {
+      "Name": "ProxyCredential",
+      "Type": "System.Management.Automation.PSCredential"
+    },
+    {
+      "Name": "ProxyUseDefaultCredentials",
+      "Type": "System.Management.Automation.SwitchParameter"
+    }
+  ],
+  "Stop-MgBetaIdentityGovernancePrivilegedAccessGroupAssignmentScheduleRequest": [
+    {
+      "Name": "PrivilegedAccessGroupAssignmentScheduleRequestId",
+      "Type": "System.String"
+    },
+    {
+      "Name": "InputObject",
+      "Type": "System.Object"
+    },
+    {
+      "Name": "ResponseHeadersVariable",
+      "Type": "System.String"
+    },
+    {
+      "Name": "Break",
+      "Type": "System.Management.Automation.SwitchParameter"
+    },
+    {
+      "Name": "Headers",
+      "Type": "System.Collections.IDictionary"
+    },
+    {
+      "Name": "HttpPipelineAppend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "HttpPipelinePrepend",
+      "Type": "System.Object[]"
+    },
+    {
+      "Name": "PassThru",
+      "Type": "System.Management.Automation.SwitchParameter"
     },
     {
       "Name": "Proxy",
