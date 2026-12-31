@@ -98,6 +98,8 @@ class AADExample : M365DSCResourceBase
 | `$this.GetSettingsCatalogCompareParameters()` | Standard drift comparison of settings catalog resources |
 | `$this.SkipFailedExport($_)` | Skips the export when the tenant is not registered for Intune |
 
+`M365DSCIntuneSettingCatalogResourceBase` derives from `M365DSCIntuneResourceBase`. The resources for settings catalog policies without a template derive from it. A resource declares its properties and complex types, and overrides `GetPlatform()` and `GetTechnologies()`. `Get()` returns `GetPolicy()`, and `Set()` calls `SetPolicy()`.
+
 ## Class Method Scope
 
 Class methods are not script blocks, and several things that work in a function do not work here:
