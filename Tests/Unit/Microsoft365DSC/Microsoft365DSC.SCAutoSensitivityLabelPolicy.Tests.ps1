@@ -121,6 +121,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ExchangeLocation      = @('All')
                     Mode                  = 'Enable'
                     Name                  = 'TestPolicy'
+                    OneDriveLocation      = @('https://contoso-my.sharepoint.com/personal/new')
                     Priority              = 0
                 }
 
@@ -131,6 +132,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         ExchangeLocation      = @(@{DisplayName='All'})
                         Mode                  = 'TestWithoutNotifications'; #Drift
                         Name                  = 'TestPolicy'
+                        OneDriveLocation      = @(@{ Name = 'https://contoso-my.sharepoint.com/personal/old' })
                         Priority              = 0
                     }
                 }
@@ -142,7 +144,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCAutoSensitivityLabelPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Set-AutoSensitivityLabelPolicy -Exactly 1
+                Should -Invoke -CommandName Set-AutoSensitivityLabelPolicy -Exactly 1 -ParameterFilter {
+                    $AddOneDriveLocation -contains 'https://contoso-my.sharepoint.com/personal/new' -and `
+                    $RemoveOneDriveLocation -contains 'https://contoso-my.sharepoint.com/personal/old'
+                }
 
                 Mock -CommandName Set-AutoSensitivityLabelPolicy -MockWith {
                     throw 'Rejected'
@@ -158,6 +163,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Policy already exists and is in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
+                    AddSharePointLocation             = @('https://contoso.sharepoint.com/sites/sales')
                     ApplySensitivityLabel             = 'TopSecret'
                     Comment                           = 'Test'
                     Credential                        = $Credential
@@ -190,6 +196,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         PolicyRBACScopes                  = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
                         Name                              = 'TestPolicy'
                         Priority                          = 0
+                        SharePointLocation                = @(@{ Name = 'https://contoso.sharepoint.com/sites/sales' })
                     }
                 }
             }

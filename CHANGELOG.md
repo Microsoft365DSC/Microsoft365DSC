@@ -540,6 +540,9 @@
   * Added properties `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`,
     `OneDriveSharedBy` and `PolicyRBACScopes`.
   * Changed the LCM runs to reuse the list of policies for up to one minute.
+  * Fixed an issue where changed locations were not updated.
+  * Fixed an issue where the `Add` and `Remove` properties of the locations always
+    resulted in a drift.
 * SCAutoSensitivityLabelRule
   * Added properties `ContentPropertyContainsWords`, `DocumentNameMatchesWords`,
     `DocumentSizeOver`, `ExceptIfContentPropertyContainsWords`,
