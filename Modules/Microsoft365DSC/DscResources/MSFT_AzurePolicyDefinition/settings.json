@@ -1,0 +1,73 @@
+{
+  "resourceName": "AzurePolicyDefinition",
+  "generatedFrom": {
+    "workload": "Azure",
+    "apiVersion": "2023-04-01",
+    "entityType": "policyDefinitions",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "PolicyType",
+      "reason": "NotConfigurable",
+      "note": "The resource only manages custom policy definitions."
+    },
+    {
+      "name": "Versions",
+      "reason": "ReadOnly",
+      "note": "The service lists the versions of the policy definition."
+    }
+  ],
+  "description": "This resource configures a custom Azure Policy definition of a management group or a subscription.",
+  "roles": {
+    "read": [
+      "Reader"
+    ],
+    "update": [
+      "Resource Policy Contributor"
+    ]
+  },
+  "permissions": {
+    "Azure Service Management": {
+      "delegated": {
+        "read": [
+          {
+            "name": "user_impersonation"
+          }
+        ],
+        "update": [
+          {
+            "name": "user_impersonation"
+          }
+        ]
+      },
+      "application": {
+        "read": [],
+        "update": []
+      }
+    }
+  },
+  "requiredModules": [
+    "Az.Accounts"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov",
+    "USGovDoD"
+  ],
+  "mode": "Data",
+  "commands": [
+    {
+      "module": "Az.Accounts",
+      "cmdlets": [
+        "Connect-AzAccount",
+        "Invoke-AzRestMethod",
+        "Register-AzModule"
+      ]
+    }
+  ]
+}

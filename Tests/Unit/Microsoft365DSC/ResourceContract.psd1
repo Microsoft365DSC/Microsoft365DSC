@@ -20,6 +20,10 @@
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
     AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    AzurePolicyDefinition = @{
+        Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}'; PolicyRule = '{"contract":"policyRule"}' }
+        Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' }; PolicyRule = @{ contract = 'policyRule' } }
+    }
     AzureRoleDefinition = @{ Map = @{ Actions = 'Permissions.Actions'; NotActions = 'Permissions.NotActions'; DataActions = 'Permissions.DataActions'; NotDataActions = 'Permissions.NotDataActions' } }
     AzureSubscription = @{ Map = @{ Id = 'name'; DisplayName = 'properties.displayName'; Status = 'properties.status'; InvoiceSectionId = 'properties.invoiceSectionId' } }
     DefenderSubscriptionPlan = @{ Map = @{ SubPlanName = 'SubPlan'; SubscriptionId = 'Subscription.Id'; SubscriptionName = 'Subscription.Name' } }

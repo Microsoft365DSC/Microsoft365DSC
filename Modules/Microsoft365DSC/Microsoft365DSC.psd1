@@ -247,6 +247,7 @@
     'AzureBillingAccountsRoleAssignment',
     'AzureDiagnosticSettings',
     'AzureDiagnosticSettingsCustomSecurityAttribute',
+    'AzurePolicyDefinition',
     'AzureRoleAssignmentScheduleRequest',
     'AzureRoleDefinition',
     'AzureRoleEligibilityScheduleRequest',

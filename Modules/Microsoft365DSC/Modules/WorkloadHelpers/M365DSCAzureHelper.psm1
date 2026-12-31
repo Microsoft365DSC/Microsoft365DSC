@@ -114,7 +114,7 @@ function Get-M365DSCAzureResponseItem
     $page = $Response
     while (-not [System.String]::IsNullOrEmpty($page.Content))
     {
-        $content = ConvertFrom-Json $page.Content
+        $content = ConvertFrom-Json $page.Content -DateKind String
         $items += $content.value
 
         # The list of management groups uses the second name
@@ -691,14 +691,167 @@ function Invoke-M365DSCAzureScopeRead
         Write-Warning -Message "The account has no access to the Azure scope {$Scope}. The result does not contain this scope."
     }
 }
+
+<#
+.SYNOPSIS
+    Returns the Azure Policy objects of all management groups and subscriptions.
+
+.DESCRIPTION
+    Returns each object once, at the scope that it was created in. Built-in definitions are left out.
+    A management group or subscription without access is left out with a warning.
+
+.PARAMETER Type
+    Specifies the type of the policy objects.
+
+.PARAMETER ApiVersion
+    Specifies the version of the API for this type.
+
+.EXAMPLE
+    Get-M365DSCAzurePolicyObject -Type 'policyDefinitions' -ApiVersion '2023-04-01'
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.Object[]
+#>
+function Get-M365DSCAzurePolicyObject
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param(
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('policyAssignments', 'policyDefinitions', 'policyExemptions', 'policySetDefinitions')]
+        [System.String]
+        $Type,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ApiVersion
+    )
+
+    $scopes = @()
+    $managementGroups = Invoke-M365DSCAzureScopeRead -Scope '/providers/Microsoft.Management/managementGroups' -ScriptBlock {
+        $response = Invoke-AzRestMethod -Path '/providers/Microsoft.Management/managementGroups?api-version=2021-04-01' -Method GET
+        Get-M365DSCAzureResponseItem -Response $response -Operation 'Reading the management groups'
+    }
+    foreach ($managementGroup in $managementGroups)
+    {
+        $scopes += $managementGroup.id
+    }
+
+    $response = Invoke-AzRestMethod -Path '/subscriptions?api-version=2022-12-01' -Method GET
+    $subscriptions = Get-M365DSCAzureResponseItem -Response $response -Operation 'Reading the subscriptions'
+    foreach ($subscription in $subscriptions)
+    {
+        $scopes += $subscription.id
+    }
+
+    $policyObjects = @()
+    foreach ($scope in $scopes)
+    {
+        $query = "api-version=$ApiVersion"
+        if ($Type -in @('policyDefinitions', 'policySetDefinitions'))
+        {
+            $query += "&`$filter=policyType eq 'Custom'"
+        }
+        elseif ($scope -like '/providers/Microsoft.Management/managementGroups/*')
+        {
+            $query += '&$filter=atExactScope()'
+        }
+
+        # The list of a scope also contains the objects of its parent management groups
+        $scopeObjects = Invoke-M365DSCAzureScopeRead -Scope $scope -ScriptBlock {
+            $response = Invoke-AzRestMethod -Path "$scope/providers/Microsoft.Authorization/$($Type)?$query" -Method GET
+            Get-M365DSCAzureResponseItem -Response $response -Operation "Reading the $Type of the scope {$scope}"
+        }
+        $policyObjects += $scopeObjects | Where-Object -Property id -Like "$scope/*"
+    }
+
+    return $policyObjects
+}
+
+<#
+.SYNOPSIS
+    Converts an open ended object of Azure Policy to JSON.
+
+.DESCRIPTION
+    Returns the desired JSON when it has the same content, regardless of the format, the order and the case.
+
+.PARAMETER InputObject
+    Specifies the object that the service returned.
+
+.PARAMETER DesiredJson
+    Specifies the JSON of the configuration.
+
+.PARAMETER ExcludeProperty
+    Specifies the names of the values that are left out.
+
+.EXAMPLE
+    ConvertTo-M365DSCAzurePolicyJson -InputObject $instance.properties.policyRule -DesiredJson $this.PolicyRule
+
+.FUNCTIONALITY
+    Internal
+
+.OUTPUTS
+    System.String
+#>
+function ConvertTo-M365DSCAzurePolicyJson
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param(
+        [Parameter()]
+        [System.Object]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $DesiredJson,
+
+        [Parameter()]
+        [System.String[]]
+        $ExcludeProperty = @()
+    )
+
+    $json = '{}'
+    if ($null -ne $InputObject)
+    {
+        $json = ConvertTo-Json -InputObject ($InputObject | Select-Object -ExcludeProperty $ExcludeProperty) -Depth 100 -Compress
+    }
+
+    if (-not [System.String]::IsNullOrEmpty($DesiredJson))
+    {
+        # The conversion also gives dates the same format
+        $nodes = @()
+        foreach ($jsonText in @($json, $DesiredJson))
+        {
+            $content = ConvertFrom-Json $jsonText | Select-Object -ExcludeProperty $ExcludeProperty
+            $normalizedJson = ConvertTo-Json -InputObject $content -Depth 100 -Compress
+            $nodes += , [System.Text.Json.Nodes.JsonNode]::Parse($normalizedJson.ToLowerInvariant())
+        }
+        if ([System.Text.Json.Nodes.JsonNode]::DeepEquals($nodes[0], $nodes[1]))
+        {
+            return $DesiredJson
+        }
+    }
+
+    if ($json -ne '{}')
+    {
+        return $json
+    }
+}
+
 Export-ModuleMember -Function @(
     'Assert-M365DSCAzureResponse',
+    'ConvertTo-M365DSCAzurePolicyJson',
     'Get-M365DSCAzureBillingAccount',
     'Get-M365DSCAzureBillingAccountsAssociatedTenant',
     'Get-M365DSCAzureBillingAccountsRoleAssignment',
     'Get-M365DSCAzureBillingAccountsRoleDefinition',
     'Get-M365DSCAzureBillingProfile',
     'Get-M365DSCAzureBillingSubscription',
+    'Get-M365DSCAzurePolicyObject',
     'Get-M365DSCAzureResponseItem',
     'Invoke-M365DSCAzureScopeRead',
     'Invoke-M365DSCSentinelRequest',
