@@ -358,6 +358,7 @@
         "IntuneFirewallRulesPolicyWindows10",
         "IntuneFirewallRulesPolicyWindows10ConfigMgr",
         "IntuneManagedInstallerPolicyWindows10",
+        "IntuneMicrosoftTunnelConfiguration",
         "IntuneMobileAppsBuiltInStoreApp",
         "IntuneMobileAppsBundleMacOS",
         "IntuneMobileAppsDefenderForEndpointMacOS",

@@ -27931,6 +27931,69 @@ function Get-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMember
         $ProxyUseDefaultCredentials
     )
 }
+function Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelConfigurationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String[]]
+        $ExpandProperty,
+
+        [Parameter()]
+        [System.String[]]
+        $Property,
+
+        [Parameter()]
+        [System.String]
+        $Filter,
+
+        [Parameter()]
+        [System.String]
+        $Search,
+
+        [Parameter()]
+        [System.Int32]
+        $Skip,
+
+        [Parameter()]
+        [System.String[]]
+        $Sort,
+
+        [Parameter()]
+        [System.Int32]
+        $Top,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Int32]
+        $PageSize,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $All,
+
+        [Parameter()]
+        [System.String]
+        $CountVariable
+    )
+}
+
 function Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRule
 {
     [CmdletBinding()]
@@ -27992,6 +28055,132 @@ function Invoke-MgBetaScheduleDeviceManagementDeviceCompliancePolicyActionForRul
         $ProxyUseDefaultCredentials
     )
 }
+function New-MgBetaDeviceManagementMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [PSObject[]]
+        $AdvancedSettings,
+
+        [Parameter()]
+        [System.String]
+        $DefaultDomainSuffix,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DisableUdpConnections,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $DnsServers,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Ipv6Network,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastUpdateDateTime,
+
+        [Parameter()]
+        [System.Int32]
+        $ListenPort,
+
+        [Parameter()]
+        [System.String]
+        $Network,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String[]]
+        $RouteExcludes,
+
+        [Parameter()]
+        [System.String[]]
+        $RouteIncludes,
+
+        [Parameter()]
+        [System.String[]]
+        $RoutesExclude,
+
+        [Parameter()]
+        [System.String[]]
+        $RoutesInclude,
+
+        [Parameter()]
+        [System.String[]]
+        $SplitDns,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
+function Remove-MgBetaDeviceManagementMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelConfigurationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $PassThru,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Set-MgBetaDeviceManagementConfigurationPolicyEnrollmentTimeDeviceMembershipTarget
 {
     [CmdletBinding()]
@@ -28504,6 +28693,109 @@ function Remove-MgBetaDeviceManagementScript
         $Confirm
     )
 }
+function Update-MgBetaDeviceManagementMicrosoftTunnelConfiguration
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter()]
+        [System.String]
+        $MicrosoftTunnelConfigurationId,
+
+        [Parameter()]
+        [PSObject]
+        $InputObject,
+
+        [Parameter()]
+        [PSObject]
+        $BodyParameter,
+
+        [Parameter()]
+        [System.String]
+        $ResponseHeadersVariable,
+
+        [Parameter()]
+        [System.Collections.Hashtable]
+        $AdditionalProperties,
+
+        [Parameter()]
+        [PSObject[]]
+        $AdvancedSettings,
+
+        [Parameter()]
+        [System.String]
+        $DefaultDomainSuffix,
+
+        [Parameter()]
+        [System.String]
+        $Description,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $DisableUdpConnections,
+
+        [Parameter()]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.String[]]
+        $DnsServers,
+
+        [Parameter()]
+        [System.String]
+        $Id,
+
+        [Parameter()]
+        [System.String]
+        $Ipv6Network,
+
+        [Parameter()]
+        [System.DateTime]
+        $LastUpdateDateTime,
+
+        [Parameter()]
+        [System.Int32]
+        $ListenPort,
+
+        [Parameter()]
+        [System.String]
+        $Network,
+
+        [Parameter()]
+        [System.String[]]
+        $RoleScopeTagIds,
+
+        [Parameter()]
+        [System.String[]]
+        $RouteExcludes,
+
+        [Parameter()]
+        [System.String[]]
+        $RouteIncludes,
+
+        [Parameter()]
+        [System.String[]]
+        $RoutesExclude,
+
+        [Parameter()]
+        [System.String[]]
+        $RoutesInclude,
+
+        [Parameter()]
+        [System.String[]]
+        $SplitDns,
+
+        [Parameter()]
+        [System.Collections.IDictionary]
+        $Headers,
+
+        [Parameter()]
+        [System.Management.Automation.SwitchParameter]
+        $Confirm
+    )
+}
+
 function Update-MgBetaDeviceManagementScript
 {
     [CmdletBinding()]
