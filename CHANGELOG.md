@@ -448,6 +448,8 @@
     retrieved or updated.
 * IntuneSecurityBaselineWindows365ForAgents
   * Initial release.
+* IntuneSettingCatalogCustomPolicyMacOS
+  * Initial release.
 * IntuneVPNConfigurationPolicyAndroidDeviceOwner
   * Added property `IdentityCertificate`.
 * IntuneVPNConfigurationPolicyAndroidWork

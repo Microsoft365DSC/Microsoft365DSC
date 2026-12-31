@@ -154,6 +154,17 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += 'Get-MgBetaDeviceManagementConfigurationPolicyTemplateSettingTemplate'
     }
+    if ($content -like '*: M365DSCIntuneSettingCatalogResourceBase*')
+    {
+        $resourceCmdlets += @(
+            'Get-MgBetaDeviceManagementAssignmentFilter',
+            'Get-MgBetaDeviceManagementConfigurationPolicy',
+            'Get-MgBetaDeviceManagementConfigurationPolicyAssignment',
+            'Get-MgGroup',
+            'New-MgBetaDeviceManagementConfigurationPolicy',
+            'Remove-MgBetaDeviceManagementConfigurationPolicy'
+        )
+    }
     if ($content -like '*Get-M365DSCIntuneDeviceConfigurationSettings*')
     {
         $resourceCmdlets += @('Get-MgBetaDeviceManagementTemplateCategory', 'Get-MgBetaDeviceManagementTemplateCategoryRecommendedSetting')

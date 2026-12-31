@@ -513,6 +513,7 @@
     'IntuneSecurityBaselineWindows365',
     'IntuneSecurityBaselineWindows365ForAgents',
     'IntuneSettingCatalogASRRulesPolicyWindows10',
+    'IntuneSettingCatalogCustomPolicyMacOS',
     'IntuneSettingCatalogCustomPolicyWindows10',
     'IntuneTermsAndConditions',
     'IntuneTrustedRootCertificateAndroidDeviceOwner',

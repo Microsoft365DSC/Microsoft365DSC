@@ -236,6 +236,14 @@ Describe 'Contract of <Name>' -ForEach $contractCases {
         }
 
         $ast = [System.Management.Automation.Language.Parser]::ParseFile($Path, [ref] $null, [ref] $null)
+        if ($resourceType.BaseType.Name -eq 'M365DSCIntuneSettingCatalogResourceBase')
+        {
+            # The base class runs the commands of these resources
+            $moduleName = '_Shared'
+            $basePath = Join-Path -Path (Split-Path -Path $Path -Parent) -ChildPath '../_Base/M365DSCResourceBase.psm1'
+            $baseAst = [System.Management.Automation.Language.Parser]::ParseFile($basePath, [ref] $null, [ref] $null)
+            $ast = $baseAst.Find({ $args[0].Name -eq 'M365DSCIntuneSettingCatalogResourceBase' }, $true)
+        }
         $commandNames = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.CommandAst] }, $true) |
             ForEach-Object -Process { $_.GetCommandName() } | Sort-Object -Unique)
         $readCommands = @($commandNames | Where-Object -FilterScript { $_ -like 'Get-*' -and $stubCommands.ContainsKey($_) })

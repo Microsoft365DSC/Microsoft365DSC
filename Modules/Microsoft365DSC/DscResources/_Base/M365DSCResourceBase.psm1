@@ -1954,3 +1954,261 @@ class M365DSCIntuneResourceBase : M365DSCResourceBase
         return $result
     }
 }
+
+# Settings catalog policies without a template, one resource per platform.
+class M365DSCIntuneSettingCatalogResourceBase : M365DSCIntuneResourceBase
+{
+    # Returns the platform of the policies, as in the Graph property platforms.
+    hidden [System.String] GetPlatform()
+    {
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetPlatform().")
+    }
+
+    # Returns the technologies of a new policy, as in the Graph property technologies.
+    hidden [System.String] GetTechnologies()
+    {
+        throw [System.NotImplementedException]::new("$($this.GetResourceName()) must override GetTechnologies().")
+    }
+
+    hidden [M365DSCResourceBase] GetPolicy()
+    {
+        try
+        {
+            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
+            {
+                $null = $this.Connect('MicrosoftGraph')
+
+                Confirm-M365DSCDependencies
+
+                $this.AddTelemetry('Get')
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $getValue = $null
+                if (-not [System.String]::IsNullOrEmpty($this.Id))
+                {
+                    $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $this.Id `
+                        -ExpandProperty 'settings' `
+                        -ErrorAction SilentlyContinue
+                }
+
+                if ($null -eq $getValue)
+                {
+                    $policies = @(Get-MgBetaDeviceManagementConfigurationPolicy -All `
+                            -Filter "name eq '$($this.Name -replace "'", "''")' and $($this.GetPolicyFilter())" `
+                            -ExpandProperty 'settings' `
+                            -ErrorAction SilentlyContinue)
+                    if ($policies.Count -gt 1)
+                    {
+                        throw "The name {$($this.Name)} is not unique. Specify the Id of the policy."
+                    }
+                    $getValue = $policies[0]
+                }
+
+                if ($null -eq $getValue)
+                {
+                    Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
+                    return $this.AsResult($nullResult)
+                }
+            }
+            else
+            {
+                $getValue = $this.ExportedInstance
+            }
+
+            $this.ResourceCache['CurrentInstance'] = $getValue
+            Write-Verbose -Message "Found the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($getValue.Id)} and Name {$($getValue.Name)}"
+
+            $policySettings = @()
+            foreach ($setting in $getValue.Settings)
+            {
+                [M365DSCIntuneSettingCatalogResourceBase]::ConvertSetting($setting.SettingInstance)
+                $policySettings += @{
+                    SettingInstance = $setting.SettingInstance
+                }
+            }
+            $settingType = $this.GetSchemaPropertyType('Settings').GetElementType()
+
+            $result = @{
+                Description     = $getValue.Description
+                Id              = $getValue.Id
+                Name            = $getValue.Name
+                RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
+                Settings        = [M365DSCResourceBase]::GetComplexTypeItems($policySettings, $settingType, $false)
+                Ensure          = 'Present'
+            }
+
+            $assignmentResult = Get-M365DSCIntuneAssignments -Instance $getValue -ScriptBlock {
+                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $getValue.Id
+            }
+            $result.Add('Assignments', $assignmentResult)
+
+            return $this.AsResult($result)
+        }
+        catch
+        {
+            $this.LogError($_, 'Error retrieving data:')
+
+            throw
+        }
+    }
+
+    hidden [void] SetPolicy()
+    {
+        Confirm-M365DSCDependencies
+
+        $this.AddTelemetry('Set')
+
+        try
+        {
+            $null = $this.Connect('MicrosoftGraph')
+
+            $currentInstance = $this.Get().ToHashtable()
+
+            $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+            if ($boundParameters.ContainsKey('RoleScopeTagIds'))
+            {
+                $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
+            }
+            if ($currentInstance.Ensure -eq 'Present' -and -not $boundParameters.ContainsKey('Settings'))
+            {
+                $boundParameters.Settings = $currentInstance.Settings
+            }
+
+            $keysToRename = @{
+                'odataType'   = '@odata.type'
+                'StringValue' = 'value'
+                'IntValue'    = 'value'
+            }
+            $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters -KeyMapping $keysToRename
+            $boundParameters.Remove('Id') | Out-Null
+            $boundParameters.Remove('Assignments') | Out-Null
+
+            if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
+            {
+                Write-Verbose -Message "Creating the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Name {$($this.Name)}"
+
+                $boundParameters.Add('Platforms', $this.GetPlatform())
+                $boundParameters.Add('Technologies', $this.GetTechnologies())
+
+                $createdInstance = New-MgBetaDeviceManagementConfigurationPolicy -BodyParameter $boundParameters
+
+                $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
+                Update-DeviceConfigurationPolicyAssignment `
+                    -DeviceConfigurationPolicyId $createdInstance.Id `
+                    -Targets $assignmentsHash `
+                    -Repository 'deviceManagement/configurationPolicies'
+            }
+            elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
+            {
+                Write-Verbose -Message "Updating the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
+
+                $boundParameters.Add('Platforms', $this.GetPlatform())
+                $boundParameters.Add('Technologies', $this.ResourceCache['CurrentInstance'].Technologies)
+
+                Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $currentInstance.Id @boundParameters
+
+                if ($this.GetBoundParameters().ContainsKey('Assignments'))
+                {
+                    $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
+                    Update-DeviceConfigurationPolicyAssignment `
+                        -DeviceConfigurationPolicyId $currentInstance.Id `
+                        -Targets $assignmentsHash `
+                        -Repository 'deviceManagement/configurationPolicies'
+                }
+            }
+            elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
+            {
+                Write-Verbose -Message "Removing the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
+
+                Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
+            }
+        }
+        catch
+        {
+            $this.LogError($_, 'Error updating data:')
+
+            throw
+        }
+    }
+
+    hidden [System.String] GetPolicyFilter()
+    {
+        $technologyFilters = @()
+        foreach ($technology in $this.GetTechnologies().Split(','))
+        {
+            $technologyFilters += "technologies has '$technology'"
+        }
+
+        return "platforms eq '$($this.GetPlatform())' and templateReference/templateFamily eq 'none' and ($($technologyFilters -join ' or '))"
+    }
+
+    hidden [System.Object[]] GetExportInstances()
+    {
+        return Get-MgBetaDeviceManagementConfigurationPolicy -All `
+            -Filter $this.GetMergedFilter($this.GetPolicyFilter()) `
+            -ExpandProperty 'settings' `
+            -ErrorAction Stop
+    }
+
+    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    {
+        return @{
+            Id     = $Instance.Id
+            Name   = $Instance.Name
+            Ensure = 'Present'
+        }
+    }
+
+    [System.Collections.Hashtable] GetCompareParameters()
+    {
+        return @{
+            ExcludedProperties = @('useTemplateDefault')
+        }
+    }
+
+    # Adds the property names of the complex types to a setting instance and removes empty lists of children.
+    hidden static [void] ConvertSetting([System.Object] $Node)
+    {
+        if ($Node -is [System.Collections.IDictionary])
+        {
+            switch -Wildcard ($Node['@odata.type'])
+            {
+                '*IntegerSettingValue'
+                {
+                    # IntValue is an unsigned integer
+                    if ($Node['value'] -lt 0)
+                    {
+                        $Node['StringValue'] = "$($Node['value'])"
+                    }
+                    else
+                    {
+                        $Node['IntValue'] = $Node['value']
+                    }
+                }
+                { $_ -like '*StringSettingValue' -or $_ -like '*SecretSettingValue' }
+                {
+                    $Node['StringValue'] = $Node['value']
+                }
+            }
+
+            if (@($Node['children']).Count -eq 0)
+            {
+                $Node.Remove('children')
+            }
+
+            foreach ($value in @($Node.Values))
+            {
+                [M365DSCIntuneSettingCatalogResourceBase]::ConvertSetting($value)
+            }
+        }
+        elseif ($Node -is [System.Array])
+        {
+            foreach ($item in $Node)
+            {
+                [M365DSCIntuneSettingCatalogResourceBase]::ConvertSetting($item)
+            }
+        }
+    }
+}
