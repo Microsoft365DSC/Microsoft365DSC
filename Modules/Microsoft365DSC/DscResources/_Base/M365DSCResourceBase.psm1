@@ -1272,6 +1272,38 @@ class M365DSCResourceBase
             $null -eq [M365DSCResourceBase]::ConvertToDateTimeOffset($ScheduleInfo.StartDateTime)
     }
 
+    # Reads the current instance only if the schedule in the configuration can be ended.
+    hidden [System.Boolean] TestEndedSchedule()
+    {
+        $scheduleInfo = $this._GetProperty('ScheduleInfo')
+        $canBeEnded = [M365DSCResourceBase]::TestScheduleEnded($scheduleInfo) -or [M365DSCResourceBase]::TestDurationWithoutStart($scheduleInfo)
+
+        return $canBeEnded -and $this.TestEndedSchedule($this.Get())
+    }
+
+    # An ended schedule is in the desired state and must not be created or updated.
+    hidden [System.Boolean] TestEndedSchedule([System.Object] $CurrentInstance)
+    {
+        if ($this._GetProperty('Ensure') -eq 'Absent')
+        {
+            return $false
+        }
+
+        $scheduleInfo = $this._GetProperty('ScheduleInfo')
+        $isEnded = [M365DSCResourceBase]::TestScheduleEnded($scheduleInfo)
+        if ($CurrentInstance.Ensure -eq 'Present')
+        {
+            $isEnded = [M365DSCResourceBase]::TestDurationWithoutStart($scheduleInfo) -and [M365DSCResourceBase]::TestScheduleEnded($CurrentInstance.ScheduleInfo)
+        }
+
+        if ($isEnded)
+        {
+            Write-Verbose -Message 'The schedule has ended. It is in the desired state.'
+        }
+
+        return $isEnded
+    }
+
     # Warns that the resource is deprecated, names its replacement and, when given, a link with more information.
     hidden [void] WarnResourceDeprecated([System.String] $Replacement, [System.String] $InformationUrl)
     {
