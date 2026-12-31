@@ -847,7 +847,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should compare the admin consent and warn in the set method' {
-                $Script:roleAssignments = @(@{ AppRoleId = '3' })
+                $Script:roleAssignments = @(@{ AppRoleId = '3'; ResourceId = 'GraphPrincipalId' })
                 Mock -CommandName Write-Warning -MockWith {
                 }
                 Mock -CommandName Get-MgBetaApplication -MockWith {
@@ -904,6 +904,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $true
+
+                $Script:roleAssignments = @(@{ AppRoleId = '3'; ResourceId = 'OtherPrincipalId' })
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -BeFalse
 
                 $Script:roleAssignments = @()
                 (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $params).Test() | Should -Be $false

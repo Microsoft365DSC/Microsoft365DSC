@@ -1728,7 +1728,7 @@ class AADApplication : M365DSCResourceBase
         $oAuth2grant = $null
         $roleAssignments = $null
         $appServicePrincipal = $null
-        $grantedAppRoleIds = [System.Collections.Generic.HashSet[System.String]]::new()
+        $grantedAppRoles = [System.Collections.Generic.HashSet[System.String]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
         if ($null -eq $this.ResourceCache['SourceApiNames'])
         {
@@ -1853,7 +1853,7 @@ class AADApplication : M365DSCResourceBase
 
             foreach ($roleAssignment in $roleAssignments)
             {
-                $null = $grantedAppRoleIds.Add([System.String]$roleAssignment.AppRoleId)
+                $null = $grantedAppRoles.Add("$($roleAssignment.ResourceId)|$($roleAssignment.AppRoleId)")
             }
         }
 
@@ -1915,7 +1915,7 @@ class AADApplication : M365DSCResourceBase
 
                     if ($null -ne $appServicePrincipal)
                     {
-                        if ($grantedAppRoleIds.Contains([System.String]$resourceAccess.Id))
+                        if ($grantedAppRoles.Contains("$($apiIds[$sourceApiKey])|$($resourceAccess.Id)"))
                         {
                             $currentPermission.AdminConsentGranted = $true
                         }
