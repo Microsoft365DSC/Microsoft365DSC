@@ -1,0 +1,73 @@
+{
+  "resourceName": "AzurePolicyAssignment",
+  "generatedFrom": {
+    "workload": "Azure",
+    "apiVersion": "2023-04-01",
+    "entityType": "policyAssignments",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "IdentityPrincipalId",
+      "reason": "ReadOnly",
+      "note": "The service creates the principal of the managed identity."
+    },
+    {
+      "name": "IdentityTenantId",
+      "reason": "ReadOnly",
+      "note": "The service sets the tenant of the managed identity."
+    }
+  ],
+  "description": "This resource configures an Azure Policy assignment of a management group, a subscription, a resource group or a resource.",
+  "roles": {
+    "read": [
+      "Reader"
+    ],
+    "update": [
+      "Resource Policy Contributor"
+    ]
+  },
+  "permissions": {
+    "Azure Service Management": {
+      "delegated": {
+        "read": [
+          {
+            "name": "user_impersonation"
+          }
+        ],
+        "update": [
+          {
+            "name": "user_impersonation"
+          }
+        ]
+      },
+      "application": {
+        "read": [],
+        "update": []
+      }
+    }
+  },
+  "requiredModules": [
+    "Az.Accounts"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov",
+    "USGovDoD"
+  ],
+  "mode": "Data",
+  "commands": [
+    {
+      "module": "Az.Accounts",
+      "cmdlets": [
+        "Connect-AzAccount",
+        "Invoke-AzRestMethod",
+        "Register-AzModule"
+      ]
+    }
+  ]
+}

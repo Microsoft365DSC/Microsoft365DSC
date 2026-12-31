@@ -194,6 +194,8 @@
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
 * AzureDiagnosticSettingsCustomSecurityAttribute
   * Fixed an issue where `EventHubName` and `ServiceBusRuleId` were not applied.
+* AzurePolicyAssignment
+  * Initial release.
 * AzurePolicyDefinition
   * Initial release.
 * AzurePolicySetDefinition
