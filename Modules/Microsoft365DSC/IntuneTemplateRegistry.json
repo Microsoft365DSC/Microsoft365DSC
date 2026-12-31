@@ -44,6 +44,7 @@
     "66df8dce-0166-4b82-92f7-1f74e3ca17a3_6"
   ],
   "IntuneSecurityBaselineWindows365": "b00e1a0f-19dd-41de-8243-e6733ca7b4ae_1",
+  "IntuneSecurityBaselineWindows365ForAgents": "63404a39-a0ac-468c-84f8-6a6461ada7f3_1",
   "IntuneSettingCatalogASRRulesPolicyWindows10": "e8c053d6-9f95-42b1-a7f1-ebfd71c67a4b_1",
   "IntuneWindowsAutopilotDevicePreparationAutomaticPolicy": "a6157a7f-aa00-42d9-ac82-7d2479f545db_1",
   "IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy": "80d33118-b7b4-40d8-b15f-81be745e053f_1"

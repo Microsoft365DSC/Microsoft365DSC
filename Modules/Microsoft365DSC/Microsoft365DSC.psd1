@@ -505,6 +505,7 @@
     'IntuneSecurityBaselineMicrosoftEdge',
     'IntuneSecurityBaselineWindows10',
     'IntuneSecurityBaselineWindows365',
+    'IntuneSecurityBaselineWindows365ForAgents',
     'IntuneSettingCatalogASRRulesPolicyWindows10',
     'IntuneSettingCatalogCustomPolicyWindows10',
     'IntuneTermsAndConditions',
