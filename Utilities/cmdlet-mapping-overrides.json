@@ -41,6 +41,48 @@
       { "Name": "CountVariable", "Type": "System.String" }
     ]
   },
+  "Get-MgBetaDeviceManagementHardwareConfiguration": {
+    "Reason": "The Graph SDK has no cmdlet for BIOS configuration profiles, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementConfiguration.Read.All"
+    ],
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/hardwareConfigurations/{hardwareConfiguration-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/deviceManagement/hardwareConfigurations",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "HardwareConfigurationId", "Type": "System.String" },
+      { "Name": "ExpandProperty", "Type": "System.String[]" },
+      { "Name": "Property", "Type": "System.String[]" },
+      { "Name": "Filter", "Type": "System.String" },
+      { "Name": "Search", "Type": "System.String" },
+      { "Name": "Skip", "Type": "System.Int32" },
+      { "Name": "Sort", "Type": "System.String[]" },
+      { "Name": "Top", "Type": "System.Int32" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "PageSize", "Type": "System.Int32" },
+      { "Name": "All", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "CountVariable", "Type": "System.String" }
+    ]
+  },
   "Get-MgBetaDirectoryDeletedItemAsApplication": {
     "Reason": "Find-MgGraphCommand reports /directory/deletedItems/application, but deleted applications are only reachable through the OData cast segment microsoft.graph.application.",
     "Variants": [
@@ -264,6 +306,70 @@
       { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
     ]
   },
+  "New-MgBetaDeviceManagementHardwareConfiguration": {
+    "Reason": "The Graph SDK has no cmdlet for BIOS configuration profiles, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementConfiguration.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "POST",
+        "URI": "/deviceManagement/hardwareConfigurations",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "ConfigurationFileContent", "Type": "System.String" },
+      { "Name": "Description", "Type": "System.String" },
+      { "Name": "DisplayName", "Type": "System.String" },
+      { "Name": "FileName", "Type": "System.String" },
+      { "Name": "HardwareConfigurationFormat", "Type": "System.String" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "PerDevicePasswordDisabled", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Remove-MgBetaDeviceManagementHardwareConfiguration": {
+    "Reason": "The Graph SDK has no cmdlet for BIOS configuration profiles, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementConfiguration.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "DELETE",
+        "URI": "/deviceManagement/hardwareConfigurations/{hardwareConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "HardwareConfigurationId", "Type": "System.String" },
+      { "Name": "IfMatch", "Type": "System.String" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
   "Remove-MgBetaEntitlementManagementAccessPackageIncompatibleAccessPackageByRef": {
     "Reason": "Find-MgGraphCommand reports /incompatibleAccessPackages/$ref, but the endpoint needs the id of the object in the path.",
     "Variants": [
@@ -345,6 +451,43 @@
       { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
       { "Name": "RunAsAccount", "Type": "System.String" },
       { "Name": "ScriptContent", "Type": "System.String" },
+      { "Name": "ResponseHeadersVariable", "Type": "System.String" },
+      { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "Headers", "Type": "System.Collections.IDictionary" },
+      { "Name": "HttpPipelineAppend", "Type": "System.Object[]" },
+      { "Name": "HttpPipelinePrepend", "Type": "System.Object[]" },
+      { "Name": "Proxy", "Type": "System.Uri" },
+      { "Name": "ProxyCredential", "Type": "System.Management.Automation.PSCredential" },
+      { "Name": "ProxyUseDefaultCredentials", "Type": "System.Management.Automation.SwitchParameter" }
+    ]
+  },
+  "Update-MgBetaDeviceManagementHardwareConfiguration": {
+    "Reason": "The Graph SDK has no cmdlet for BIOS configuration profiles, the shim defines it.",
+    "Custom": true,
+    "SourceModule": "Microsoft.Graph.Beta.DeviceManagement",
+    "ApiVersion": "beta",
+    "Permissions": [
+      "DeviceManagementConfiguration.ReadWrite.All"
+    ],
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/deviceManagement/hardwareConfigurations/{hardwareConfiguration-id}",
+        "ApiVersion": "beta"
+      }
+    ],
+    "Parameters": [
+      { "Name": "HardwareConfigurationId", "Type": "System.String" },
+      { "Name": "BodyParameter", "Type": "System.Object" },
+      { "Name": "AdditionalProperties", "Type": "System.Collections.Hashtable" },
+      { "Name": "ConfigurationFileContent", "Type": "System.String" },
+      { "Name": "Description", "Type": "System.String" },
+      { "Name": "DisplayName", "Type": "System.String" },
+      { "Name": "FileName", "Type": "System.String" },
+      { "Name": "HardwareConfigurationFormat", "Type": "System.String" },
+      { "Name": "Id", "Type": "System.String" },
+      { "Name": "PerDevicePasswordDisabled", "Type": "System.Management.Automation.SwitchParameter" },
+      { "Name": "RoleScopeTagIds", "Type": "System.String[]" },
       { "Name": "ResponseHeadersVariable", "Type": "System.String" },
       { "Name": "Break", "Type": "System.Management.Automation.SwitchParameter" },
       { "Name": "Headers", "Type": "System.Collections.IDictionary" },

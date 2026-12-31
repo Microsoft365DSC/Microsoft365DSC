@@ -328,6 +328,8 @@
   * Fixed an issue where `RoleScopeTagIds` was not applied during creation.
 * IntuneCustomizationBrandingProfile
   * Fixed an issue where a profile with images could not be created.
+* IntuneDeviceConfigurationBiosPolicyWindows10
+  * Initial release.
 * IntuneDeviceConfigurationCustomAttributeMacOS
   * Initial release.
 * IntuneDeviceConfigurationCustomPolicyiOS

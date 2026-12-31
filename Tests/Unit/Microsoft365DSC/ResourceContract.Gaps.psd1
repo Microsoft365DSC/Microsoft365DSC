@@ -966,6 +966,9 @@
         Get    = 'PolicyConfigurationIngestionType'
         Export = 'PolicyConfigurationIngestionType'
     }
+    IntuneDeviceConfigurationBiosPolicyWindows10 = @{
+        Update = 'HardwareConfigurationFormat'
+    }
     IntuneDeviceConfigurationCustomAttributeMacOS = @{
         Update = @('CustomAttributeType', 'DisplayName')
     }
