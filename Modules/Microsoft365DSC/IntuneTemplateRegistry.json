@@ -34,6 +34,7 @@
   "IntuneSecurityBaselineDefenderForEndpoint": "49b8320f-e179-472e-8e2c-2fde00289ca2_1",
   "IntuneSecurityBaselineHoloLens2Advanced": "9d0f07ef-5eef-4fd3-b95d-f9efbba07d23_1",
   "IntuneSecurityBaselineHoloLens2Standard": "5d030c29-ea8d-4751-ba0d-5e3de7a84cd3_1",
+  "IntuneSecurityBaselineLocalAIAgentOpenClaw": "71e50109-7880-44df-bfc0-ebd3e36c4c85_1",
   "IntuneSecurityBaselineMicrosoft365AppsForEnterprise": "90316f12-246d-44c6-a767-f87692e86083_3",
   "IntuneSecurityBaselineMicrosoftEdge": [
     "c66347b7-8325-4954-a235-3bf2233dfbfd_3",
