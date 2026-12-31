@@ -9,7 +9,6 @@ COPY ./Utilities/Install-M365DSCAndDependencies.ps1 /DSC/Install-M365DSCAndDepen
 RUN apt-get update && apt-get install -y \
     wget \
     curl \
-    libgssapi-krb5-2 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN wget -q https://packages.microsoft.com/ubuntu/24.04/prod/pool/main/p/powershell/powershell_7.7.1-1.deb_amd64.deb && \
