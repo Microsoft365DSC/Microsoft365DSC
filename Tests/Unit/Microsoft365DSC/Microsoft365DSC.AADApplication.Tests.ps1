@@ -982,7 +982,63 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Should -Invoke -CommandName Write-Warning -Exactly 1
                 $instance.ResourceCache['NavigationCache'].Keys | Should -Be '11111111-1111-1111-1111-111111111111'
-            }        }
+            }
+        }
+
+        Context -Name 'Existing owners are preserved when Owners is not specified' -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-MgBetaApplication -MockWith {
+                    return @{
+                        DisplayName = 'App1'
+                        Id          = '5dcb2237-c61b-4258-9c85-eae2aaeba9d6'
+                        AppId       = '22222222-2222-2222-2222-222222222222'
+                        Description = 'Old description'
+                    }
+                }
+
+                Mock -CommandName Get-MgApplicationOwner -MockWith {
+                    return @(
+                        @{
+                            Id                = 'owner-object-id-1'
+                            userPrincipalName = 'owner1@contoso.com'
+                        }
+                    )
+                }
+
+                Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                    return 'owner-object-id-1'
+                }
+
+                Mock -CommandName Remove-MgApplicationOwnerDirectoryObjectByRef -MockWith {
+                }
+            }
+
+            It 'Should not remove existing owners when Owners is not specified' {
+                $testParams = @{
+                    DisplayName = 'App1'
+                    Description = 'Updated description'
+                    Ensure      = 'Present'
+                    Credential  = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaApplication -Exactly 1
+                Should -Invoke -CommandName Remove-MgApplicationOwnerDirectoryObjectByRef -Exactly 0
+            }
+
+            It 'Should remove existing owners when Owners is explicitly set to an empty array' {
+                $testParams = @{
+                    DisplayName = 'App1'
+                    Description = 'Updated description'
+                    Owners      = @()
+                    Ensure      = 'Present'
+                    Credential  = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-MgApplicationOwnerDirectoryObjectByRef -Exactly 1
+            }
+        }
     }
 }
 

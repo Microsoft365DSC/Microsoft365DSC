@@ -1089,7 +1089,7 @@ class AADApplication : M365DSCResourceBase
             Remove-MgBetaApplication -ApplicationId $currentAADApp.ObjectID
         }
 
-        if ($this.Ensure -ne 'Absent')
+        if ($this.Ensure -ne 'Absent' -and $this.GetBoundParameters().ContainsKey('Owners'))
         {
             Write-Verbose -Message "Ensuring that the Azure AD Application {$($this.DisplayName)} has the correct Owners."
             $desiredOwnersValue = @()

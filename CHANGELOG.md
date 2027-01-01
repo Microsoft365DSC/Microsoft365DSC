@@ -36,6 +36,8 @@
     `AuthenticationBehaviors` was set to `Null`.
   * Fixed an issue where a pre-authorized application was sent without a valid id if
     several applications had its name.
+  * Fixed an issue where existing `Owners` were removed during updates when `Owners` was
+    not specified.
 * AADAuthenticationFeatureTogglePolicy
   * Initial release.
 * AADAuthenticationFlowPolicy
