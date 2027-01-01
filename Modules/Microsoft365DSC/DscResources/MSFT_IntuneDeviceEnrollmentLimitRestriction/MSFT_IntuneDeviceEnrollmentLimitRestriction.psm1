@@ -163,6 +163,11 @@ class IntuneDeviceEnrollmentLimitRestriction : M365DSCIntuneResourceBase
 
         $this.AddTelemetry('Set')
 
+        if ($this.Ensure -eq 'Present')
+        {
+            Assert-M365DSCIntuneNoExcludedGroup -DisplayName $this.DisplayName -Assignments $this.Assignments
+        }
+
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters

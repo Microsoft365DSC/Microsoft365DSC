@@ -469,12 +469,19 @@
   * Fixed an issue where certificates could not be removed from a policy.
 * IntuneDeviceEnrollmentLimitRestriction
   * Fixed an issue where an update without `Priority` sent an empty priority.
+  * Fixed an issue where a restriction was assigned to excluded groups. It now returns an
+    error.
 * IntuneDeviceEnrollmentNotification
   * Initial release.
 * IntuneDeviceEnrollmentPlatformRestriction
   * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
     blocked.
   * Fixed an issue where an empty priority was sent when `Priority` was not specified.
+  * Fixed an issue where a restriction was assigned to excluded groups. It now returns an
+    error.
+* IntuneDeviceEnrollmentStatusPageWindows10
+  * Fixed an issue where a status page was assigned to excluded groups. It now returns
+    an error.
 * IntuneDeviceFeaturesConfigurationPolicyIOS
   * Added properties `IdentityCertificateForClientAuthentication` and
     `SingleSignOnExtensionPkinitCertificate`.
