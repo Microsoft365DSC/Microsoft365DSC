@@ -118,6 +118,14 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     [System.String[]] $RemoveSharePointLocation
 
     [DscProperty()]
+    [System.ComponentModel.Description('The OverwriteLabel parameter specifies whether to overwrite a manual label. Valid values are: $true: Overwrite the manual label. $false: Don''t overwrite the manual label. This value is the default. This parameter works only on Exchange locations. Requires ApplySensitivityLabelOverwriteWorkloads.')]
+    [System.Nullable[System.Boolean]] $OverwriteLabel
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ApplySensitivityLabelOverwriteWorkloads parameter specifies the workloads where the policy overwrites an existing label. Valid values are: None, Exchange and ''Exchange, SharePoint, OneDriveForBusiness''. The value must be Exchange when OverwriteLabel is $true.')]
+    [System.String] $ApplySensitivityLabelOverwriteWorkloads
+
+    [DscProperty()]
     [System.ComponentModel.Description('The PolicyRBACScopes parameter specifies the administrative units to assign to the policy. A valid value is the display name or the Microsoft Entra ObjectID (GUID value) of the administrative unit.')]
     [System.String[]] $PolicyRBACScopes
 
@@ -196,35 +204,37 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
             }
 
             $result = @{
-                Name                              = $policy.Name
-                Comment                           = $policy.Comment
-                ApplySensitivityLabel             = $policy.ApplySensitivityLabel
-                Ensure                            = 'Present'
-                ExchangeSender                    = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSender)
-                ExchangeSenderException           = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderException)
-                ExchangeSenderMemberOf            = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderMemberOf)
-                ExchangeSenderMemberOfException   = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderMemberOfException)
-                ExchangeLocation                  = $policy.ExchangeLocation.Name
-                AddExchangeLocation               = $policy.AddExchangeLocation
-                RemoveExchangeLocation            = $policy.RemoveExchangeLocation
-                ExternalMailRightsManagementOwner = $policy.ExternalMailRightsManagementOwner
-                Mode                              = $policy.Mode
-                OneDriveLocation                  = $policy.OneDriveLocation.Name
-                AddOneDriveLocation               = $policy.AddOneDriveLocation
-                RemoveOneDriveLocation            = $policy.RemoveOneDriveLocation
-                OneDriveLocationException         = $policy.OneDriveLocationException.Name
-                OneDriveSharedBy                  = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.OneDriveSharedBy)
-                ExceptIfOneDriveSharedBy          = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExceptIfOneDriveSharedBy)
-                AddOneDriveLocationException      = $policy.AddOneDriveLocationException.Name
-                RemoveOneDriveLocationException   = $policy.RemoveOneDriveLocationException.Name
-                PolicyRBACScopes                  = $policyRBACScopesValue
-                Priority                          = $policy.Priority
-                SharePointLocation                = $policy.SharePointLocation.Name
-                SharePointLocationException       = $policy.SharePointLocationException.Name
-                AddSharePointLocationException    = $policy.AddSharePointLocationException.Name
-                RemoveSharePointLocationException = $policy.RemoveSharePointLocationException.Name
-                AddSharePointLocation             = $policy.AddSharePointLocation
-                RemoveSharePointLocation          = $policy.RemoveSharePointLocation
+                Name                                    = $policy.Name
+                Comment                                 = $policy.Comment
+                ApplySensitivityLabel                   = $policy.ApplySensitivityLabel
+                ApplySensitivityLabelOverwriteWorkloads = $policy.ApplySensitivityLabelOverwriteWorkloads
+                Ensure                                  = 'Present'
+                ExchangeSender                          = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSender)
+                ExchangeSenderException                 = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderException)
+                ExchangeSenderMemberOf                  = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderMemberOf)
+                ExchangeSenderMemberOfException         = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExchangeSenderMemberOfException)
+                ExchangeLocation                        = $policy.ExchangeLocation.Name
+                AddExchangeLocation                     = $policy.AddExchangeLocation
+                RemoveExchangeLocation                  = $policy.RemoveExchangeLocation
+                ExternalMailRightsManagementOwner       = $policy.ExternalMailRightsManagementOwner
+                Mode                                    = $policy.Mode
+                OneDriveLocation                        = $policy.OneDriveLocation.Name
+                AddOneDriveLocation                     = $policy.AddOneDriveLocation
+                RemoveOneDriveLocation                  = $policy.RemoveOneDriveLocation
+                OneDriveLocationException               = $policy.OneDriveLocationException.Name
+                OneDriveSharedBy                        = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.OneDriveSharedBy)
+                ExceptIfOneDriveSharedBy                = [SCAutoSensitivityLabelPolicy]::GetRecipientAddresses($policy.ExceptIfOneDriveSharedBy)
+                AddOneDriveLocationException            = $policy.AddOneDriveLocationException.Name
+                RemoveOneDriveLocationException         = $policy.RemoveOneDriveLocationException.Name
+                OverwriteLabel                          = $policy.OverwriteLabel
+                PolicyRBACScopes                        = $policyRBACScopesValue
+                Priority                                = $policy.Priority
+                SharePointLocation                      = $policy.SharePointLocation.Name
+                SharePointLocationException             = $policy.SharePointLocationException.Name
+                AddSharePointLocationException          = $policy.AddSharePointLocationException.Name
+                RemoveSharePointLocationException       = $policy.RemoveSharePointLocationException.Name
+                AddSharePointLocation                   = $policy.AddSharePointLocation
+                RemoveSharePointLocation                = $policy.RemoveSharePointLocation
             }
 
             return $this.AsResult($result)

@@ -163,40 +163,44 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Policy already exists and is in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    AddSharePointLocation             = @('https://contoso.sharepoint.com/sites/sales')
-                    ApplySensitivityLabel             = 'TopSecret'
-                    Comment                           = 'Test'
-                    Credential                        = $Credential
-                    Ensure                            = 'Present'
-                    ExchangeLocation                  = @('All')
-                    ExchangeSender                    = @('PradeepG@contoso.com')
-                    ExternalMailRightsManagementOwner = 'MeganB@contoso.com'
-                    ExchangeSenderException           = @('MeganB@contoso.com')
-                    ExchangeSenderMemberOf            = @('sales@contoso.com')
-                    ExchangeSenderMemberOfException   = @('marketing@contoso.com')
-                    Mode                              = 'Enable'
-                    OneDriveSharedBy                  = @('AdeleV@contoso.com')
-                    PolicyRBACScopes                  = @('New York Office')
-                    Name                              = 'TestPolicy'
-                    Priority                          = 0
+                    AddSharePointLocation                   = @('https://contoso.sharepoint.com/sites/sales')
+                    ApplySensitivityLabel                   = 'TopSecret'
+                    ApplySensitivityLabelOverwriteWorkloads = 'Exchange'
+                    OverwriteLabel                          = $true
+                    Comment                                 = 'Test'
+                    Credential                              = $Credential
+                    Ensure                                  = 'Present'
+                    ExchangeLocation                        = @('All')
+                    ExchangeSender                          = @('PradeepG@contoso.com')
+                    ExternalMailRightsManagementOwner       = 'MeganB@contoso.com'
+                    ExchangeSenderException                 = @('MeganB@contoso.com')
+                    ExchangeSenderMemberOf                  = @('sales@contoso.com')
+                    ExchangeSenderMemberOfException         = @('marketing@contoso.com')
+                    Mode                                    = 'Enable'
+                    OneDriveSharedBy                        = @('AdeleV@contoso.com')
+                    PolicyRBACScopes                        = @('New York Office')
+                    Name                                    = 'TestPolicy'
+                    Priority                                = 0
                 }
 
                 Mock -CommandName Get-AutoSensitivityLabelPolicy -MockWith {
                     return @{
-                        ApplySensitivityLabel             = 'TopSecret'
-                        Comment                           = 'Test'
-                        ExchangeLocation                  = @(@{Name='All'})
-                        ExchangeSender                    = [System.Collections.ArrayList]@('PradeepG@contoso.com')
-                        ExternalMailRightsManagementOwner = 'MeganB@contoso.com'
-                        ExchangeSenderException           = [System.Collections.ArrayList]@('MeganB@contoso.com')
-                        ExchangeSenderMemberOf            = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"sales@contoso.com","DisplayName":"Sales"}')
-                        ExchangeSenderMemberOfException   = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"marketing@contoso.com","DisplayName":"Marketing"}')
-                        Mode                              = 'Enable'
-                        OneDriveSharedBy                  = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"AdeleV@contoso.com","DisplayName":"Adele Vance"}')
-                        PolicyRBACScopes                  = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
-                        Name                              = 'TestPolicy'
-                        Priority                          = 0
-                        SharePointLocation                = @(@{ Name = 'https://contoso.sharepoint.com/sites/sales' })
+                        ApplySensitivityLabel                   = 'TopSecret'
+                        ApplySensitivityLabelOverwriteWorkloads = 'Exchange'
+                        OverwriteLabel                          = $true
+                        Comment                                 = 'Test'
+                        ExchangeLocation                        = @(@{Name='All'})
+                        ExchangeSender                          = [System.Collections.ArrayList]@('PradeepG@contoso.com')
+                        ExternalMailRightsManagementOwner       = 'MeganB@contoso.com'
+                        ExchangeSenderException                 = [System.Collections.ArrayList]@('MeganB@contoso.com')
+                        ExchangeSenderMemberOf                  = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"sales@contoso.com","DisplayName":"Sales"}')
+                        ExchangeSenderMemberOfException         = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"marketing@contoso.com","DisplayName":"Marketing"}')
+                        Mode                                    = 'Enable'
+                        OneDriveSharedBy                        = [System.Collections.ArrayList]@('{"PrimarySmtpAddress":"AdeleV@contoso.com","DisplayName":"Adele Vance"}')
+                        PolicyRBACScopes                        = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
+                        Name                                    = 'TestPolicy'
+                        Priority                                = 0
+                        SharePointLocation                      = @(@{ Name = 'https://contoso.sharepoint.com/sites/sales' })
                     }
                 }
             }

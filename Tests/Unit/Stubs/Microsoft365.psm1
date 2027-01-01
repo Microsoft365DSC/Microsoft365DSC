@@ -47334,7 +47334,11 @@ function New-AutoSensitivityLabelPolicy
 
         [Parameter()]
         [System.Boolean]
-        $OverwriteLabel
+        $OverwriteLabel,
+
+        [Parameter()]
+        [System.Object]
+        $ApplySensitivityLabelOverwriteWorkloads
     )
 }
 function New-AutoSensitivityLabelRule
@@ -50503,7 +50507,11 @@ function Set-AutoSensitivityLabelPolicy
 
         [Parameter()]
         [System.Boolean]
-        $StartSimulation
+        $StartSimulation,
+
+        [Parameter()]
+        [System.Object]
+        $ApplySensitivityLabelOverwriteWorkloads
     )
 }
 function Set-AutoSensitivityLabelRule

@@ -667,8 +667,9 @@
   * Fixed an issue where the tenant isolation was turned off when `Enabled` was not
     specified.
 * SCAutoSensitivityLabelPolicy
-  * Added properties `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`,
-    `OneDriveSharedBy` and `PolicyRBACScopes`.
+  * Added properties `ApplySensitivityLabelOverwriteWorkloads`,
+    `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`, `OneDriveSharedBy`,
+    `OverwriteLabel` and `PolicyRBACScopes`.
   * Changed the LCM runs to reuse the list of policies for up to one minute.
   * Fixed an issue where changed locations were not updated.
   * Fixed an issue where the `Add` and `Remove` properties of the locations always
