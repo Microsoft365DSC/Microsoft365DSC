@@ -663,16 +663,23 @@
 * SCDeviceConditionalAccessRule
   * Fixed an issue where the groups in `TargetGroups` were not found.
 * SCDLPCompliancePolicy
-  * Added properties `EnforcementPlanes`, `Locations` and `PolicyRBACScopes`.
+  * Added properties `EndpointDlpAdaptiveScopes`, `EndpointDlpAdaptiveScopesException`,
+    `EnforcementPlanes`, `ExchangeAdaptiveScopes`, `ExchangeAdaptiveScopesException`,
+    `Locations`, `OneDriveAdaptiveScopes`, `OneDriveAdaptiveScopesException`,
+    `PolicyRBACScopes`, `SharePointAdaptiveScopes`,
+    `SharePointAdaptiveScopesException`, `TeamsAdaptiveScopes` and
+    `TeamsAdaptiveScopesException`.
   * Fixed an issue where location exceptions were returned with their display name.
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
 * SCDLPComplianceRule
-  * Added properties `AddRecipients`, `ApplyBrandingTemplate`, `ApplyHtmlDisclaimer`,
+  * Added properties `AddRecipients`, `AlertProperties`, `ApplyBrandingTemplate`,
+    `ApplyHtmlDisclaimer`, `ContentFileTypeMatches`, `ContentIsShared`,
     `DocumentCreatedBy`, `DocumentMatchesPatterns`, `DocumentSizeOver`,
     `EncryptRMSTemplate`, `EnforcePortalAccess`, `EvaluateRulePerComponent`,
-    `ExceptIfAccessScope`, `ExceptIfDocumentContainsWords`,
-    `ExceptIfDocumentMatchesPatterns`, `ExceptIfDocumentSizeOver`, `ExceptIfFrom`,
+    `ExceptIfAccessScope`, `ExceptIfContentFileTypeMatches`, `ExceptIfContentIsShared`,
+    `ExceptIfDocumentContainsWords`, `ExceptIfDocumentMatchesPatterns`,
+    `ExceptIfDocumentSizeOver`, `ExceptIfFrom`,
     `ExceptIfFromMemberOf`, `ExceptIfHeaderContainsWords`,
     `ExceptIfHeaderMatchesPatterns`, `ExceptIfMessageSizeOver`,
     `ExceptIfRecipientADAttributeContainsWords`,
@@ -681,14 +688,17 @@
     `ExceptIfSentToMemberOf`, `ExceptIfUnscannableDocumentExtensionIs`,
     `ExceptIfWithImportance`, `From`, `FromMemberOf`, `HeaderContainsWords`,
     `HeaderMatchesPatterns`, `MessageSizeOver`, `Moderate`, `ModifySubject`,
-    `NonBifurcatingAccessScope`, `NotifyEmailCustomSubject`,
-    `NotifyPolicyTipCustomTextTranslations`, `NotifyPolicyTipDisplayOption`,
-    `NotifyPolicyTipUrl`, `NotifyUserType`, `PrependSubject`,
+    `NonBifurcatingAccessScope`, `NotifyEmailCustomSenderDisplayName`,
+    `NotifyEmailCustomSubject`, `NotifyEmailExchangeIncludeAttachment`,
+    `NotifyOverrideRequirements`, `NotifyPolicyTipCustomTextTranslations`,
+    `NotifyPolicyTipDisplayOption`, `NotifyPolicyTipUrl`, `NotifyUserType`,
+    `OnPremisesScannerDlpRestrictions`, `PrependSubject`, `Priority`,
     `RecipientADAttributeContainsWords`, `RecipientADAttributeMatchesPatterns`,
     `RedirectMessageTo`, `RemoveHeader`, `RestrictAccess`, `RestrictWebGrounding`,
     `SenderADAttributeContainsWords`, `SenderADAttributeMatchesPatterns`,
     `SenderAddressLocation`, `SenderDomainIs`, `SenderIPRanges`, `SentTo`,
-    `SharedByIRMUserRisk`, `UnscannableDocumentExtensionIs` and `WithImportance`.
+    `SharedByIRMUserRisk`, `ThirdPartyAppDlpRestrictions`,
+    `UnscannableDocumentExtensionIs` and `WithImportance`.
   * Fixed an issue where values in `SetHeader` were cut off at a colon.
   * Conditions that are part of `AdvancedRule` are no longer exported separately.
 * SCDLPKeywordDictionary

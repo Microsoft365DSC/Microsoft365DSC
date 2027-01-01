@@ -10,7 +10,28 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "DocumentCreatedByMemberOf",
+      "reason": "NotConfigurable",
+      "note": "The service rejects the condition in every workload."
+    },
+    {
+      "name": "ExceptIfDocumentCreatedByMemberOf",
+      "reason": "NotConfigurable",
+      "note": "The service rejects the exception in every workload."
+    },
+    {
+      "name": "ActivationDate",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves the parameter for internal use."
+    },
+    {
+      "name": "ExpiryDate",
+      "reason": "NotConfigurable",
+      "note": "Microsoft reserves the parameter for internal use."
+    }
+  ],
   "description": "This resource configures a DLP Compliance Rule in Purview.",
   "roles": {
     "read": [

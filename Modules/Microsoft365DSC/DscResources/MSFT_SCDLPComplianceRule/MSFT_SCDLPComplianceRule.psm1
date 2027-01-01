@@ -58,12 +58,20 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $Disabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The Priority parameter specifies a priority value for the rule that determines the order of rule processing within the policy. A lower integer value indicates a higher priority, the value 0 is the highest priority, and rules can''t have the same priority value. Valid values and the default value for this parameter depend on the number of existing rules in the policy. For example, if there are 8 existing rules: Valid priority values for the existing 8 rules are from 0 through 7. Valid priority values for a new 9th rule that you add to the policy are from 0 through 8. The default value for a new 9th rule that you add to the policy is 8. If you modify the priority value of a rule, the position of the rule in the list changes to match the priority value you specify. In other words, if you set the priority value of a rule to the same value as an existing rule, the priority value of the existing rule and all other lower priority rules after it is increased by 1.')]
+    [System.Nullable[System.UInt32]] $Priority
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Quarantine parameter specifies an action that quarantines messages. Valid values are: $true: The message is delivered to the hosted quarantine. $false: The message is not quarantined.')]
     [System.Nullable[System.Boolean]] $Quarantine
 
     [DscProperty()]
     [System.ComponentModel.Description('The GenerateAlert parameter specifies an action for the DLP rule that notifies the specified users when the conditions of the rule are met.')]
     [System.String[]] $GenerateAlert
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AlertProperties parameter specifies when the DLP rule generates an alert. Requires GenerateAlert.')]
+    [MSFT_SCDLPAlertProperties] $AlertProperties
 
     [DscProperty()]
     [System.ComponentModel.Description('The GenerateIncidentReport parameter specifies an action for the DLP rule that sends an incident report to the specified users when the conditions of the rule are met.')]
@@ -78,6 +86,11 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.ComponentModel.Description('The NotifyAllowOverride parameter specifies the notification override options when the conditions of the rule are met.')]
     [ValidateSet('FalsePositive', 'WithoutJustification', 'WithJustification')]
     [System.String[]] $NotifyAllowOverride
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyOverrideRequirements parameter specifies whether users must acknowledge an override of the DLP rule. Requires NotifyAllowOverride.')]
+    [ValidateSet('None', 'WithAcknowledgement')]
+    [System.String] $NotifyOverrideRequirements
 
     [DscProperty()]
     [System.ComponentModel.Description('The NotifyEmailCustomText parameter specifies the custom text in the email notification message that''s sent to recipients when the conditions of the rule are met.')]
@@ -282,6 +295,22 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $ContentIsNotLabeled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ContentFileTypeMatches parameter specifies a condition for the DLP rule that looks for files of the specified types. Valid values are: Word processing, Spreadsheet, Presentation, Archive, Mail. This parameter applies to the devices workload.')]
+    [System.String[]] $ContentFileTypeMatches
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfContentFileTypeMatches parameter specifies an exception for the DLP rule that looks for files of the specified types. Valid values are: Word processing, Spreadsheet, Presentation, Archive, Mail. This parameter applies to the devices workload.')]
+    [System.String[]] $ExceptIfContentFileTypeMatches
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ContentIsShared parameter specifies a condition for the DLP rule that looks for content that is shared. This parameter applies to the OneDrive workload.')]
+    [System.Nullable[System.Boolean]] $ContentIsShared
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExceptIfContentIsShared parameter specifies an exception for the DLP rule that looks for content that is shared. This parameter applies to the OneDrive workload.')]
+    [System.Nullable[System.Boolean]] $ExceptIfContentIsShared
+
+    [DscProperty()]
     [System.ComponentModel.Description('The SetHeader The SetHeader parameter specifies an action for the DLP rule that adds or modifies a header field and value in the message header. You can specify multiple header name and value pairs separated by commas')]
     [System.String[]] $SetHeader
 
@@ -459,6 +488,14 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [System.String] $NotifyEmailCustomSubject
 
     [DscProperty()]
+    [System.ComponentModel.Description('The NotifyEmailCustomSenderDisplayName parameter specifies the display name of the sender in the email notification message that''s sent to recipients when the conditions of the rule are met.')]
+    [System.String] $NotifyEmailCustomSenderDisplayName
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The NotifyEmailExchangeIncludeAttachment parameter specifies whether the original email message is attached to the email notification message. This parameter applies to the Exchange workload.')]
+    [System.Nullable[System.Boolean]] $NotifyEmailExchangeIncludeAttachment
+
+    [DscProperty()]
     [System.ComponentModel.Description('The NotifyPolicyTipCustomTextTranslations parameter specifies the localized policy tip text that''s shown when the conditions of the rule are met, based on the client settings. This parameter uses the syntax ''CultureCode:Text''. Valid culture codes are supported values from the Microsoft .NET Framework CultureInfo class.')]
     [System.String[]] $NotifyPolicyTipCustomTextTranslations
 
@@ -507,6 +544,14 @@ class SCDLPComplianceRule : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The RestrictWebGrounding parameter specifies an action for the DLP rule that blocks web grounding.')]
     [System.Nullable[System.Boolean]] $RestrictWebGrounding
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The OnPremisesScannerDlpRestrictions parameter specifies an action for the DLP rule that restricts files in on-premises repositories.')]
+    [MSFT_SCDLPOnPremisesScannerDlpRestriction[]] $OnPremisesScannerDlpRestrictions
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ThirdPartyAppDlpRestrictions parameter specifies an action for the DLP rule that restricts files in third-party cloud apps.')]
+    [MSFT_SCDLPThirdPartyAppDlpRestriction[]] $ThirdPartyAppDlpRestrictions
 
     [DscProperty()]
     [System.ComponentModel.Description('The DocumentCreatedBy parameter specifies a condition for the DLP rule that looks for documents that are created by the specified identity. This parameter applies to SharePoint and OneDrive workloads.')]
@@ -666,15 +711,18 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 DisplayName                                  = $PolicyRule.DisplayName
                 AdvancedRule                                 = $newAdvancedRule
                 ContentContainsSensitiveInformation          = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ContentContainsSensitiveInformation
-                EndpointDlpRestrictions                      = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.EndpointDlpRestrictions)
+                EndpointDlpRestrictions                      = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($PolicyRule.EndpointDlpRestrictions, @('Setting', 'Value', 'Value2'))
                 ExceptIfContentContainsSensitiveInformation  = ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $PolicyRule.ExceptIfContentContainsSensitiveInformation
                 ContentPropertyContainsWords                 = $PolicyRule.ContentPropertyContainsWords
                 Disabled                                     = $PolicyRule.Disabled
+                Priority                                     = $PolicyRule.Priority
                 Quarantine                                   = $PolicyRule.Quarantine
                 GenerateAlert                                = Get-M365DSCArrayFromProperty -PropertyValue $PolicyRule.GenerateAlert -ElementType ([System.String])
+                AlertProperties                              = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.AlertProperties, @('AggregationType', 'Threshold', 'TimeWindow', 'VolumeThreshold'))
                 GenerateIncidentReport                       = $PolicyRule.GenerateIncidentReport
                 IncidentReportContent                        = $ArrayIncidentReportContent
                 NotifyAllowOverride                          = $NotifyAllowOverrideValue
+                NotifyOverrideRequirements                   = $PolicyRule.NotifyOverrideRequirements
                 NotifyEmailCustomText                        = [regex]::Replace($PolicyRule.NotifyEmailCustomText, $fancyDoubleQuotes, "`"")
                 NotifyPolicyTipCustomText                    = [regex]::Replace($PolicyRule.NotifyPolicyTipCustomText, $fancyDoubleQuotes, "`"")
                 NotifyUser                                   = $PolicyRule.NotifyUser
@@ -722,6 +770,10 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 SentToMemberOf                               = $PolicyRule.SentToMemberOf
                 DocumentContainsWords                        = $PolicyRule.DocumentContainsWords
                 ContentIsNotLabeled                          = $PolicyRule.ContentIsNotLabeled
+                ContentFileTypeMatches                       = [SCDLPComplianceRule]::GetFileTypeNames($PolicyRule.ContentFileTypeMatches)
+                ExceptIfContentFileTypeMatches               = [SCDLPComplianceRule]::GetFileTypeNames($PolicyRule.ExceptIfContentFileTypeMatches)
+                ContentIsShared                              = $PolicyRule.ContentIsShared
+                ExceptIfContentIsShared                      = $PolicyRule.ExceptIfContentIsShared
                 SetHeader                                    = [SCDLPComplianceRule]::ConvertFromKeyValueTable($PolicyRule.SetHeader)
                 AnyOfRecipientAddressContainsWords           = $anyOfRecipientAddressContainsWordsValue
                 AnyOfRecipientAddressMatchesPatterns         = $anyOfRecipientAddressMatchesPatternsValue
@@ -768,6 +820,8 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 RedirectMessageTo                            = $PolicyRule.RedirectMessageTo
                 RemoveHeader                                 = $PolicyRule.RemoveHeader
                 NotifyEmailCustomSubject                     = $PolicyRule.NotifyEmailCustomSubject
+                NotifyEmailCustomSenderDisplayName           = $PolicyRule.NotifyEmailCustomSenderDisplayName
+                NotifyEmailExchangeIncludeAttachment         = $PolicyRule.NotifyEmailExchangeIncludeAttachment
                 NotifyPolicyTipCustomTextTranslations        = $PolicyRule.NotifyPolicyTipCustomTextTranslations
                 NotifyPolicyTipDisplayOption                 = $PolicyRule.NotifyPolicyTipDisplayOption
                 NotifyPolicyTipUrl                           = $PolicyRule.NotifyPolicyTipUrl
@@ -778,8 +832,10 @@ class SCDLPComplianceRule : M365DSCResourceBase
                 EnforcePortalAccess                          = $PolicyRule.EnforcePortalAccess
                 Moderate                                     = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.Moderate, @('ModerateMessageByManager', 'ModerateMessageByUser'))
                 ModifySubject                                = [SCDLPComplianceRule]::ConvertFromActionTable($PolicyRule.ModifySubject, @('Patterns', 'ReplaceStrategy', 'SubjectText'))
-                RestrictAccess                               = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($PolicyRule.RestrictAccess)
+                RestrictAccess                               = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($PolicyRule.RestrictAccess, @('Setting', 'Value'))
                 RestrictWebGrounding                         = $PolicyRule.RestrictWebGrounding
+                OnPremisesScannerDlpRestrictions             = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($PolicyRule.OnPremisesScannerDlpRestrictions, @('Setting', 'Value', 'Value2'))
+                ThirdPartyAppDlpRestrictions                 = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($PolicyRule.ThirdPartyAppDlpRestrictions, @('App', 'Setting', 'Value'))
                 DocumentCreatedBy                            = $PolicyRule.DocumentCreatedBy
                 SharedByIRMUserRisk                          = $PolicyRule.SharedByIRMUserRisk
             }
@@ -869,7 +925,7 @@ class SCDLPComplianceRule : M365DSCResourceBase
             }
         }
 
-        foreach ($propertyName in @('AddRecipients', 'ApplyHtmlDisclaimer', 'Moderate', 'ModifySubject'))
+        foreach ($propertyName in @('AddRecipients', 'AlertProperties', 'ApplyHtmlDisclaimer', 'Moderate', 'ModifySubject'))
         {
             if ($null -ne $boundParameters[$propertyName])
             {
@@ -919,7 +975,17 @@ class SCDLPComplianceRule : M365DSCResourceBase
 
         if ($null -ne $boundParameters.EndpointDlpRestrictions)
         {
-            $boundParameters.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPEndpointDlpRestrictions($boundParameters.EndpointDlpRestrictions)
+            $boundParameters.EndpointDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($boundParameters.EndpointDlpRestrictions, @('Setting', 'Value', 'Value2'))
+        }
+
+        if ($null -ne $boundParameters.OnPremisesScannerDlpRestrictions)
+        {
+            $boundParameters.OnPremisesScannerDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($boundParameters.OnPremisesScannerDlpRestrictions, @('Setting', 'Value', 'Value2'))
+        }
+
+        if ($null -ne $boundParameters.ThirdPartyAppDlpRestrictions)
+        {
+            $boundParameters.ThirdPartyAppDlpRestrictions = [SCDLPComplianceRule]::ConvertSCDLPRestrictions($boundParameters.ThirdPartyAppDlpRestrictions, @('App', 'Setting', 'Value'))
         }
 
         if ($this.Ensure -eq 'Present' -and $CurrentRule.Ensure -eq 'Absent')
@@ -1225,18 +1291,49 @@ class SCDLPComplianceRule : M365DSCResourceBase
         }) -join "`n"
     }
 
-    hidden static [System.Object[]] ConvertSCDLPEndpointDlpRestrictions([System.Object[]] $EndpointDlpRestrictions)
+    hidden static [System.String[]] GetFileTypeNames([System.String[]] $FileTypeIds)
     {
-        if ($null -eq $EndpointDlpRestrictions)
+        if ($FileTypeIds.Count -eq 0)
+        {
+            return $null
+        }
+
+        $fileTypeNames = @{
+            '29b89383-a6f8-47ad-b594-3b364698b921' = 'Word processing'
+            '31ed09c0-1da5-4b7f-a23f-4f8b5bae839f' = 'Presentation'
+            '6256dc0f-9add-4dd2-8798-5139664ed8dc' = 'Mail'
+            'abae71fd-17b1-4716-963f-e0cdbe8ddf9b' = 'Spreadsheet'
+            'd6ea7928-706f-4c8a-9a1f-53926659dd5c' = 'Archive'
+        }
+
+        $values = @()
+        foreach ($fileTypeId in $FileTypeIds)
+        {
+            if ($fileTypeNames.ContainsKey($fileTypeId))
+            {
+                $values += $fileTypeNames[$fileTypeId]
+            }
+            else
+            {
+                $values += $fileTypeId
+            }
+        }
+
+        return $values
+    }
+
+    hidden static [System.Object[]] ConvertSCDLPRestrictions([System.Object[]] $Restrictions, [System.String[]] $PropertyNames)
+    {
+        if ($null -eq $Restrictions)
         {
             return $null
         }
 
         $returnValue = @()
-        foreach ($restriction in $EndpointDlpRestrictions)
+        foreach ($restriction in $Restrictions)
         {
             $currentRestriction = @{}
-            foreach ($propertyName in @('Setting', 'Value', 'Value2'))
+            foreach ($propertyName in $PropertyNames)
             {
                 if ($restriction -is [System.Collections.IDictionary])
                 {
@@ -1412,6 +1509,26 @@ class MSFT_SCDLPAddRecipients
     [System.String[]] $CopyTo
 }
 
+class MSFT_SCDLPAlertProperties
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Specifies how alerts are triggered for multiple matches of the rule. None: Alerts are triggered for every match. SimpleAggregation: Alerts are triggered based on the values of Threshold, VolumeThreshold and TimeWindow.')]
+    [ValidateSet('None', 'SimpleAggregation')]
+    [System.String] $AggregationType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the number of matches within the time window that trigger an alert.')]
+    [System.Nullable[System.UInt32]] $Threshold
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the time window in minutes.')]
+    [System.Nullable[System.UInt32]] $TimeWindow
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the volume of the matched content in megabytes within the time window that triggers an alert.')]
+    [System.Nullable[System.UInt32]] $VolumeThreshold
+}
+
 class MSFT_SCDLPHtmlDisclaimer
 {
     [DscProperty(Mandatory)]
@@ -1454,6 +1571,36 @@ class MSFT_SCDLPModifySubject
     [DscProperty(Mandatory)]
     [System.ComponentModel.Description('The text to insert into the subject.')]
     [System.String] $SubjectText
+}
+
+class MSFT_SCDLPOnPremisesScannerDlpRestriction
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The restriction to apply to the file. Valid values are: RestrictAccess, SetAccess, MoveFile.')]
+    [System.String] $Setting
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The value of the restriction. Valid values for RestrictAccess are: MakePrivate, RemoveOversharing. Valid values for SetAccess are: InheritFromParent, SetLabelBasedPermissions, SetACL. Valid values for MoveFile are: Quarantine, Trash.')]
+    [System.String] $Value
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The additional value of SetAccess and MoveFile. Valid values for InheritFromParent are: InheritRestricitveOnly, InheritAny. Valid values for Trash are: LeaveStub, NoStub. For Quarantine, specify the path of the quarantine folder. For SetACL, specify the users or groups that keep access.')]
+    [System.String] $Value2
+}
+
+class MSFT_SCDLPThirdPartyAppDlpRestriction
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The cloud app to restrict, for example Box or Dropbox.')]
+    [System.String] $App
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The restriction to apply to the file. Valid values are: SendMatch, MakePrivate, RemoveExternalUsers, TrashFile, RemoveSharedLink.')]
+    [System.String] $Setting
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The state of the restriction. The valid value is On.')]
+    [System.String] $Value
 }
 
 class MSFT_SCDLPRestrictAccess
