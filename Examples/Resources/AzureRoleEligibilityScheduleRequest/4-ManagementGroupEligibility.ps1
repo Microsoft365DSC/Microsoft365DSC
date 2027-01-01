@@ -31,11 +31,10 @@ Configuration Example
             PrincipalType         = "User"
             Ensure                = "Present"
             ScheduleInfo          = MSFT_AzureRoleEligibilityScheduleRequestSchedule {
-                startDateTime = '2024-01-15T08:00:00Z'
-                expiration    = MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration
+                expiration = MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration
                 {
-                    type        = 'afterDateTime'
-                    endDateTime = '2025-12-31T23:59:59Z'
+                    type     = 'afterDuration'
+                    duration = 'P365D'
                 }
             }
             ApplicationId         = $ApplicationId

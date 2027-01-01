@@ -32,10 +32,9 @@ Configuration Example
             Justification         = "Owner access for the platform engineering team during the datacentre migration."
             Ensure                = "Present"
             ScheduleInfo          = MSFT_AzureRoleAssignmentScheduleRequestSchedule{
-                startDateTime = '2026-09-01T08:00:00Z'
-                expiration    = MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration{
-                    type        = 'afterDateTime'
-                    endDateTime = '2027-08-31T23:59:59Z'
+                expiration = MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration{
+                    type     = 'afterDuration'
+                    duration = 'P180D'
                 }
             }
             SubscriptionId        = "<subscription-id>"

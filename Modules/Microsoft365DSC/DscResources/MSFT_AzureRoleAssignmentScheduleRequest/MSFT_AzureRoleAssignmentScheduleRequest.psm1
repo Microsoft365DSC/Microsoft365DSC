@@ -645,6 +645,8 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
                 @{ Type = 'SameInstant'; Path = 'ScheduleInfo.StartDateTime' }
                 @{ Type = 'SameInstant'; Path = 'ScheduleInfo.expiration.endDateTime' }
+                @{ Type = 'DurationMatchesEnd'; Expiration = 'ScheduleInfo.expiration'; Start = 'ScheduleInfo.startDateTime' }
+                @{ Type = 'IgnoreWhenOnlyCurrent'; When = @{ Property = 'ScheduleInfo.expiration.type'; In = @('afterDateTime', 'afterDuration') } }
             )
         }
     }
