@@ -200,6 +200,21 @@
         "IntuneMicrosoftTunnelSite"
       ]
     },
+    "IntuneRootCertificateProfileIOS": {
+      "relations": [
+        {
+          "property": "RootCertificate",
+          "targetResource": "IntuneTrustedRootCertificateIOS",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "$ref": "#/templates/IntuneAssignments"
+        }
+      ],
+      "resources": [
+        "IntuneDeviceConfigurationSCEPCertificatePolicyIOS"
+      ]
+    },
     "IntuneMobileAppCategories": {
       "relations": [
         {
@@ -350,6 +365,7 @@
         "IntuneDeviceConfigurationPolicyMacOS",
         "IntuneDeviceConfigurationPolicyWindows10",
         "IntuneDeviceConfigurationPolicyiOS",
+        "IntuneDeviceConfigurationSCEPCertificatePolicyIOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyWindows10",
         "IntuneDeviceConfigurationSecureAssessmentPolicyWindows10",
         "IntuneDeviceConfigurationSharedMultiDevicePolicyWindows10",

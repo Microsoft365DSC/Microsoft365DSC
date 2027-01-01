@@ -382,6 +382,8 @@
 * IntuneDeviceConfigurationPolicyMacOS
   * Fixed an issue where `appleEventsAllowedReceivers` in `PrivacyAccessControls`
     was exported incorrectly.
+* IntuneDeviceConfigurationSCEPCertificatePolicyIOS
+  * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyWindows10
   * Fixed an issue where a policy without a root certificate could not be created,
     updated or exported.
