@@ -170,6 +170,7 @@
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.
 * AADUser
+  * Added property `AdministrativeUnits`.
   * Fixed an issue where the password of a new user was written to the verbose output.
   * Fixed an issue where guest users were missing in the export and were returned without
     licenses, groups, manager and sponsors.

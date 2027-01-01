@@ -23,7 +23,7 @@
     }
     AADRoleDefinition = @{ Map = @{ RolePermissions = 'RolePermissions.AllowedResourceActions' } }
     AADRoleSetting = @{ Service = @{ RoleDefinitionId = 'ContractRoleDefinitionId' } }
-    AADUser = @{ Value = @{ EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
+    AADUser = @{ Value = @{ AdministrativeUnits = '7c1d2f7e-0000-4000-8000-000000000007'; EmployeeHireDate = '2030-07-07T07:07:07.0000000Z'; EmployeeLeaveDateTime = '2030-07-07T07:07:07.0000000Z' } }
     AzurePolicyAssignment = @{
         Value   = @{ Metadata = '{"contract":"metadata"}'; Parameters = '{"contract":"parameters"}'; PolicyDefinition = '/providers/Microsoft.Authorization/policyDefinitions/Contract' }
         Service = @{ Metadata = @{ contract = 'metadata' }; Parameters = @{ contract = 'parameters' }; PolicyDefinitionId = '/providers/Microsoft.Authorization/policyDefinitions/Contract' }

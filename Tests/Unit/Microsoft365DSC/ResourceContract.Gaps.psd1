@@ -344,10 +344,10 @@
     AADTokenLifetimePolicy = @{
     }
     AADUser = @{
-        Get    = @('LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')
-        Create = @('LicenseAssignment', 'Manager', 'MemberOf', 'Roles', 'Sponsors')
-        Update = @('LicenseAssignment', 'Roles')
-        Export = @('LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')
+        Get    = @('AdministrativeUnits', 'LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')
+        Create = @('AdministrativeUnits', 'LicenseAssignment', 'Manager', 'MemberOf', 'Roles', 'Sponsors')
+        Update = @('AdministrativeUnits', 'LicenseAssignment', 'Roles')
+        Export = @('AdministrativeUnits', 'LicenseAssignment', 'Manager', 'MemberOf', 'PhoneNumber', 'Roles', 'Sponsors')
     }
     AADUserFlowAttribute = @{
         Update = @('DataType', 'DisplayName')

@@ -170,6 +170,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     })
                     Manager                       = 'Manager@contoso.onmicrosoft.com'
                     Sponsors                      = @('Sponsor@contoso.onmicrosoft.com', 'Finance Team')
+                    AdministrativeUnits           = @('Unit One', 'unit-2')
                     Credential                    = $Credential
                 }
 
@@ -216,6 +217,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             id   = 'Manager'
                             body = @{
                                 userPrincipalName = 'Manager@contoso.onmicrosoft.com'
+                            }
+                        }
+                        @{
+                            id   = 'AdministrativeUnits'
+                            body = @{
+                                value = @(
+                                    @{
+                                        id          = 'unit-1'
+                                        displayName = 'Unit One'
+                                    }
+                                    @{
+                                        id          = 'unit-2'
+                                        displayName = 'Unit Two'
+                                    }
+                                    @{
+                                        id             = 'unit-3'
+                                        displayName    = 'Dynamic Unit'
+                                        membershipType = 'Dynamic'
+                                    }
+                                )
                             }
                         }
                         @{
@@ -520,6 +541,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Surname                       = 'Smith'
                     UsageLocation                 = 'US'
                     MemberOf                      = 'TestGroup'
+                    AdministrativeUnits           = 'Unit One'
                     Password                      = $Credential
                     Ensure                        = 'Present'
                     CompanyName                   = 'Contoso'
@@ -594,6 +616,35 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         GroupTypes        = @()
                     }
                 }
+
+                Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                    return '12345-12345-12345-12345-12345'
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                    return @{
+                        Id          = 'unit-1'
+                        DisplayName = 'Unit One'
+                    }
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    return @{
+                        value = @(
+                            @{
+                                '@odata.type' = '#microsoft.graph.administrativeUnit'
+                                id            = 'unit-2'
+                                displayName   = 'Unit Two'
+                            }
+                        )
+                    }
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -MockWith {
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef -MockWith {
+                }
             }
 
             It 'Should return present from the Get method' {
@@ -604,6 +655,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADUser' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Remove-MgGroupMemberDirectoryObjectByRef' -Exactly 1
                 Should -Invoke -CommandName 'New-MgGroupMemberByRef' -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef -Exactly 1
             }
 
             It 'Should return false from the Test method' {
@@ -896,6 +949,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         SkuID         = '12345-12345-12345-12345-12345'
                     }
                 }
+
+                Mock -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                    return @{
+                        Id          = 'unit-1'
+                        DisplayName = 'Unit One'
+                    }
+                }
+
+                Mock -CommandName Get-MgDirectoryAdministrativeUnitMember -MockWith {
+                    return @{
+                        Id = '23456789-1234-1234-1234-123456789012'
+                    }
+                }
             }
 
             It 'Should Reverse Engineer resource from the Export method' {
@@ -907,6 +973,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADUser' -MethodName 'Export' -Parameters $testParams
                 Should -Invoke -CommandName Invoke-M365DSCGraphBatchRequest -Exactly 1
                 $result | Should -Match 'ENTERPRISE_PREMIUM'
+                $result | Should -Match 'AdministrativeUnits .*Unit One'
+            }
+
+            It 'Should export the user when the administrative units cannot be read' {
+                Mock -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                    throw 'Insufficient privileges to complete the operation.'
+                }
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AADUser' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'ENTERPRISE_PREMIUM'
+                $result | Should -Not -Match 'AdministrativeUnits'
             }
         }
     }
