@@ -139,6 +139,7 @@
     'AADApplication',
     'AADApplicationFederatedIdentityCredential',
     'AADAppManagementPolicy',
+    'AADAppManagementPolicyAssignment',
     'AADAttributeSet',
     'AADAuthenticationContextClassReference',
     'AADAuthenticationFeatureTogglePolicy',

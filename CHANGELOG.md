@@ -29,6 +29,9 @@
     FIXES [#7994](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7994)
   * Fixed an issue where restrictions that were not specified were removed.
     FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
+* AADAppManagementPolicyAssignment
+  * Initial release.
+    FIXES [#7995](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7995)
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to

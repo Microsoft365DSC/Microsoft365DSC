@@ -18,8 +18,8 @@
     },
     {
       "name": "AppManagementPolicies",
-      "reason": "Deferred",
-      "note": "Policy assignment link. No resource writes it yet."
+      "reason": "OwnedByOtherResource",
+      "note": "AADAppManagementPolicyAssignment assigns the policy"
     },
     {
       "name": "Certification",
