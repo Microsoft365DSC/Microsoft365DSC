@@ -252,34 +252,6 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCIntuneResourceBase
 
             Write-Verbose -Message "Found the Intune Device Compliance Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
-            $complexScheduledActionsForRule = @()
-            foreach ($actionConfiguration in $devicePolicy.ScheduledActionsForRule.ScheduledActionConfigurations)
-            {
-                $scheduledAction = [ordered]@{
-                    ActionType       = [string]$actionConfiguration.ActionType
-                    GracePeriodHours = $actionConfiguration.GracePeriodHours
-                }
-                if ($null -ne $actionConfiguration.NotificationMessageCCList -and `
-                        $actionConfiguration.NotificationMessageCCList.Count -gt 0)
-                {
-                    [System.String[]]$groups = @()
-                    foreach ($group in $actionConfiguration.NotificationMessageCCList)
-                    {
-                        $groups += (Get-M365DSCIntuneGroup -GroupId $group).DisplayName
-                    }
-                    $scheduledAction.Add('NotificationMessageCCList', $groups)
-                }
-                if ($null -ne $actionConfiguration.NotificationTemplateId -and `
-                        $actionConfiguration.NotificationTemplateId -ne '00000000-0000-0000-0000-000000000000')
-                {
-                    $notificationTemplate = Get-MgBetaDeviceManagementNotificationMessageTemplate `
-                        -NotificationMessageTemplateId $actionConfiguration.NotificationTemplateId `
-                        -ErrorAction SilentlyContinue
-                    $scheduledAction.Add('NotificationTemplateId', $notificationTemplate.DisplayName)
-                }
-                $complexScheduledActionsForRule += $scheduledAction
-            }
-
             $results = @{
                 DisplayName                                        = $devicePolicy.DisplayName
                 Id                                                 = $devicePolicy.Id
@@ -292,7 +264,7 @@ class IntuneDeviceCompliancePolicyAndroidWorkProfile : M365DSCIntuneResourceBase
                 WorkProfileInactiveBeforeScreenLockInMinutes       = $devicePolicy.workProfileInactiveBeforeScreenLockInMinutes
                 WorkProfilePasswordMinimumLength                   = $devicePolicy.workProfilePasswordMinimumLength
                 WorkProfilePasswordExpirationInDays                = $devicePolicy.workProfilePasswordExpirationInDays
-                ScheduledActionsForRule                            = $complexScheduledActionsForRule
+                ScheduledActionsForRule                            = Get-M365DSCIntuneScheduledAction -Policy $devicePolicy
                 PasswordRequired                                   = $devicePolicy.passwordRequired
                 PasswordMinimumLength                              = $devicePolicy.passwordMinimumLength
                 PasswordRequiredType                               = $devicePolicy.passwordRequiredType

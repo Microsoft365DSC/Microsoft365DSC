@@ -3055,6 +3055,9 @@ function Update-M365DSCIntuneCertificateReference
 .PARAMETER Policy
     Specifies the policy with its expanded scheduledActionsForRule.
 
+.PARAMETER TemplatePropertyName
+    Specifies the name of the property that receives the display name of the notification template.
+
 .OUTPUTS
     System.Object[]
 
@@ -3069,7 +3072,11 @@ function Get-M365DSCIntuneScheduledAction
     (
         [Parameter(Mandatory = $true)]
         [System.Object]
-        $Policy
+        $Policy,
+
+        [Parameter()]
+        [System.String]
+        $TemplatePropertyName = 'notificationTemplateId'
     )
 
     $scheduledActions = @()
@@ -3094,7 +3101,7 @@ function Get-M365DSCIntuneScheduledAction
         if (-not [System.String]::IsNullOrEmpty($templateId) -and $templateId -ne [System.Guid]::Empty)
         {
             $template = Get-MgBetaDeviceManagementNotificationMessageTemplate -NotificationMessageTemplateId $templateId -ErrorAction SilentlyContinue
-            $scheduledAction.notificationTemplateId = $template.DisplayName
+            $scheduledAction.$TemplatePropertyName = $template.DisplayName
         }
 
         $scheduledActions += $scheduledAction

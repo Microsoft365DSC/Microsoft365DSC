@@ -231,34 +231,6 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCIntuneResourceBase
                 $complexDeviceCompliancePolicyScript = $null
             }
 
-            $complexScheduledActionsForRule = @()
-            foreach ($actionConfiguration in $devicePolicy.ScheduledActionsForRule.ScheduledActionConfigurations)
-            {
-                $scheduledAction = [ordered]@{
-                    ActionType       = [string]$actionConfiguration.ActionType
-                    GracePeriodHours = $actionConfiguration.GracePeriodHours
-                }
-                if ($null -ne $actionConfiguration.NotificationMessageCCList -and `
-                        $actionConfiguration.NotificationMessageCCList.Count -gt 0)
-                {
-                    [System.String[]]$groups = @()
-                    foreach ($group in $actionConfiguration.NotificationMessageCCList)
-                    {
-                        $groups += (Get-M365DSCIntuneGroup -GroupId $group).DisplayName
-                    }
-                    $scheduledAction.Add('NotificationMessageCCList', $groups)
-                }
-                if ($null -ne $actionConfiguration.NotificationTemplateId -and `
-                        $actionConfiguration.NotificationTemplateId -ne '00000000-0000-0000-0000-000000000000')
-                {
-                    $notificationTemplate = Get-MgBetaDeviceManagementNotificationMessageTemplate `
-                        -NotificationMessageTemplateId $actionConfiguration.NotificationTemplateId `
-                        -ErrorAction SilentlyContinue
-                    $scheduledAction.Add('NotificationTemplateId', $notificationTemplate.DisplayName)
-                }
-                $complexScheduledActionsForRule += $scheduledAction
-            }
-
             Write-Verbose -Message "Found the Intune Device Compliance Policy for macOS with DisplayName {$($this.DisplayName)}"
             $results = @{
                 DisplayName                                   = $devicePolicy.DisplayName
@@ -277,7 +249,7 @@ class IntuneDeviceCompliancePolicyMacOS : M365DSCIntuneResourceBase
                 OsMaximumVersion                              = $devicePolicy.osMaximumVersion
                 OsMinimumBuildVersion                         = $devicePolicy.osMinimumBuildVersion
                 OsMaximumBuildVersion                         = $devicePolicy.osMaximumBuildVersion
-                ScheduledActionsForRule                       = $complexScheduledActionsForRule
+                ScheduledActionsForRule                       = Get-M365DSCIntuneScheduledAction -Policy $devicePolicy
                 DeviceCompliancePolicyScript                  = $complexDeviceCompliancePolicyScript
                 SystemIntegrityProtectionEnabled              = $devicePolicy.systemIntegrityProtectionEnabled
                 DeviceThreatProtectionEnabled                 = $devicePolicy.deviceThreatProtectionEnabled
