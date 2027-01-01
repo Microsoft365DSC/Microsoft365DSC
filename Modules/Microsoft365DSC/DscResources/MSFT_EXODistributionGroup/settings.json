@@ -19,6 +19,30 @@
   },
   "description": "",
   "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [],
+        "update": [
+          {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
+      },
+      "application": {
+        "read": [],
+        "update": [
+          {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
+          {
+            "name": "GroupMember.Read.All"
+          }
+        ]
+      }
+    },
     "Office 365 Exchange Online": {
       "application": {
         "read": [
@@ -36,6 +60,7 @@
     "exchange": {
       "requiredRoles": {
         "read": [
+          "View-Only Configuration",
           "View-Only Recipients"
         ],
         "update": [
@@ -52,7 +77,9 @@
       }
     }
   },
-  "requiredModules": [],
+  "requiredModules": [
+    "Microsoft.Graph.Identity.DirectoryManagement"
+  ],
   "supportedEnvironments": [
     "Global",
     "USGov"
@@ -62,12 +89,27 @@
     {
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
+        "Get-AdministrativeUnit",
         "Get-DistributionGroup",
         "Get-DistributionGroupMember",
         "Get-Recipient",
         "New-DistributionGroup",
         "Remove-DistributionGroup",
         "Set-DistributionGroup"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryAdministrativeUnit",
+        "New-MgDirectoryAdministrativeUnitMemberByRef",
+        "Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef"
+      ]
+    },
+    {
+      "module": "MSCloudLoginAssistant",
+      "cmdlets": [
+        "Get-MSCloudLoginConnectionProfile"
       ]
     }
   ]

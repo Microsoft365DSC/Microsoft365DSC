@@ -4593,6 +4593,15 @@ function Get-AdminAuditLogConfig
 
     )
 }
+function Get-AdministrativeUnit
+{
+    [CmdletBinding()]
+    param(
+        [Parameter()]
+        [System.Object]
+        $Identity
+    )
+}
 function Get-AntiPhishPolicy
 {
     [CmdletBinding()]

@@ -76,8 +76,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     GroupType                          = @('Universal')
                     RecipientTypeDetails               = 'MailUniversalDistributionGroup'
                     AcceptMessagesOnlyFromSendersOrMembersWithDisplayNames = @('john.smith@contoso.com')
+                    AdministrativeUnits                = @('unit-1', 'unit-2')
+                    ExternalDirectoryObjectId          = '12345-12345-12345-12345-12345'
                 }
             }
+
+            Mock -CommandName Get-AdministrativeUnit -MockWith {
+                return @{
+                    DisplayName = "Unit of $($PesterBoundParameters.Identity)"
+                }
+            }
+
+            Mock -CommandName Update-M365DSCAdministrativeUnitMembership -MockWith {
+            }
+
             Mock -CommandName Get-Recipient -MockWith {
                 return @{
                     Name               = 'john.smith@contoso.com'
@@ -169,6 +181,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Distribution group exists but is not in the desired state. UPDATE IT.' -Fixture {
             BeforeAll {
                 $testParams = @{
+                    AdministrativeUnits                = 'Unit of unit-1'
                     Alias                              = 'demodg'
                     BccBlocked                         = $False
                     BypassNestedModerationEnabled      = $False
@@ -207,6 +220,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXODistributionGroup' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Set-DistributionGroup' -Exactly 1
+                Should -Invoke -CommandName Update-M365DSCAdministrativeUnitMembership -Exactly 1 -ParameterFilter { $MemberId -eq '12345-12345-12345-12345-12345' -and $Values -eq 'Unit of unit-1' }
             }
 
             It 'Should return Present from the Get method' {
@@ -217,6 +231,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Distribution group exists and is already in the desired state. DO NOTHING.' -Fixture {
             BeforeAll {
                 $testParams = @{
+                    AdministrativeUnits                = @('Unit of unit-1', 'unit-2')
                     Alias                              = 'demodg'
                     BccBlocked                         = $False
                     BypassNestedModerationEnabled      = $False
@@ -319,6 +334,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXODistributionGroup' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'AdministrativeUnits .*Unit of unit-1.*Unit of unit-2'
             }
         }
     }
