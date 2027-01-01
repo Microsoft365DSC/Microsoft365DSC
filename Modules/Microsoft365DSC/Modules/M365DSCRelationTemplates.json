@@ -204,6 +204,21 @@
         "IntuneMicrosoftTunnelSite"
       ]
     },
+    "IntuneRootCertificateProfileAndroidDeviceOwner": {
+      "relations": [
+        {
+          "property": "RootCertificate",
+          "targetResource": "IntuneTrustedRootCertificateAndroidDeviceOwner",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "$ref": "#/templates/IntuneAssignments"
+        }
+      ],
+      "resources": [
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner"
+      ]
+    },
     "IntuneRootCertificateProfileAndroidWork": {
       "relations": [
         {
@@ -420,6 +435,7 @@
         "IntuneDeviceConfigurationPolicyMacOS",
         "IntuneDeviceConfigurationPolicyWindows10",
         "IntuneDeviceConfigurationPolicyiOS",
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner",
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork",
         "IntuneDeviceConfigurationSCEPCertificatePolicyIOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyMacOS",
