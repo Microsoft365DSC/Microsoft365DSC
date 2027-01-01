@@ -52,6 +52,8 @@ Configuration Example
             ApplyWaterMarkingFontSize                         = 10
             ApplyWaterMarkingLayout                           = "Diagonal"
             ApplyWaterMarkingText                             = "Confidential"
+            ApplyDynamicWatermarkingEnabled                   = $true
+            DynamicWatermarkDisplay                           = "Confidential `${Consumer.PrincipalName} `${Device.DateTime}"
             EncryptionEnabled                                 = $true
             EncryptionProtectionType                          = "Template"
             EncryptionRightsDefinitions                       = "contoso.com:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,PRINT,EXTRACT,REPLY,REPLYALL,FORWARD"
