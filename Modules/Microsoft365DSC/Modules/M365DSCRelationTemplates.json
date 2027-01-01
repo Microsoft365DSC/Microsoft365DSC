@@ -219,6 +219,21 @@
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner"
       ]
     },
+    "IntuneRootCertificateProfileAndroidOpenSourceProject": {
+      "relations": [
+        {
+          "property": "RootCertificate",
+          "targetResource": "IntuneTrustedRootCertificateAndroidOpenSourceProject",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "$ref": "#/templates/IntuneAssignments"
+        }
+      ],
+      "resources": [
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject"
+      ]
+    },
     "IntuneRootCertificateProfileAndroidWork": {
       "relations": [
         {
@@ -438,6 +453,7 @@
         "IntuneDeviceConfigurationPolicyWindows10",
         "IntuneDeviceConfigurationPolicyiOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner",
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject",
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork",
         "IntuneDeviceConfigurationSCEPCertificatePolicyIOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyMacOS",

@@ -1273,6 +1273,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'IntuneDeviceConfigurationPolicyWindows10',
             'IntuneDeviceConfigurationPolicyiOS',
             'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner',
+            'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject',
             'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork',
             'IntuneDeviceConfigurationSCEPCertificatePolicyIOS',
             'IntuneDeviceConfigurationSCEPCertificatePolicyMacOS',
