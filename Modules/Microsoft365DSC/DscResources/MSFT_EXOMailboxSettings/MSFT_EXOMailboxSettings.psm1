@@ -40,6 +40,23 @@ class EXOMailboxSettings : M365DSCResourceBase
     [System.String] $AuditLogAgeLimit
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AuditAdmin parameter specifies the mailbox operations to log for administrators as part of mailbox audit logging. Valid values are: None, AddFolderPermissions, ApplyRecord, Copy, Create, FolderBind, HardDelete, ModifyFolderPermissions, Move, MoveToDeletedItems, RecordDelete, RemoveFolderPermissions, SendAs, SendOnBehalf, SoftDelete, Update, UpdateFolderPermissions, UpdateCalendarDelegation, UpdateInboxRules. The AuditEnabled parameter must be set to $true to enable mailbox audit logging.')]
+    [System.String[]] $AuditAdmin
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AuditDelegate parameter specifies the mailbox operations to log for delegate users as part of mailbox audit logging. Valid values are: None, AddFolderPermissions, ApplyRecord, Create, FolderBind, HardDelete, ModifyFolderPermissions, Move, MoveToDeletedItems, RecordDelete, RemoveFolderPermissions, SendAs, SendOnBehalf, SoftDelete, Update, UpdateFolderPermissions, UpdateInboxRules. The AuditEnabled parameter must be set to $true to enable mailbox audit logging.')]
+    [System.String[]] $AuditDelegate
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AuditOwner parameter specifies the mailbox operations to log for mailbox owners as part of mailbox audit logging. Valid values include: None, AddFolderPermissions, ApplyRecord, Create, HardDelete, MailboxLogin, ModifyFolderPermissions, Move, MoveToDeletedItems, RecordDelete, RemoveFolderPermissions, SoftDelete, Update, UpdateFolderPermissions, UpdateCalendarDelegation, UpdateInboxRules. The AuditEnabled parameter must be set to $true to enable mailbox audit logging.')]
+    [System.String[]] $AuditOwner
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DefaultAuditSet parameter specifies whether to revert the mailbox operations that are logged in the mailbox audit log back to the set of default operations for the specified logon type. Valid values are: Admin: Reverts the mailbox operations to log for administrators back to the default list of operations. Delegate: Reverts the mailbox operations to log for delegate users back to the default list of operations. Owner: Reverts the mailbox operations to log for mailbox owners back to the default list of operations. With on-by-default mailbox auditing in the cloud-based service, a set of mailbox operations are logged by default for each logon type. This list of operations is managed by Microsoft, and new mailbox operations are automatically added to auditing as they''re released. If you change the list of mailbox operations for any logon type (by using the AuditAdmin, AuditDelegate, or AuditOwner parameters), any new mailbox operation released by Microsoft aren''t audited. You need to explicitly add new mailbox operations to the list of operations for a logon type. Use this parameter to revert the mailbox back to the Microsoft-managed list of mailbox operations that are audited for a logon type. Specify a logon type either in this parameter or with its own list of operations. A logon type is only removed from this parameter when its own list of operations is specified.')]
+    [ValidateSet('Admin', 'Delegate', 'Owner')]
+    [System.String[]] $DefaultAuditSet
+
+    [DscProperty()]
     [System.ComponentModel.Description('The DateFormat parameter specifies a valid date format based on the current or specified language for the mailbox.')]
     [System.String] $DateFormat
 
@@ -69,6 +86,10 @@ class EXOMailboxSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $HiddenFromAddressListsEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The IssueWarningQuota parameter specifies the warning threshold for the size of the mailbox. If the mailbox reaches or exceeds this size, the user receives a descriptive warning message. A valid value is a number up to 1.999999999 terabytes (2199023254528 bytes) or the value unlimited. When you enter a number, you can qualify it with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. The IssueWarningQuota value must be less than or equal to the ProhibitSendReceiveQuota value. In Exchange Online, the quota value is determined by the subscriptions and licenses that administrators purchase and assign in the Microsoft 365 admin center. You can lower the quota value, and you might be able to raise the quota, but you can''t exceed the maximum value that''s allowed by the subscription or license. In Exchange Online, you can''t use this parameter on public folder mailboxes.')]
+    [System.String] $IssueWarningQuota
+
+    [DscProperty()]
     [System.ComponentModel.Description('The MailTip parameter specifies the custom MailTip text for this recipient. The MailTip is shown to senders when they start drafting an email message to this recipient.')]
     [System.String] $MailTip
 
@@ -91,6 +112,14 @@ class EXOMailboxSettings : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The MessageCopyForSMTPClientSubmissionEnabled parameter specifies whether to copy the sender for messages that are sent using SMTP client submission (SMTP AUTH).')]
     [System.Nullable[System.Boolean]] $MessageCopyForSMTPClientSubmissionEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ProhibitSendQuota parameter specifies a size limit for the mailbox. If the mailbox reaches or exceeds this size, the mailbox can''t send new messages, and the user receives a descriptive warning message. A valid value is a number up to 1.999999999 terabytes (2199023254528 bytes) or the value unlimited. When you enter a number, you can qualify it with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. The ProhibitSendQuota value must be less than or equal to the ProhibitSendReceiveQuota value. In Exchange Online, the quota value is determined by the subscriptions and licenses that administrators purchase and assign in the Microsoft 365 admin center. You can lower the quota value, and you might be able to raise the quota, but you can''t exceed the maximum value that''s allowed by the subscription or license. In Exchange Online, you can''t use this parameter on public folder mailboxes.')]
+    [System.String] $ProhibitSendQuota
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ProhibitSendReceiveQuota parameter specifies a size limit for the mailbox. If the mailbox reaches or exceeds this size, the mailbox can''t send or receive new messages. Messages sent to the mailbox are returned to the sender with a descriptive error message. This value effectively determines the maximum size of the mailbox. A valid value is a number up to 1.999999999 terabytes (2199023254528 bytes) or the value unlimited. When you enter a number, you can qualify it with one of the following units: B (bytes), KB (kilobytes), MB (megabytes), GB (gigabytes), TB (terabytes). Unqualified values are typically treated as bytes, but small values might be rounded up to the nearest kilobyte. The value must be greater than or equal to the ProhibitSendQuota or IssueWarningQuota values. In Exchange Online, the quota value is determined by the subscriptions and licenses that administrators purchase and assign in the Microsoft 365 admin center. You can lower the quota value, but you can''t exceed the maximum value that''s allowed by the subscription or license. In Exchange Online, you can''t use this parameter on public folder mailboxes.')]
+    [System.String] $ProhibitSendReceiveQuota
 
     [DscProperty()]
     [System.ComponentModel.Description('The RecipientLimits parameter specifies the maximum number of recipients allowed in messages sent by the mailbox. In the cloud-based service, a valid value is an integer from 1 to 1000. The default value is 500.')]
@@ -119,6 +148,10 @@ class EXOMailboxSettings : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The AcceptMessagesOnlyFromSendersOrMembers parameter specifies who is allowed to send messages to this recipient. Messages from other senders are rejected. Valid values for this parameter are individual senders and groups in your organization. Use the primary SMTP addresses.')]
     [System.String[]] $AcceptMessagesOnlyFromSendersOrMembers
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The RejectMessagesFromSendersOrMembers parameter specifies who isn''t allowed to send messages to this recipient. Messages from these senders are rejected. Valid values for this parameter are individual senders and groups in your organization. Individual senders are mailboxes, mail users, and mail contacts. Groups are distribution groups, mail-enabled security groups, and dynamic distribution groups. Specifying a group means all members of the group aren''t allowed to send messages to this recipient. Use the primary SMTP addresses.')]
+    [System.String[]] $RejectMessagesFromSendersOrMembers
 
     [DscProperty()]
     [System.ComponentModel.Description('The CalendarRepairDisabled parameter specifies whether to prevent calendar items in the mailbox from being repaired by the Calendar Repair Assistant.')]
@@ -292,7 +325,8 @@ class EXOMailboxSettings : M365DSCResourceBase
                           'CustomAttribute5', 'CustomAttribute6', 'CustomAttribute7', 'CustomAttribute8', 'CustomAttribute9', 'CustomAttribute10', 'CustomAttribute11',
                           'CustomAttribute12', 'CustomAttribute13', 'CustomAttribute14', 'CustomAttribute15', 'ElcProcessingDisabled', 'ExtensionCustomAttribute1', 'ExtensionCustomAttribute2',
                           'ExtensionCustomAttribute3', 'ExtensionCustomAttribute4', 'ExtensionCustomAttribute5', 'MailTipTranslations', 'MessageTrackingReadStatusEnabled', 'ModeratedBy', 'ModerationEnabled',
-                          'RulesQuota', 'SendModerationNotifications', 'SimpleDisplayName')
+                          'RulesQuota', 'SendModerationNotifications', 'SimpleDisplayName', 'AuditAdmin', 'AuditDelegate', 'AuditOwner', 'IssueWarningQuota', 'ProhibitSendQuota',
+                          'ProhibitSendReceiveQuota', 'RejectMessagesFromSendersOrMembers')
         $this.ResourceCache['RecipientAddresses'] = @{}
     }
 
@@ -370,6 +404,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                 SharingPolicy                             = $mailboxInfo.SharingPolicy
                 AuditEnabled                              = $mailboxInfo.AuditEnabled
                 AuditLogAgeLimit                          = $mailboxInfo.AuditLogAgeLimit
+                DefaultAuditSet                           = $mailboxInfo.DefaultAuditSet
                 DateFormat                                = $mailboxSettings.DateFormat
                 DeliverToMailboxAndForward                = $mailboxInfo.DeliverToMailboxAndForward
                 ExternalOofOptions                        = $mailboxInfo.ExternalOofOptions
@@ -377,12 +412,15 @@ class EXOMailboxSettings : M365DSCResourceBase
                 ForwardingSmtpAddress                     = $mailboxInfo.ForwardingSmtpAddress -replace '^smtp:'
                 GrantSendOnBehalfTo                       = Get-M365DSCRecipientAddress -Identity $mailboxInfo.GrantSendOnBehalfTo -Cache $this.ResourceCache['RecipientAddresses']
                 HiddenFromAddressListsEnabled             = $mailboxInfo.HiddenFromAddressListsEnabled
+                IssueWarningQuota                         = $mailboxInfo.IssueWarningQuota
                 MailTip                                   = Remove-M365DSCMailTipHtml -Value $mailboxInfo.MailTip
                 MaxReceiveSize                            = $mailboxInfo.MaxReceiveSize
                 MaxSendSize                               = $mailboxInfo.MaxSendSize
                 MessageCopyForSendOnBehalfEnabled         = $mailboxInfo.MessageCopyForSendOnBehalfEnabled
                 MessageCopyForSentAsEnabled               = $mailboxInfo.MessageCopyForSentAsEnabled
                 MessageCopyForSMTPClientSubmissionEnabled = $mailboxInfo.MessageCopyForSMTPClientSubmissionEnabled
+                ProhibitSendQuota                         = $mailboxInfo.ProhibitSendQuota
+                ProhibitSendReceiveQuota                  = $mailboxInfo.ProhibitSendReceiveQuota
                 RecipientLimits                           = $mailboxInfo.RecipientLimits
                 RequireSenderAuthenticationEnabled        = $mailboxInfo.RequireSenderAuthenticationEnabled
                 RetainDeletedItemsFor                     = $mailboxInfo.RetainDeletedItemsFor
@@ -390,6 +428,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                 SingleItemRecoveryEnabled                 = $mailboxInfo.SingleItemRecoveryEnabled
                 TimeFormat                                = $mailboxSettings.TimeFormat
                 AcceptMessagesOnlyFromSendersOrMembers    = Get-M365DSCRecipientAddress -Identity $mailboxInfo.AcceptMessagesOnlyFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
+                RejectMessagesFromSendersOrMembers        = Get-M365DSCRecipientAddress -Identity $mailboxInfo.RejectMessagesFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
                 EmailAddresses                            = $emailAddressesValue
                 MailTipTranslations                       = $mailTipTranslationsValue
                 ModeratedBy                               = Get-M365DSCRecipientAddress -Identity $mailboxInfo.ModeratedBy -Cache $this.ResourceCache['RecipientAddresses']
@@ -402,6 +441,16 @@ class EXOMailboxSettings : M365DSCResourceBase
                 SendModerationNotifications               = $mailboxInfo.SendModerationNotifications
                 SimpleDisplayName                         = $mailboxInfo.SimpleDisplayName
                 Ensure                                    = 'Present'
+            }
+
+            foreach ($auditList in @('AuditAdmin', 'AuditDelegate', 'AuditOwner'))
+            {
+                # Exchange Online returns an empty list for the value None
+                $result.$auditList = @('None')
+                if ($mailboxInfo.$auditList.Count -gt 0)
+                {
+                    $result.$auditList = $mailboxInfo.$auditList
+                }
             }
 
             for ($i = 1; $i -le 15; $i++)
@@ -496,6 +545,13 @@ class EXOMailboxSettings : M365DSCResourceBase
                 $updateParams.Add($param, $this.$param)
             }
         }
+        if ($boundParameters.ContainsKey('RejectMessagesFromSendersOrMembers') -and $this.RejectMessagesFromSendersOrMembers.Count -eq 0)
+        {
+            # Exchange Online ignores an empty list in RejectMessagesFromSendersOrMembers
+            $updateParams.Remove('RejectMessagesFromSendersOrMembers')
+            $updateParams.Add('RejectMessagesFrom', $null)
+            $updateParams.Add('RejectMessagesFromDLMembers', $null)
+        }
         foreach ($param in @('ForwardingAddress', 'ForwardingSmtpAddress'))
         {
             if ($boundParameters.ContainsKey($param))
@@ -520,6 +576,11 @@ class EXOMailboxSettings : M365DSCResourceBase
                 }
             }
             $updateParams.Add('EmailAddresses', $emailAddressesValue + $this.EmailAddresses)
+        }
+        # DefaultAuditSet cannot be used together with the audit lists
+        if ($this.DefaultAuditSet.Count -gt 0)
+        {
+            Set-Mailbox -Identity $this.DisplayName -DefaultAuditSet $this.DefaultAuditSet
         }
         if ($needToUpdate)
         {
@@ -579,6 +640,12 @@ class EXOMailboxSettings : M365DSCResourceBase
                     $Results = $this.GetForExport($Params)
                     if ($Results -is [System.Collections.Hashtable] -and $Results.Count -gt 1)
                     {
+                        # Setting an audit list explicitly detaches it from the default list of Microsoft
+                        foreach ($logonType in $Results.DefaultAuditSet)
+                        {
+                            $Results.Remove("Audit$logonType")
+                        }
+
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                             -ConnectionMode $ConnectionMode `
                             -ModulePath $this.GetModulePath() `
@@ -613,7 +680,7 @@ class EXOMailboxSettings : M365DSCResourceBase
     {
         return @{
             CompareRules = @(
-                @{ Type = 'Normalize'; Paths = @('MaxReceiveSize', 'MaxSendSize', 'RulesQuota'); Using = 'FormatSize' }
+                @{ Type = 'Normalize'; Paths = @('IssueWarningQuota', 'MaxReceiveSize', 'MaxSendSize', 'ProhibitSendQuota', 'ProhibitSendReceiveQuota', 'RulesQuota'); Using = 'FormatSize' }
             )
         }
     }

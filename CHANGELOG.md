@@ -290,8 +290,8 @@
   * Added property `AdministrativeUnits`.
     FIXES [#3008](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/3008)
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
-    `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
-    `ReportToOriginatorEnabled` and `SimpleDisplayName`.
+    `MailTip`, `MailTipTranslations`, `RejectMessagesFromSendersOrMembers`,
+    `ReportToManagerEnabled`, `ReportToOriginatorEnabled` and `SimpleDisplayName`.
 * EXOGlobalAddressList
   * Fixed an issue where an update combined `RecipientFilter` with the conditional
     filters.
@@ -304,20 +304,23 @@
     returned.
   * Fixed an issue where the export left out mailboxes that could not be read.
 * EXOMailboxSettings
-  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditLogAgeLimit`,
-    `CalendarRepairDisabled`, `CalendarVersionStoreDisabled`, `CustomAttribute1`,
+  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditAdmin`,
+    `AuditDelegate`, `AuditLogAgeLimit`, `AuditOwner`, `CalendarRepairDisabled`,
+    `CalendarVersionStoreDisabled`, `CustomAttribute1`,
     `CustomAttribute2`, `CustomAttribute3`, `CustomAttribute4`, `CustomAttribute5`,
     `CustomAttribute6`, `CustomAttribute7`, `CustomAttribute8`, `CustomAttribute9`,
     `CustomAttribute10`, `CustomAttribute11`, `CustomAttribute12`, `CustomAttribute13`,
-    `CustomAttribute14`, `CustomAttribute15`, `DateFormat`, `DeliverToMailboxAndForward`,
+    `CustomAttribute14`, `CustomAttribute15`, `DateFormat`, `DefaultAuditSet`,
+    `DeliverToMailboxAndForward`,
     `ElcProcessingDisabled`, `EmailAddresses`, `ExtensionCustomAttribute1`,
     `ExtensionCustomAttribute2`, `ExtensionCustomAttribute3`, `ExtensionCustomAttribute4`,
     `ExtensionCustomAttribute5`, `ExternalOofOptions`, `ForwardingAddress`,
     `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`, `HiddenFromAddressListsEnabled`,
-    `MailTip`, `MailTipTranslations`, `MaxReceiveSize`, `MaxSendSize`,
+    `IssueWarningQuota`, `MailTip`, `MailTipTranslations`, `MaxReceiveSize`, `MaxSendSize`,
     `MessageCopyForSendOnBehalfEnabled`, `MessageCopyForSentAsEnabled`,
     `MessageCopyForSMTPClientSubmissionEnabled`, `MessageTrackingReadStatusEnabled`,
-    `ModeratedBy`, `ModerationEnabled`, `RecipientLimits`,
+    `ModeratedBy`, `ModerationEnabled`, `ProhibitSendQuota`, `ProhibitSendReceiveQuota`,
+    `RecipientLimits`, `RejectMessagesFromSendersOrMembers`,
     `RequireSenderAuthenticationEnabled`, `RetainDeletedItemsFor`, `RetentionHoldEnabled`,
     `RulesQuota`, `SendModerationNotifications`, `SimpleDisplayName`,
     `SingleItemRecoveryEnabled` and `TimeFormat`.

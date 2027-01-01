@@ -37,21 +37,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-Mailbox -MockWith {
                 return @(
                     @{
-                        Name                          = 'John.Smith'
-                        AuditEnabled                  = $true
-                        ForwardingAddress             = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
-                        ForwardingSmtpAddress         = 'smtp:john@fabrikam.com'
-                        GrantSendOnBehalfTo           = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
-                        HiddenFromAddressListsEnabled = $true
-                        MailTip                       = "<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n"
-                        MaxSendSize                   = '35 MB (36,700,160 bytes)'
-                        CustomAttribute1              = 'Finance'
-                        ExtensionCustomAttribute1     = @('Zurich', 'Bern')
-                        EmailAddresses                = @('SMTP:john@contoso.com', 'smtp:john.smith@contoso.com', 'SIP:john@contoso.com')
-                        MailTipTranslations           = @("default:<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n", "DE:<html>`r`n<body>`r`nAbwesend`r`n</body>`r`n</html>`r`n")
-                        ModeratedBy                   = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
-                        ModerationEnabled             = $true
-                        RulesQuota                    = '128 KB (131,072 bytes)'
+                        Name                               = 'John.Smith'
+                        AuditEnabled                       = $true
+                        AuditAdmin                         = @('Update', 'Create')
+                        AuditOwner                         = @('Update')
+                        DefaultAuditSet                    = @('Owner')
+                        IssueWarningQuota                  = '49 GB (52,613,349,376 bytes)'
+                        RejectMessagesFromSendersOrMembers = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                        ForwardingAddress                  = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
+                        ForwardingSmtpAddress              = 'smtp:john@fabrikam.com'
+                        GrantSendOnBehalfTo                = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                        HiddenFromAddressListsEnabled      = $true
+                        MailTip                            = "<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n"
+                        MaxSendSize                        = '35 MB (36,700,160 bytes)'
+                        CustomAttribute1                   = 'Finance'
+                        ExtensionCustomAttribute1          = @('Zurich', 'Bern')
+                        EmailAddresses                     = @('SMTP:john@contoso.com', 'smtp:john.smith@contoso.com', 'SIP:john@contoso.com')
+                        MailTipTranslations                = @("default:<html>`r`n<body>`r`nOn leave`r`n</body>`r`n</html>`r`n", "DE:<html>`r`n<body>`r`nAbwesend`r`n</body>`r`n</html>`r`n")
+                        ModeratedBy                        = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
+                        ModerationEnabled                  = $true
+                        RulesQuota                         = '128 KB (131,072 bytes)'
                     }
                 )
             }
@@ -117,26 +122,31 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Specified Parameters are all valid' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName                   = 'Admin@contoso.com'
-                    TimeZone                      = 'Eastern Standard Time'
-                    Locale                        = 'en-US'
-                    AuditEnabled                  = $true
-                    DateFormat                    = 'M/d/yyyy'
-                    ForwardingAddress             = 'JaneDoe@contoso.com'
-                    ForwardingSmtpAddress         = 'john@fabrikam.com'
-                    GrantSendOnBehalfTo           = @('JaneDoe@contoso.com')
-                    HiddenFromAddressListsEnabled = $true
-                    MailTip                       = 'On leave'
-                    MaxSendSize                   = '35MB'
-                    CustomAttribute1              = 'Finance'
-                    ExtensionCustomAttribute1     = @('Bern', 'Zurich')
-                    EmailAddresses                = @('john.smith@contoso.com')
-                    MailTipTranslations           = @('DE:Abwesend')
-                    ModeratedBy                   = @('JaneDoe@contoso.com')
-                    ModerationEnabled             = $true
-                    RulesQuota                    = '128KB'
-                    Ensure                        = 'Present'
-                    Credential                    = $Credential
+                    DisplayName                        = 'Admin@contoso.com'
+                    TimeZone                           = 'Eastern Standard Time'
+                    Locale                             = 'en-US'
+                    AuditEnabled                       = $true
+                    AuditAdmin                         = @('Create', 'Update')
+                    AuditDelegate                      = @('None')
+                    DefaultAuditSet                    = @('Owner')
+                    IssueWarningQuota                  = '49GB'
+                    RejectMessagesFromSendersOrMembers = @('JaneDoe@contoso.com')
+                    DateFormat                         = 'M/d/yyyy'
+                    ForwardingAddress                  = 'JaneDoe@contoso.com'
+                    ForwardingSmtpAddress              = 'john@fabrikam.com'
+                    GrantSendOnBehalfTo                = @('JaneDoe@contoso.com')
+                    HiddenFromAddressListsEnabled      = $true
+                    MailTip                            = 'On leave'
+                    MaxSendSize                        = '35MB'
+                    CustomAttribute1                   = 'Finance'
+                    ExtensionCustomAttribute1          = @('Bern', 'Zurich')
+                    EmailAddresses                     = @('john.smith@contoso.com')
+                    MailTipTranslations                = @('DE:Abwesend')
+                    ModeratedBy                        = @('JaneDoe@contoso.com')
+                    ModerationEnabled                  = $true
+                    RulesQuota                         = '128KB'
+                    Ensure                             = 'Present'
+                    Credential                         = $Credential
                 }
             }
 
@@ -148,16 +158,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Mailbox settings are NOT in the desired state' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    DisplayName                   = 'Admin@contoso.com'
-                    AuditEnabled                  = $false # Drift
-                    DateFormat                    = 'yyyy-MM-dd' # Drift
-                    ForwardingAddress             = '' # Drift
-                    ForwardingSmtpAddress         = 'jane@fabrikam.com' # Drift
-                    HiddenFromAddressListsEnabled = $false # Drift
-                    CustomAttribute1              = '' # Drift
-                    EmailAddresses                = @('j.smith@contoso.com') # Drift
-                    Ensure                        = 'Present'
-                    Credential                    = $Credential
+                    DisplayName                        = 'Admin@contoso.com'
+                    AuditEnabled                       = $false # Drift
+                    AuditAdmin                         = @('Create') # Drift
+                    DefaultAuditSet                    = @('Delegate', 'Owner') # Drift
+                    IssueWarningQuota                  = '40 GB' # Drift
+                    RejectMessagesFromSendersOrMembers = @() # Drift
+                    DateFormat                         = 'yyyy-MM-dd' # Drift
+                    ForwardingAddress                  = '' # Drift
+                    ForwardingSmtpAddress              = 'jane@fabrikam.com' # Drift
+                    HiddenFromAddressListsEnabled      = $false # Drift
+                    CustomAttribute1                   = '' # Drift
+                    EmailAddresses                     = @('j.smith@contoso.com') # Drift
+                    Ensure                             = 'Present'
+                    Credential                         = $Credential
                 }
             }
 
@@ -168,8 +182,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the configured settings from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOMailboxSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName Set-MailboxRegionalConfiguration -Exactly 1 -ParameterFilter { $DateFormat -eq 'yyyy-MM-dd' -and -not $PesterBoundParameters.ContainsKey('Language') }
+                Should -Invoke -CommandName Set-Mailbox -Exactly 1 -ParameterFilter { $DefaultAuditSet.Count -eq 2 -and -not $PesterBoundParameters.ContainsKey('AuditAdmin') }
                 Should -Invoke -CommandName Set-Mailbox -Exactly 1 -ParameterFilter {
                     $AuditEnabled -eq $false -and
+                    $AuditAdmin -eq 'Create' -and
+                    $IssueWarningQuota -eq '40 GB' -and
+                    $PesterBoundParameters.ContainsKey('RejectMessagesFrom') -and
+                    $PesterBoundParameters.ContainsKey('RejectMessagesFromDLMembers') -and
+                    -not $PesterBoundParameters.ContainsKey('RejectMessagesFromSendersOrMembers') -and
                     $HiddenFromAddressListsEnabled -eq $false -and
                     $null -eq $ForwardingAddress -and
                     $ForwardingSmtpAddress -eq 'jane@fabrikam.com' -and
@@ -192,6 +212,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'AuditAdmin'
+                $result | Should -Not -Match 'AuditOwner'
                 Should -Invoke -CommandName Get-Mailbox -Exactly 1
             }
 
