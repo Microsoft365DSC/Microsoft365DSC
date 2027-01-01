@@ -34,6 +34,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Set-CASMailbox -MockWith {
             }
 
+            Mock -CommandName Set-User -MockWith {
+            }
+
+            Mock -CommandName Get-User -MockWith {
+                return @{
+                    Identity         = 'MeganB'
+                    EXOModuleEnabled = $False
+                }
+            }
+
             Mock -CommandName Get-CASMailbox -MockWith {
                 return @{
                     Ensure                 = 'Present'
@@ -61,6 +71,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ActiveSyncDebugLogging = $False
                     PopEnabled             = $False
                     EwsEnabled             = $True
+                    EXOModuleEnabled       = $False
                 }
             }
 
@@ -78,6 +89,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ActiveSyncDebugLogging = $False
                     PopEnabled             = $False
                     EwsEnabled             = $False # Drift
+                    EXOModuleEnabled       = $True # Drift
                 }
             }
 
@@ -88,6 +100,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXOCASMailboxSettings' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Set-CASMailbox' -Exactly 1
+                Should -Invoke -CommandName 'Set-User' -Exactly 1
             }
         }
 

@@ -291,6 +291,8 @@
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
+* EXOCASMailboxSettings
+  * Added property `EXOModuleEnabled`.
 * EXODistributionGroup
   * Added property `AdministrativeUnits`.
     FIXES [#3008](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/3008)

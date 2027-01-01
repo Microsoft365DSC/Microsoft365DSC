@@ -20639,7 +20639,11 @@ function Set-User
 
         [Parameter()]
         [System.Boolean]
-        $CanHaveCloudCache
+        $CanHaveCloudCache,
+
+        [Parameter()]
+        [System.Boolean]
+        $EXOModuleEnabled
     )
 }
 function Update-RoleGroupMember

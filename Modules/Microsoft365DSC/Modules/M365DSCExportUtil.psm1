@@ -1337,6 +1337,7 @@ function Get-M365DSCExportCollectionConsumerMap
         )
         exoUsers                       = @(
             'EXOCalendarProcessing',
+            'EXOCASMailboxSettings',
             'EXOMailboxPermission',
             'EXORecipientPermission'
         )

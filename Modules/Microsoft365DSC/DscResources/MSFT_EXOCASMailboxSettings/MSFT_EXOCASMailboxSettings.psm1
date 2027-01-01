@@ -60,6 +60,10 @@ class EXOCASMailboxSettings : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $EwsEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The EXOModuleEnabled parameter specifies whether the user can connect to Exchange Online PowerShell in Microsoft 365 organizations using the Exchange Online PowerShell V3 module. Valid values are: $true: The user can connect to Exchange Online PowerShell. $false: The user can''t connect to Exchange Online PowerShell. The default value depends on the management roles that are assigned to the user. Access to Exchange Online PowerShell is also required for other features (for example, the ability to open the Exchange admin center (EAC)).')]
+    [System.Nullable[System.Boolean]] $EXOModuleEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ImapEnabled parameter enables or disables access to the mailbox using IMAP4 clients.')]
     [System.Nullable[System.Boolean]] $ImapEnabled
 
@@ -207,10 +211,18 @@ class EXOCASMailboxSettings : M365DSCResourceBase
                     Write-Verbose -Message 'The specified Mailbox does not exist.'
                     return $this.AsResult($nullReturn)
                 }
+
+                $exoModuleEnabledValue = $null
+                if ($this.GetBoundParameters().ContainsKey('EXOModuleEnabled'))
+                {
+                    $user = Invoke-M365DSCCommand -ScriptBlock { Get-User -Identity $mailboxCasSettings.Identity -ErrorAction Stop }
+                    $exoModuleEnabledValue = $user.EXOModuleEnabled
+                }
             }
             else
             {
                 $mailboxCasSettings = $this.ExportedInstance
+                $exoModuleEnabledValue = $this.ResourceCache['EXOModuleEnabled'][$mailboxCasSettings.Identity]
             }
 
             Write-Verbose -Message "Found the Exchange Online CAS Mailbox Settings with Identity {$($this.Identity)}"
@@ -231,6 +243,7 @@ class EXOCASMailboxSettings : M365DSCResourceBase
                 EwsApplicationAccessPolicy              = $mailboxCasSettings.EwsApplicationAccessPolicy
                 EwsBlockList                            = $mailboxCasSettings.EwsBlockList
                 EwsEnabled                              = $mailboxCasSettings.EwsEnabled
+                EXOModuleEnabled                        = $exoModuleEnabledValue
                 ImapEnabled                             = $mailboxCasSettings.ImapEnabled
                 ImapMessagesRetrievalMimeFormat         = $mailboxCasSettings.ImapMessagesRetrievalMimeFormat
                 ImapForceICalForCalendarRetrievalOption = $mailboxCasSettings.ImapForceICalForCalendarRetrievalOption
@@ -275,6 +288,13 @@ class EXOCASMailboxSettings : M365DSCResourceBase
         $null = $this.Get().ToHashtable()
         $CASMailboxParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
+        if ($CASMailboxParams.ContainsKey('EXOModuleEnabled'))
+        {
+            Write-Verbose -Message "Setting EXOModuleEnabled of the user {$($this.Identity)} to {$($this.EXOModuleEnabled)}"
+            Set-User -Identity $this.Identity -EXOModuleEnabled $this.EXOModuleEnabled -Confirm:$false
+            $CASMailboxParams.Remove('EXOModuleEnabled') | Out-Null
+        }
+
         # CASE: Mailbox exists;
         Write-Verbose -Message "Setting CAS Mailbox settings for $($this.Identity) with values: $(Convert-M365DscHashtableToString -Hashtable $CASMailboxParams)"
         Set-CASMailbox @CASMailboxParams -Confirm:$false
@@ -296,6 +316,13 @@ class EXOCASMailboxSettings : M365DSCResourceBase
         if (-not [System.String]::IsNullOrEmpty($this.Filter))
         {
             $filterSplat.Add('Filter', $this.Filter)
+        }
+
+        $this.ResourceCache['EXOModuleEnabled'] = @{}
+        $exoUsers = Get-M365DSCExportCachedCollection -Collection 'exoUsers'
+        foreach ($exoUser in $exoUsers)
+        {
+            $this.ResourceCache['EXOModuleEnabled'][$exoUser.Identity] = $exoUser.EXOModuleEnabled
         }
 
         return Get-CASMailbox -ResultSize 'Unlimited' @filterSplat
