@@ -53,6 +53,10 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
     [MSFT_AADCrossTenantAccessPolicyM365CollaborationOutboundSetting] $M365CollaborationOutbound
 
     [DscProperty()]
+    [System.ComponentModel.Description('Defines the default Microsoft 365 cross-tenant capabilities for inbound access from external organizations.')]
+    [MSFT_M365CapabilityBase[]] $M365Capabilities
+
+    [DscProperty()]
     [System.ComponentModel.Description('Defines the default tenant restrictions configuration for users in your organization who access an external organization on your network or devices.')]
     [MSFT_AADCrossTenantAccessPolicyTenantRestrictions] $TenantRestrictions
 
@@ -110,24 +114,31 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         try
         {
-            $null = $this.Connect('MicrosoftGraph')
-
-            #Ensure the proper dependencies are installed in the current environment.
-            Confirm-M365DSCDependencies
-
-            #region Telemetry
-            $this.AddTelemetry('Get')
-            #endregion
-
-            $nullResult = $this.GetBoundParameters()
-            $nullResult.Ensure = 'Absent'
-
-            $getValue = Get-MgBetaPolicyCrossTenantAccessPolicyDefault -ErrorAction SilentlyContinue
-
-            if ($null -eq $getValue)
+            if (-not $this.ExportedInstance)
             {
-                Write-Verbose -Message 'Could not find the Entra ID Cross Tenant Access Policy Configuration Default'
-                return $this.AsResult($nullResult)
+                $null = $this.Connect('MicrosoftGraph')
+
+                #Ensure the proper dependencies are installed in the current environment.
+                Confirm-M365DSCDependencies
+
+                #region Telemetry
+                $this.AddTelemetry('Get')
+                #endregion
+
+                $nullResult = $this.GetBoundParameters()
+                $nullResult.Ensure = 'Absent'
+
+                $getValue = Get-MgBetaPolicyCrossTenantAccessPolicyDefault -ErrorAction SilentlyContinue
+
+                if ($null -eq $getValue)
+                {
+                    Write-Verbose -Message 'Could not find the Entra ID Cross Tenant Access Policy Configuration Default'
+                    return $this.AsResult($nullResult)
+                }
+            }
+            else
+            {
+                $getValue = $this.ExportedInstance
             }
 
             Write-Verbose -Message 'Found the Entra ID Cross Tenant Access Policy Configuration Default'
@@ -151,6 +162,11 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
                 ))
             {
                 $results.Add($settingName, $this.GetComplexValue($getValue, $settingName))
+            }
+
+            if ($this.GetBoundParameters().ContainsKey('M365Capabilities') -or $this.ExportedInstance)
+            {
+                $results.Add('M365Capabilities', (Get-M365DSCCrossTenantCapability -Uri '/beta/policies/crossTenantAccessPolicy/default/m365Capabilities'))
             }
 
             # Replace the Ids of users and groups with their names
@@ -205,6 +221,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         $OperationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $OperationParams.Remove('IsSingleInstance') | Out-Null
+        $OperationParams.Remove('M365Capabilities') | Out-Null
 
         foreach ($settingName in @(
                 'appServiceConnectInbound'
@@ -273,9 +290,24 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
+            foreach ($currentCapability in $currentInstance.M365Capabilities)
+            {
+                if ($currentCapability.Name -notin $this.M365Capabilities.Name)
+                {
+                    throw "The capability {$($currentCapability.Name)} can't be removed from the default configuration. Add it to M365Capabilities with IsAllowed set to false."
+                }
+            }
+
             Write-Verbose -Message 'Updating the Entra ID Cross Tenant Access Policy Configuration Default'
-            Write-Verbose -Message "Updating Cross Tenant Access Policy Configuration Default with:`r`n$(ConvertTo-Json $OperationParams -Depth 10)"
-            Update-MgBetaPolicyCrossTenantAccessPolicyDefault -BodyParameter $OperationParams
+
+            if ($OperationParams.Count -gt 0)
+            {
+                Update-MgBetaPolicyCrossTenantAccessPolicyDefault -BodyParameter $OperationParams
+            }
+            if ($this.GetBoundParameters().ContainsKey('M365Capabilities'))
+            {
+                Set-M365DSCCrossTenantCapability -Uri '/beta/policies/crossTenantAccessPolicy/default/m365Capabilities' -Capabilities $this.M365Capabilities -CurrentCapabilities $currentInstance.M365Capabilities
+            }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -305,6 +337,7 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
         try
         {
             $dscContent = [System.Text.StringBuilder]::new()
+            $this.ExportedInstance = Get-MgBetaPolicyCrossTenantAccessPolicyDefault -ErrorAction Stop
             $Params = @{
                 IsSingleInstance = 'Yes'
             }
@@ -408,6 +441,52 @@ class MSFT_AADCrossTenantAccessPolicyM365CollaborationOutboundSetting
     [DscProperty()]
     [System.ComponentModel.Description('Defines the target users and groups in your organization who are allowed outbound Microsoft 365 collaboration with external organizations.')]
     [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $UsersAndGroups
+}
+
+class MSFT_M365CapabilityBase
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The name or identifier of the capability. Key.')]
+    [ValidateSet('anonymousCalendarSharingFreeBusyDetail', 'anonymousCalendarSharingFreeBusyReviewer', 'anonymousCalendarSharingFreeBusySimple', 'crossTenantCalendarAvailabilityBasic', 'crossTenantCalendarAvailabilityLimitedDetails', 'crossTenantCalendarSharingFreeBusyDetail', 'crossTenantCalendarSharingFreeBusyReviewer', 'crossTenantCalendarSharingFreeBusySimple', 'crossTenantMailTipsAll', 'crossTenantMailTipsLimited', 'crossTenantMigration', 'crossTenantOpenProfileCard', 'crossTenantPlacesDeskBooking', 'crossTenantPlacesRoomBooking')]
+    [System.String] $Name
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The inbound access settings for the capability.')]
+    [MSFT_M365CapabilityInboundAccess] $InboundAccess
+}
+
+class MSFT_M365CapabilityInboundAccess
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Indicates whether this capability should be allowed or blocked for inbound access.')]
+    [System.Nullable[System.Boolean]] $IsAllowed
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies the included and excluded resource scopes for the capability.')]
+    [MSFT_M365CapabilityResourceScopes] $ResourceScopes
+}
+
+class MSFT_M365CapabilityResourceScopes
+{
+    [DscProperty()]
+    [System.ComponentModel.Description('Resources to include in the scope.')]
+    [MSFT_M365CapabilityResourceScope[]] $Included
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Resources to exclude from the scope. If a resource appears in both included and excluded, the excluded property takes precedence.')]
+    [MSFT_M365CapabilityResourceScope[]] $Excluded
+}
+
+class MSFT_M365CapabilityResourceScope
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The ID of the resource to modify. The value is either All, to apply the capability to all resources of the type specified by resourceType (all users or all groups), or the name or GUID of a specific user or group.')]
+    [System.String] $ResourceIdentifier
+
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('The type of resource. The possible values are: none, group, user.')]
+    [ValidateSet('none', 'group', 'user')]
+    [System.String] $ResourceType
 }
 
 class MSFT_AADCrossTenantAccessPolicyTenantRestrictions

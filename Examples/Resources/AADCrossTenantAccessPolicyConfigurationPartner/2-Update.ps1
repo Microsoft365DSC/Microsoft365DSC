@@ -160,6 +160,48 @@ Configuration Example
                     )
                 }
             };
+            M365Capabilities                   = @(
+                MSFT_M365CapabilityBase{
+                    Name          = 'crossTenantCalendarAvailabilityBasic'
+                    InboundAccess = MSFT_M365CapabilityInboundAccess{
+                        IsAllowed      = $False # Updated Property
+                        ResourceScopes = MSFT_M365CapabilityResourceScopes{
+                            Included = @(
+                                MSFT_M365CapabilityResourceScope{
+                                    ResourceIdentifier = 'All'
+                                    ResourceType       = 'user'
+                                }
+                            )
+                            Excluded = @(
+                                MSFT_M365CapabilityResourceScope{
+                                    ResourceIdentifier = 'Executives'
+                                    ResourceType       = 'group'
+                                }
+                            )
+                        }
+                    }
+                }
+                MSFT_M365CapabilityBase{
+                    Name          = 'crossTenantMailTipsLimited'
+                    InboundAccess = MSFT_M365CapabilityInboundAccess{
+                        IsAllowed      = $True
+                        ResourceScopes = MSFT_M365CapabilityResourceScopes{
+                            Included = @(
+                                MSFT_M365CapabilityResourceScope{
+                                    ResourceIdentifier = 'All'
+                                    ResourceType       = 'user'
+                                }
+                            )
+                            Excluded = @(
+                                MSFT_M365CapabilityResourceScope{
+                                    ResourceIdentifier = 'Executives'
+                                    ResourceType       = 'group'
+                                }
+                            )
+                        }
+                    }
+                }
+            );
             TenantRestrictions                 = MSFT_AADCrossTenantAccessPolicyTenantRestrictions{
                 Applications   = MSFT_AADCrossTenantAccessPolicyTargetConfiguration{
                     AccessType = 'blocked'

@@ -20,6 +20,16 @@
       "name": "IsServiceDefault",
       "reason": "ReadOnly",
       "note": "Reports whether the configuration still matches the system default. Reset through the resetToSystemDefault action."
+    },
+    {
+      "name": "M365Capabilities.LastModifiedDateTime",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "M365Capabilities.ResourceId",
+      "reason": "Accepted",
+      "note": "Renamed to ResourceIdentifier, because ResourceId is a reserved name in DSC."
     }
   ],
   "description": "This resource configures an Azure AD Authentication Method Policy Configuration Default.",
@@ -50,6 +60,9 @@
             "name": "Policy.ReadWrite.CrossTenantAccess"
           },
           {
+            "name": "Policy.ReadWrite.CrossTenantCapability"
+          },
+          {
             "name": "User.Read.All"
           },
           {
@@ -74,6 +87,9 @@
             "name": "Policy.ReadWrite.CrossTenantAccess"
           },
           {
+            "name": "Policy.ReadWrite.CrossTenantCapability"
+          },
+          {
             "name": "User.Read.All"
           },
           {
@@ -84,6 +100,7 @@
     }
   },
   "requiredModules": [
+    "Microsoft.Graph.Authentication",
     "Microsoft.Graph.Beta.Identity.SignIns",
     "Microsoft.Graph.Groups",
     "Microsoft.Graph.Users"
@@ -94,6 +111,12 @@
   ],
   "mode": "Configuration",
   "commands": [
+    {
+      "module": "Microsoft.Graph.Authentication",
+      "cmdlets": [
+        "Invoke-MgGraphRequest"
+      ]
+    },
     {
       "module": "Microsoft.Graph.Beta.Identity.SignIns",
       "cmdlets": [

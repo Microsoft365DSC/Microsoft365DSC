@@ -27,6 +27,29 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
+            Mock -ModuleName M365DSCUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                return @{
+                    value = @(
+                        @{
+                            '@odata.type'        = '#microsoft.graph.crossTenantMailTipsLimited'
+                            name                 = 'crossTenantMailTipsLimited'
+                            lastModifiedDateTime = '2026-01-15T09:57:58.6364196Z'
+                            inboundAccess        = @{
+                                isAllowed      = $false
+                                resourceScopes = @{
+                                    included = @(@{ resourceId = 'All'; resourceType = 'user' })
+                                    excluded = @(@{ resourceId = 'ad4fc698-74dc-4f62-9e71-ba9b591e8e74'; resourceType = 'group' })
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+
+            Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupDisplayNameById -MockWith {
+                return 'My Test Group'
+            }
+
             Mock -CommandName Update-MgBetaPolicyCrossTenantAccessPolicyDefault -MockWith {
             }
 
@@ -249,6 +272,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 }))
                         })
                     })
+                    M365Capabilities                   = @(([MSFT_M365CapabilityBase] @{
+                            Name          = 'crossTenantMailTipsLimited'
+                            InboundAccess = ([MSFT_M365CapabilityInboundAccess] @{
+                                IsAllowed      = $false
+                                ResourceScopes = ([MSFT_M365CapabilityResourceScopes] @{
+                                    Included = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'All'
+                                            ResourceType       = 'user'
+                                        }))
+                                    Excluded = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'My Test Group'
+                                            ResourceType       = 'group'
+                                        }))
+                                })
+                            })
+                        }))
                     Credential                         = $Credential;
                     Ensure                             = "Present";
                     IsSingleInstance                   = "Yes";
@@ -345,6 +384,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 }))
                         })
                     })
+                    M365Capabilities                   = @(([MSFT_M365CapabilityBase] @{
+                            Name          = 'crossTenantMailTipsLimited'
+                            InboundAccess = ([MSFT_M365CapabilityInboundAccess] @{
+                                IsAllowed = $true
+                            })
+                        }))
                     Credential                         = $Credential;
                     Ensure                             = "Present";
                     IsSingleInstance                   = "Yes";
@@ -359,6 +404,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the instance from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADCrossTenantAccessPolicyConfigurationDefault' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaPolicyCrossTenantAccessPolicyDefault -Exactly 1
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Uri -like '*/default/m365Capabilities/crossTenantMailTipsLimited'
+                }
+            }
+
+            It 'Should throw if a capability is missing in the list' {
+                $testParams.M365Capabilities = @()
+                { (New-M365DSCResourceInstance -ResourceName 'AADCrossTenantAccessPolicyConfigurationDefault' -Property $testParams).Set() } | Should -Throw "*can't be removed from the default configuration*"
+                Should -Invoke -CommandName Update-MgBetaPolicyCrossTenantAccessPolicyDefault -Exactly 0
             }
         }
 
@@ -374,6 +428,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADCrossTenantAccessPolicyConfigurationDefault' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'crossTenantMailTipsLimited'
             }
         }
     }

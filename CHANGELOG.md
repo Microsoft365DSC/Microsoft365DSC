@@ -76,7 +76,10 @@
     was the only session control in a policy.
 * AADConditionalAccessSettings
   * Initial release.
+* AADCrossTenantAccessPolicyConfigurationDefault
+  * Added property `M365Capabilities`.
 * AADCrossTenantAccessPolicyConfigurationPartner
+  * Added property `M365Capabilities`.
   * Fixed an issue where a group target listed after a user target was sent as that user.
   * Fixed an issue where outbound targets were returned as ids.
 * AADDeviceRegistrationPolicy

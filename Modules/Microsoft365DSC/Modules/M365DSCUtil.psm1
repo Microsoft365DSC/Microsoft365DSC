@@ -1793,6 +1793,221 @@ function Resolve-M365DSCCrossTenantTarget
 
 <#
 .SYNOPSIS
+    Reads the Microsoft 365 capabilities of a cross-tenant access policy.
+
+.DESCRIPTION
+    Returns the users and groups in the resource scopes with their names, and null without any capability.
+
+.PARAMETER Uri
+    Specifies the address of the capabilities of the default policy or of a partner.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> Get-M365DSCCrossTenantCapability -Uri '/beta/policies/crossTenantAccessPolicy/default/m365Capabilities'
+
+.FUNCTIONALITY
+    Internal
+#>
+function Get-M365DSCCrossTenantCapability
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Uri
+    )
+
+    $capabilities = @()
+    $response = Invoke-M365DSCGraphRequest -Uri $Uri -All
+    foreach ($capability in $response.value)
+    {
+        $resourceScopes = @{}
+        foreach ($scopeName in @('Included', 'Excluded'))
+        {
+            $scopes = @()
+            foreach ($scope in $capability.inboundAccess.resourceScopes.$scopeName)
+            {
+                $resourceName = $null
+                if ($scope.resourceId -ne 'All' -and $scope.resourceType -eq 'user')
+                {
+                    $resourceName = Get-M365DSCUserPrincipalNameById -UserId $scope.resourceId
+                }
+                elseif ($scope.resourceId -ne 'All')
+                {
+                    $resourceName = Get-M365DSCGroupDisplayNameById -GroupId $scope.resourceId
+                }
+
+                if ([System.String]::IsNullOrEmpty($resourceName))
+                {
+                    $resourceName = $scope.resourceId
+                }
+
+                $scopes += @{
+                    ResourceIdentifier = $resourceName
+                    ResourceType       = $scope.resourceType
+                }
+            }
+            $resourceScopes.Add($scopeName, $scopes)
+        }
+
+        $capabilities += @{
+            Name          = $capability.name
+            InboundAccess = @{
+                IsAllowed      = $capability.inboundAccess.isAllowed
+                ResourceScopes = $resourceScopes
+            }
+        }
+    }
+
+    # An application without the directory role also receives an empty list
+    if ($capabilities.Count -eq 0)
+    {
+        return $null
+    }
+
+    return , $capabilities
+}
+
+<#
+.SYNOPSIS
+    Applies the Microsoft 365 capabilities of a cross-tenant access policy.
+
+.DESCRIPTION
+    Creates or updates every capability in the list and removes the current ones that are not in it.
+
+.PARAMETER Uri
+    Specifies the address of the capabilities of the default policy or of a partner.
+
+.PARAMETER Capabilities
+    Specifies the complete list of capabilities.
+
+.PARAMETER CurrentCapabilities
+    Specifies the capabilities returned by Get-M365DSCCrossTenantCapability.
+
+.OUTPUTS
+    None. This function doesn't return anything.
+
+.EXAMPLE
+    PS> Set-M365DSCCrossTenantCapability -Uri $uri -Capabilities $this.M365Capabilities -CurrentCapabilities $current
+
+.FUNCTIONALITY
+    Internal
+#>
+function Set-M365DSCCrossTenantCapability
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Uri,
+
+        [Parameter()]
+        [System.Object[]]
+        $Capabilities = @(),
+
+        [Parameter()]
+        [System.Object[]]
+        $CurrentCapabilities = @()
+    )
+
+    foreach ($currentCapability in $CurrentCapabilities)
+    {
+        if ($currentCapability.Name -notin $Capabilities.Name)
+        {
+            Write-Verbose -Message "Removing the capability {$($currentCapability.Name)}"
+            $null = Invoke-M365DSCGraphRequest -Uri "$Uri/$($currentCapability.Name)" -Method DELETE
+        }
+    }
+
+    foreach ($capability in $Capabilities)
+    {
+        $inboundAccess = @{
+            isAllowed = $capability.InboundAccess.IsAllowed
+        }
+
+        $resourceScopes = @{}
+        foreach ($scopeName in @('included', 'excluded'))
+        {
+            $configuredScopes = $capability.InboundAccess.ResourceScopes.$scopeName
+            if ($null -eq $configuredScopes)
+            {
+                continue
+            }
+
+            $scopes = @()
+            $targets = @()
+            foreach ($configuredScope in $configuredScopes)
+            {
+                if ($configuredScope.ResourceIdentifier -eq 'All')
+                {
+                    $scopes += @{
+                        resourceId   = 'All'
+                        resourceType = $configuredScope.ResourceType
+                    }
+                }
+                else
+                {
+                    $targets += @{
+                        target     = $configuredScope.ResourceIdentifier
+                        targetType = $configuredScope.ResourceType
+                    }
+                }
+            }
+
+            # An exclusion of an allowed capability blocks, an exclusion of a blocked one allows
+            $accessType = 'allowed'
+            if ($capability.InboundAccess.IsAllowed -eq ($scopeName -eq 'excluded'))
+            {
+                $accessType = 'blocked'
+            }
+
+            $setting = Resolve-M365DSCCrossTenantTarget -Setting @{
+                usersAndGroups = @{
+                    accessType = $accessType
+                    targets    = $targets
+                }
+            }
+            foreach ($target in $setting.usersAndGroups.targets)
+            {
+                $scopes += @{
+                    resourceId   = $target.target
+                    resourceType = $target.targetType
+                }
+            }
+            $resourceScopes.Add($scopeName, $scopes)
+        }
+
+        if ($resourceScopes.Count -gt 0)
+        {
+            $inboundAccess.Add('resourceScopes', $resourceScopes)
+        }
+
+        $requestParameters = @{
+            Uri    = $Uri
+            Method = 'POST'
+            Body   = @{
+                '@odata.type' = "#microsoft.graph.$($capability.Name)"
+                inboundAccess = $inboundAccess
+            }
+        }
+        if ($capability.Name -in $CurrentCapabilities.Name)
+        {
+            $requestParameters.Uri = "$Uri/$($capability.Name)"
+            $requestParameters.Method = 'PATCH'
+        }
+
+        Write-Verbose -Message "Applying the capability {$($capability.Name)}"
+        $null = Invoke-M365DSCGraphRequest @requestParameters
+    }
+}
+
+<#
+.SYNOPSIS
     Converts custom security attributes to the format that Microsoft Graph expects in an update.
 
 .PARAMETER CustomSecurityAttributes
@@ -2116,6 +2331,7 @@ Export-ModuleMember -Function @(
     'ConvertTo-M365DSCContainsSensitiveInformation',
     'ConvertTo-M365DSCCustomSecurityAttributeBody',
     'ConvertTo-M365DSCPolicyLocation',
+    'Get-M365DSCCrossTenantCapability',
     'Get-M365DSCCrossTenantSetting',
     'Get-M365DSCRecipientAddress',
     'Get-M365DSCArrayFromProperty',
@@ -2126,6 +2342,7 @@ Export-ModuleMember -Function @(
     'Remove-M365DSCMailTipHtml',
     'Remove-NullEntriesFromHashtable',
     'Resolve-M365DSCCrossTenantTarget',
+    'Set-M365DSCCrossTenantCapability',
     'Test-M365DSCParameterState',
     'Test-M365DSCRecurrenceIsConfigured',
     'Test-M365DSCTargetResource',

@@ -22,9 +22,14 @@
       "note": "Absent from the documented update body."
     },
     {
-      "name": "M365Capabilities",
-      "reason": "Deferred",
-      "note": "Written through its own endpoints under the partner configuration."
+      "name": "M365Capabilities.LastModifiedDateTime",
+      "reason": "ReadOnly",
+      "note": "Set by the service."
+    },
+    {
+      "name": "M365Capabilities.ResourceId",
+      "reason": "Accepted",
+      "note": "Renamed to ResourceIdentifier, because ResourceId is a reserved name in DSC."
     },
     {
       "name": "PartnerTenantId",
@@ -65,6 +70,9 @@
             "name": "Policy.ReadWrite.CrossTenantAccess"
           },
           {
+            "name": "Policy.ReadWrite.CrossTenantCapability"
+          },
+          {
             "name": "User.Read.All"
           },
           {
@@ -87,6 +95,9 @@
         "update": [
           {
             "name": "Policy.ReadWrite.CrossTenantAccess"
+          },
+          {
+            "name": "Policy.ReadWrite.CrossTenantCapability"
           },
           {
             "name": "User.Read.All"
