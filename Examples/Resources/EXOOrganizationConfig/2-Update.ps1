@@ -33,8 +33,10 @@ Configuration Example
             AppsForOfficeEnabled                                      = $true
             AsyncSendEnabled                                          = $true
             AuditDisabled                                             = $false
+            AutoArchivingThresholdPercentage                          = 96
             AutodiscoverPartialDirSync                                = $false
             AutoEnableArchiveMailbox                                  = $true
+            AutomaticForcedReadReceiptEnabled                         = $false
             BlockMoveMessagesForGroupFolders                          = $false
             BookingsAddressEntryRestricted                            = $true
             BookingsAuthEnabled                                       = $true
@@ -138,6 +140,7 @@ Configuration Example
             SiteMailboxCreationURL                                    = "https://contoso.sharepoint.com/sites/SiteMailboxes"
             SmtpActionableMessagesEnabled                             = $true
             TenantAdminNotificationForDelayedDelicensingEnabled       = $true
+            TwoClickMailPreviewEnabled                                = $false
             VisibleMeetingUpdateProperties                            = "Location,AllProperties:15"
             WebPushNotificationsDisabled                              = $false
             WebSuggestedRepliesDisabled                               = $false

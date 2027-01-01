@@ -52,6 +52,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     WebPushNotificationsDisabled                        = $False
                     MailTipsGroupMetricsEnabled                         = $True
                     AutoEnableArchiveMailbox                            = $True
+                    AutoArchivingThresholdPercentage                    = 96
+                    AutomaticForcedReadReceiptEnabled                   = $False
+                    TwoClickMailPreviewEnabled                          = $False
                     DefaultFolderPermissionRestricted                   = $False
                     DLPWaitOnSendEnabled                                = $False
                     DLPWaitOnSendTimeout                                = 9999
@@ -98,6 +101,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     WebPushNotificationsDisabled                        = $False
                     MailTipsGroupMetricsEnabled                         = $True
                     AutoEnableArchiveMailbox                            = $True
+                    AutoArchivingThresholdPercentage                    = 96
+                    AutomaticForcedReadReceiptEnabled                   = $False
+                    TwoClickMailPreviewEnabled                          = $False
                     DefaultFolderPermissionRestricted                   = $False
                     DLPWaitOnSendEnabled                                = $False
                     DLPWaitOnSendTimeout                                = 9999

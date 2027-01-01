@@ -340,18 +340,19 @@
   * Fixed an issue where `RequireEncryptedSMIMEMessages` returned and applied the value of
     `RequireSignedSMIMEMessages`.
 * EXOOrganizationConfig
-  * Added properties `AutoEnableArchiveMailbox`, `DefaultFolderPermissionRestricted`,
+  * Added properties `AutoArchivingThresholdPercentage`, `AutoEnableArchiveMailbox`,
+    `AutomaticForcedReadReceiptEnabled`, `DefaultFolderPermissionRestricted`,
     `DLPWaitOnSendEnabled`, `DLPWaitOnSendTimeout`, `HybridRSVPEnabled`,
     `MessageRecallAlertRecipientsEnabled`,
     `MessageRecallAlertRecipientsReadMessagesOnlyEnabled`,
-    `MessageRecallMaxRecallableAge`, `PostponeRoamingSignaturesUntilLater` and
-    `RecipientDelimiters`.
+    `MessageRecallMaxRecallableAge`, `PostponeRoamingSignaturesUntilLater`,
+    `RecipientDelimiters` and `TwoClickMailPreviewEnabled`.
   * Fixed an issue where `EwsAllowList` and `EwsBlockList` were missing in the export.
 * EXOOutboundConnector
   * Added properties `MtaStsMode` and `SmtpDaneMode`.
   * Fixed an issue where a connector in test mode was not updated or removed.
 * EXOOwaMailboxPolicy
-  * Added property `ExternalContentSettingsAllowed`.
+  * Added properties `BulkImportEMLEnabled` and `ExternalContentSettingsAllowed`.
 * EXOPlace
   * Fixed an issue where the configuration could not be applied when `ParentId` and
     `ParentType` were specified.

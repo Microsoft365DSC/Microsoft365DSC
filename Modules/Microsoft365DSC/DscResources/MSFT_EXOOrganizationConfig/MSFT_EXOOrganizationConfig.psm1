@@ -34,6 +34,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $AuditDisabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AutoArchivingThresholdPercentage parameter specifies the percentage of the mailbox quota at which items are automatically moved to the archive mailbox. A valid value is a number from 80 to 100. The default value is 96. The value 100 disables auto-archiving for the organization.')]
+    [System.Nullable[System.Int16]] $AutoArchivingThresholdPercentage
+
+    [DscProperty()]
     [System.ComponentModel.Description('Setting this parameter to $true will cause unknown users to be redirected to the on-premises endpoint and will allow on-premises users to discover their mailbox automatically.')]
     [System.Nullable[System.Boolean]] $AutodiscoverPartialDirSync
 
@@ -44,6 +48,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The AutoExpandingArchive switch enables the unlimited archiving feature (called auto-expanding archiving) in an Exchange Online organization. You don''t need to specify a value with this switch.')]
     [System.Nullable[System.Boolean]] $AutoExpandingArchive
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The AutomaticForcedReadReceiptEnabled parameter specifies whether requested read receipts are always sent automatically.')]
+    [System.Nullable[System.Boolean]] $AutomaticForcedReadReceiptEnabled
 
     [DscProperty()]
     [System.ComponentModel.Description('No description available for BlockMoveMessagesForGroupFolders')]
@@ -487,6 +495,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $TenantAdminNotificationForDelayedDelicensingEnabled
 
     [DscProperty()]
+    [System.ComponentModel.Description('The TwoClickMailPreviewEnabled parameter specifies whether users must confirm before an encrypted or protected message is displayed.')]
+    [System.Nullable[System.Boolean]] $TwoClickMailPreviewEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The VisibleMeetingUpdateProperties parameter specifies whether meeting message updates will be auto-processed on behalf of attendees. Auto-processed updates are applied to the attendee''s calendar item, and then the meeting message is moved to the deleted items. The attendee never sees the update in their inbox, but their calendar is updated.')]
     [System.String] $VisibleMeetingUpdateProperties
 
@@ -633,9 +645,11 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 AppsForOfficeEnabled                                      = $ConfigSettings.AppsForOfficeEnabled
                 AsyncSendEnabled                                          = $ConfigSettings.AsyncSendEnabled
                 AuditDisabled                                             = $ConfigSettings.AuditDisabled
+                AutoArchivingThresholdPercentage                          = $ConfigSettings.AutoArchivingThresholdPercentage
                 AutodiscoverPartialDirSync                                = $ConfigSettings.AutodiscoverPartialDirSync
                 AutoEnableArchiveMailbox                                  = $ConfigSettings.AutoEnableArchiveMailbox
                 AutoExpandingArchive                                      = $ConfigSettings.AutoExpandingArchiveEnabled
+                AutomaticForcedReadReceiptEnabled                         = $ConfigSettings.AutomaticForcedReadReceiptEnabled
                 BlockMoveMessagesForGroupFolders                          = $ConfigSettings.BlockMoveMessagesForGroupFolders
                 BookingsAddressEntryRestricted                            = $ConfigSettings.BookingsAddressEntryRestricted
                 BookingsAuthEnabled                                       = $ConfigSettings.BookingsAuthEnabled
@@ -745,6 +759,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 SiteMailboxCreationURL                                    = $ConfigSettings.SiteMailboxCreationURL
                 SmtpActionableMessagesEnabled                             = $ConfigSettings.SmtpActionableMessagesEnabled
                 TenantAdminNotificationForDelayedDelicensingEnabled       = $TenantAdminNotificationForDelayedDelicensingEnabledValue
+                TwoClickMailPreviewEnabled                                = $ConfigSettings.TwoClickMailPreviewEnabled
                 VisibleMeetingUpdateProperties                            = $ConfigSettings.VisibleMeetingUpdateProperties
                 WebPushNotificationsDisabled                              = $ConfigSettings.WebPushNotificationsDisabled
                 WebSuggestedRepliesDisabled                               = $ConfigSettings.WebSuggestedRepliesDisabled

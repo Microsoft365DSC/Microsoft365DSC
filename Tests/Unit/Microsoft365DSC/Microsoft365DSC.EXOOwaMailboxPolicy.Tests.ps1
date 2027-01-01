@@ -51,6 +51,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     AttachmentsOfflineEnabledWin      = $true
                     BizBarEnabled                     = $true
                     BookingsMailboxDomain             = 'bookings.contoso.com'
+                    BulkImportEMLEnabled              = 'Disabled'
                     DefaultClientLanguage             = 1033
                     EmptyStateEnabled                 = $true
                     ExternalContentSettingsAllowed    = @('LoadWhenSafe', 'BlockAll')
@@ -116,6 +117,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     AttachmentsOfflineEnabledWin      = $true
                     BizBarEnabled                     = $true
                     BookingsMailboxDomain             = 'bookings.contoso.com'
+                    BulkImportEMLEnabled              = 'Disabled'
                     DefaultClientLanguage             = 1033
                     EmptyStateEnabled                 = $true
                     ExternalContentSettingsAllowed    = @('LoadWhenSafe', 'BlockAll')
