@@ -63,6 +63,7 @@ Configuration Example
             }
             Manager                       = "AdeleV@$TenantId"
             Sponsors                      = @("AdeleV@$TenantId")
+            AdministrativeUnits           = @()
             AccountEnabled                = $true
             CompanyName                   = "Contoso"
             Department                    = "Human Resources"

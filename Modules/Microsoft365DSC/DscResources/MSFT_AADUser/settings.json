@@ -557,6 +557,9 @@
       "delegated": {
         "read": [
           {
+            "name": "AdministrativeUnit.Read.All"
+          },
+          {
             "name": "RoleManagement.Read.Directory"
           },
           {
@@ -573,6 +576,9 @@
           }
         ],
         "update": [
+          {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
           {
             "name": "Organization.Read.All"
           },
@@ -605,6 +611,9 @@
       "application": {
         "read": [
           {
+            "name": "AdministrativeUnit.Read.All"
+          },
+          {
             "name": "RoleManagement.Read.Directory"
           },
           {
@@ -621,6 +630,9 @@
           }
         ],
         "update": [
+          {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
           {
             "name": "Organization.Read.All"
           },
@@ -694,6 +706,15 @@
         "Get-MgGroup",
         "New-MgGroupMemberByRef",
         "Remove-MgGroupMemberDirectoryObjectByRef"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgDirectoryAdministrativeUnit",
+        "Get-MgDirectoryAdministrativeUnitMember",
+        "New-MgDirectoryAdministrativeUnitMemberByRef",
+        "Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef"
       ]
     },
     {

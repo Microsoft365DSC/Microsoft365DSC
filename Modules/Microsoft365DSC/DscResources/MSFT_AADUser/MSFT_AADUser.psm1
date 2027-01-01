@@ -85,6 +85,10 @@ class AADUser : M365DSCResourceBase
     [System.String[]] $MemberOf
 
     [DscProperty()]
+    [System.ComponentModel.Description('DisplayName or Id values for the administrative units that this user is a member of. Administrative units with dynamic membership are not supported.')]
+    [System.String[]] $AdministrativeUnits
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Mobile Phone Number of the user')]
     [System.String] $MobilePhone
 
@@ -281,6 +285,17 @@ class AADUser : M365DSCResourceBase
                     url    = "/users/$($user.Id)/sponsors?`$select=userPrincipalName,displayName"
                 }
             )
+            if ($this.GetBoundParameters().ContainsKey('AdministrativeUnits'))
+            {
+                $batchRequests += @{
+                    id      = 'AdministrativeUnits'
+                    method  = 'GET'
+                    url     = "/users/$($user.Id)/memberOf/microsoft.graph.administrativeUnit?`$select=id,displayName,membershipType"
+                    headers = @{
+                        'ConsistencyLevel' = 'eventual'
+                    }
+                }
+            }
             $batchResponse = $null
             $navigationCache = $this.ResourceCache['NavigationCache']
             if ($null -ne $navigationCache -and $navigationCache.ContainsKey($this.UserPrincipalName))
@@ -313,6 +328,27 @@ class AADUser : M365DSCResourceBase
 
             # return membership of static groups only
             [array]$currentMemberOf = ($batchResponse | Where-Object -FilterScript { $_.id -eq 'MemberOf' }).body.value.DisplayName
+
+            $administrativeUnitValues = $null
+            if ($null -ne $this.ExportedInstance -and $null -ne $this.ResourceCache['AdministrativeUnits'])
+            {
+                $administrativeUnitValues = @($this.ResourceCache['AdministrativeUnits'][$user.Id] | Where-Object -FilterScript { $null -ne $_ })
+            }
+            elseif ($this.GetBoundParameters().ContainsKey('AdministrativeUnits'))
+            {
+                $administrativeUnitValues = @()
+                foreach ($unit in (($batchResponse | Where-Object -Property id -EQ 'AdministrativeUnits').body.value | Where-Object -Property membershipType -NE 'Dynamic'))
+                {
+                    if ($unit.id -in $this.AdministrativeUnits)
+                    {
+                        $administrativeUnitValues += $unit.id
+                    }
+                    else
+                    {
+                        $administrativeUnitValues += $unit.displayName
+                    }
+                }
+            }
 
             if ($null -ne $this.ExportedInstance)
             {
@@ -386,6 +422,7 @@ class AADUser : M365DSCResourceBase
                 UsageLocation                 = $user.UsageLocation
                 LicenseAssignment             = $currentLicenseAssignment
                 MemberOf                      = $currentMemberOf
+                AdministrativeUnits           = $administrativeUnitValues
                 Password                      = $this.Password
                 AgeGroup                      = $user.AgeGroup
                 City                          = $user.City
@@ -780,6 +817,13 @@ class AADUser : M365DSCResourceBase
                 }
             }
             #endregion
+
+            #region AdministrativeUnits
+            if ($null -ne $this.AdministrativeUnits)
+            {
+                Update-M365DSCAdministrativeUnitMembership -MemberId $userId -MemberType 'User' -Values $this.AdministrativeUnits
+            }
+            #endregion
         }
     }
 
@@ -1002,6 +1046,7 @@ class AADUser : M365DSCResourceBase
                 }
             }
             $this.ResourceCache['NavigationCache'] = $navigationCache
+            $this.ResourceCache['AdministrativeUnits'] = $this.GetAdministrativeUnitsByUser()
 
             $dscContent = [System.Text.StringBuilder]::new()
             $i = 1
@@ -1051,6 +1096,35 @@ class AADUser : M365DSCResourceBase
 
             throw
         }
+    }
+
+    hidden [System.Collections.Hashtable] GetAdministrativeUnitsByUser()
+    {
+        try
+        {
+            $assignedUnits = Get-MgDirectoryAdministrativeUnit -All -ErrorAction Stop | Where-Object -Property MembershipType -NE 'Dynamic'
+        }
+        catch
+        {
+            if (-not (Test-M365DSCAccessError -ErrorRecord $_))
+            {
+                throw
+            }
+            Write-Warning -Message "The administrative units of the users are not exported. $($_.Exception.Message)"
+            return $null
+        }
+
+        $unitsByUser = @{}
+        foreach ($unit in $assignedUnits)
+        {
+            $unitMembers = Get-MgDirectoryAdministrativeUnitMember -AdministrativeUnitId $unit.Id -All -Property @('id') -ErrorAction Stop
+            foreach ($unitMember in $unitMembers)
+            {
+                $unitsByUser[$unitMember.Id] += @($unit.DisplayName)
+            }
+        }
+
+        return $unitsByUser
     }
 
     hidden [System.Collections.Hashtable] GetOnPremisesExtensionAttributes([System.Object] $User)
