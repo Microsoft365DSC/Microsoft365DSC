@@ -293,6 +293,8 @@ InModuleScope -ModuleName 'M365DSCResourceGenerator' {
             @($singletonModel.SchemaProperties | Where-Object -Property IsKey -EQ $true).Name | Should -Be @('IsSingleInstance')
             New-M365DSCGetInstanceBlock -ResourceModel $singletonModel | Should -Not -Match 'IsSingleInstance'
             New-M365DSCSetInvocationBlock -ResourceModel $singletonModel -Operation 'Update' | Should -Not -Match 'Identity ='
+            New-M365DSCUnitTestFile -ResourceModel $singletonModel | Should -Not -Match '(New|Remove)-M365DSCFakeProxyScope'
+            New-M365DSCSettingsFile -ResourceModel $singletonModel -WarningAction SilentlyContinue | Should -Not -Match '(New|Remove)-M365DSCFakeProxyScope'
         }
 
         It 'Keeps Confirm in the stub of a cmdlet that supports it' {

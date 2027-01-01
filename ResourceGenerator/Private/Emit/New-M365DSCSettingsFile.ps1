@@ -27,10 +27,15 @@ function New-M365DSCSettingsFile
 
     $cmdletNames = @(
         $ResourceModel.Cmdlets.GetCmdlet
-        $ResourceModel.Cmdlets.NewCmdlet
         $ResourceModel.Cmdlets.UpdateCmdlet
-        $ResourceModel.Cmdlets.RemoveCmdlet
     )
+    if (-not $ResourceModel.IsSingleInstance)
+    {
+        $cmdletNames += @(
+            $ResourceModel.Cmdlets.NewCmdlet
+            $ResourceModel.Cmdlets.RemoveCmdlet
+        )
+    }
     $cmdletNames += @($ResourceModel.Cmdlets.AdditionalCmdlets)
 
     if ($ResourceModel.Cmdlets.HasAssignments)
