@@ -38,7 +38,7 @@ Configuration Example
             NotificationEnabled             = $true;
             NotifyUser                      = @("AdeleV@$TenantId");
             NotifyUserOnFilterMatch         = $false;
-            NotifyUserSuppressionExpiryDate = "2026-12-31T00:00:00.0000000Z";
+            NotifyUserSuppressionExpiryDate = "2030-12-31T00:00:00.0000000Z";
             NotifyUserThrottleThreshold     = 10;
             NotifyUserThrottleWindow        = 60;
             Operation                       = @("CompromisedWarningAccount");

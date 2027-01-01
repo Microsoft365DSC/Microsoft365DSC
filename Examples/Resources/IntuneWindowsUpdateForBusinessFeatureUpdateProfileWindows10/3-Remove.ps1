@@ -26,7 +26,7 @@ Configuration Example
     {
         IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10 'IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10-Example'
         {
-            DisplayName           = 'Feature Updates - Windows 10 22H2'
+            DisplayName           = 'Feature Updates - Windows 11 26H2'
             Ensure                = 'Absent'
             ApplicationId         = $ApplicationId;
             TenantId              = $TenantId;

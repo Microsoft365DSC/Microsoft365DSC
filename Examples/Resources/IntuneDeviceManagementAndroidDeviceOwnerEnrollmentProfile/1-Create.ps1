@@ -34,7 +34,7 @@ Configuration Example
             Ensure                  = "Present";
             IsTeamsDeviceProfile    = $False;
             RoleScopeTagIds         = @("0");
-            TokenExpirationDateTime = "2026-01-01T00:00:00.0000000Z";
+            TokenExpirationDateTime = "2030-01-01T00:00:00.0000000Z";
             ApplicationId           = $ApplicationId;
             TenantId                = $TenantId;
             CertificateThumbprint   = $CertificateThumbprint;

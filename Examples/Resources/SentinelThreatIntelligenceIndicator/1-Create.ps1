@@ -40,7 +40,7 @@ Configuration Example
             ThreatIntelligenceTags = @("Finance Phishing Campaign", "Reviewed By SOC");
             ThreatTypes            = @("malicious-activity");
             ValidFrom              = "2026-01-01T00:00:00.0000000Z";
-            ValidUntil             = "2026-12-31T00:00:00.0000000Z";
+            ValidUntil             = "2030-12-31T00:00:00.0000000Z";
             WorkspaceName          = "<log-analytics-workspace-name>";
             ApplicationId          = $ApplicationId;
             TenantId               = $TenantId;
