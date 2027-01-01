@@ -59,6 +59,14 @@ class SCComplianceTag : M365DSCResourceBase
     [System.String] $RetentionType
 
     [DscProperty()]
+    [System.ComponentModel.Description('The AutoApprovalPeriod parameter specifies the number of days reviewers have to take manual action before the item is automatically moved to the next disposition stage or automatically disposed. Valid values are 7 to 365.')]
+    [System.Nullable[System.UInt32]] $AutoApprovalPeriod
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ComplianceTagForNextStage parameter specifies the name of the label that replaces this label at the end of the retention period.')]
+    [System.String] $ComplianceTagForNextStage
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -138,19 +146,27 @@ class SCComplianceTag : M365DSCResourceBase
                 }
             }
 
+            $nextStageTagName = $null
+            if (-not [System.String]::IsNullOrEmpty($tagObject.ComplianceTagForNextStage))
+            {
+                $nextStageTagName = ($tagObject.ComplianceTagForNextStage -split ',', 2)[-1]
+            }
+
             Write-Verbose -Message "Found the Purview Compliance Tag with Name {$($this.Name)}"
             $result = @{
-                Name              = $tagObject.Name
-                Comment           = $tagObject.Comment
-                RetentionDuration = $tagObject.RetentionDuration
-                IsRecordLabel     = $tagObject.IsRecordLabel
-                Regulatory        = $tagObject.Regulatory
-                Notes             = $tagObject.Notes
-                ReviewerEmail     = $tagObject.ReviewerEmail
-                RetentionAction   = $tagObject.RetentionAction
-                EventType         = $eventTypeName
-                RetentionType     = $tagObject.RetentionType
-                Ensure            = 'Present'
+                Name                      = $tagObject.Name
+                Comment                   = $tagObject.Comment
+                RetentionDuration         = $tagObject.RetentionDuration
+                IsRecordLabel             = $tagObject.IsRecordLabel
+                Regulatory                = $tagObject.Regulatory
+                Notes                     = $tagObject.Notes
+                ReviewerEmail             = $tagObject.ReviewerEmail
+                RetentionAction           = $tagObject.RetentionAction
+                EventType                 = $eventTypeName
+                RetentionType             = $tagObject.RetentionType
+                AutoApprovalPeriod        = $tagObject.AutoApprovalPeriod
+                ComplianceTagForNextStage = $nextStageTagName
+                Ensure                    = 'Present'
             }
 
             if (-not [System.String]::IsNullOrEmpty($tagObject.FilePlanMetadata))
