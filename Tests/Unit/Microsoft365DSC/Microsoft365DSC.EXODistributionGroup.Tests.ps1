@@ -76,6 +76,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     GroupType                          = @('Universal')
                     RecipientTypeDetails               = 'MailUniversalDistributionGroup'
                     AcceptMessagesOnlyFromSendersOrMembersWithDisplayNames = @('john.smith@contoso.com')
+                    RejectMessagesFromSendersOrMembers = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
                     AdministrativeUnits                = @('unit-1', 'unit-2')
                     ExternalDirectoryObjectId          = '12345-12345-12345-12345-12345'
                 }
@@ -97,6 +98,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     WindowsLiveID      = 'john.smith@contoso.com'
                 }
             }
+
+            Mock -CommandName Get-M365DSCRecipientAddress -MockWith {
+                return @('jane.doe@contoso.com')
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -191,6 +197,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ManagedBy                          = @('john.smith@contoso.com')
                     MemberDepartRestriction            = 'Open'
                     MemberJoinRestriction              = 'Open' # Drift
+                    RejectMessagesFromSendersOrMembers = @() # Drift
                     ModeratedBy                        = @('john.smith@contoso.com')
                     ModerationEnabled                  = $False
                     Identity                           = 'DemoDG'
@@ -219,7 +226,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'EXODistributionGroup' -Property $testParams).Set()
-                Should -Invoke -CommandName 'Set-DistributionGroup' -Exactly 1
+                Should -Invoke -CommandName 'Set-DistributionGroup' -Exactly 1 -ParameterFilter {
+                    $PesterBoundParameters.ContainsKey('RejectMessagesFrom') -and
+                    -not $PesterBoundParameters.ContainsKey('RejectMessagesFromSendersOrMembers')
+                }
                 Should -Invoke -CommandName Update-M365DSCAdministrativeUnitMembership -Exactly 1 -ParameterFilter { $MemberId -eq '12345-12345-12345-12345-12345' -and $Values -eq 'Unit of unit-1' }
             }
 
@@ -261,6 +271,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     SendModerationNotifications        = 'Always'
                     RoomList                           = $False
                     AcceptMessagesOnlyFromSendersOrMembers = @('john.smith@contoso.com')
+                    RejectMessagesFromSendersOrMembers = @('jane.doe@contoso.com')
                     Credential                         = $Credential
                 }
             }

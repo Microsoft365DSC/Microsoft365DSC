@@ -45,6 +45,7 @@ Configuration Example
             RequireSenderAuthenticationEnabled     = $true
             RoomList                               = $false
             AcceptMessagesOnlyFromSendersOrMembers = @("Executives@$TenantId")
+            RejectMessagesFromSendersOrMembers     = @("alexW@$TenantId")
             AdministrativeUnits                    = @()
             CustomAttribute1                       = "Field Operations"
             CustomAttribute2                       = "Operations"

@@ -98,6 +98,10 @@ class EXODistributionGroup : M365DSCResourceBase
     [System.String[]] $AcceptMessagesOnlyFromSendersOrMembers
 
     [DscProperty()]
+    [System.ComponentModel.Description('The RejectMessagesFromSendersOrMembers parameter specifies who isn''t allowed to send messages to this recipient. Messages from these senders are rejected. Valid values for this parameter are individual senders and groups in your organization. Individual senders are mailboxes, mail users, and mail contacts. Groups are distribution groups, mail-enabled security groups, and dynamic distribution groups. Specifying a group means all members of the group aren''t allowed to send messages to this recipient. Use the primary SMTP addresses.')]
+    [System.String[]] $RejectMessagesFromSendersOrMembers
+
+    [DscProperty()]
     [System.ComponentModel.Description('This parameter specifies a value for the CustomAttribute1 property on the recipient. You can use this property to store custom information about the recipient, and to identify the recipient in filters. The maximum length is 1024 characters. If the value contains spaces, enclose the value in quotation marks.')]
     [System.String] $CustomAttribute1
 
@@ -272,6 +276,7 @@ class EXODistributionGroup : M365DSCResourceBase
             IncludeModeratedByWithDisplayNames                            = $true
         }
         $this.ResourceCache['administrativeUnitNames'] = @{}
+        $this.ResourceCache['RecipientAddresses'] = @{}
     }
 
     [System.String] $Filter
@@ -437,6 +442,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 AcceptMessagesOnlyFrom                 = $acceptMessagesOnlyFromValue
                 AcceptMessagesOnlyFromDLMembers        = $acceptMessagesOnlyFromDlMembersValue
                 AcceptMessagesOnlyFromSendersOrMembers = $acceptMessagesOnlyFromSendersOrMembersValue
+                RejectMessagesFromSendersOrMembers     = Get-M365DSCRecipientAddress -Identity $distributionGroup.RejectMessagesFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
                 CustomAttribute1                       = $distributionGroup.CustomAttribute1
                 CustomAttribute2                       = $distributionGroup.CustomAttribute2
                 CustomAttribute3                       = $distributionGroup.CustomAttribute3
@@ -510,6 +516,7 @@ class EXODistributionGroup : M365DSCResourceBase
             $createParameters.Remove('AdministrativeUnits') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFrom') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
+            $createParameters.Remove('RejectMessagesFromSendersOrMembers') | Out-Null
             $createParameters.Remove('CustomAttribute1') | Out-Null
             $createParameters.Remove('CustomAttribute2') | Out-Null
             $createParameters.Remove('CustomAttribute3') | Out-Null
@@ -626,6 +633,14 @@ class EXODistributionGroup : M365DSCResourceBase
             {
                 $currentParameters.Remove('AcceptMessagesOnlyFromDLMembers') | Out-Null
                 $currentParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
+            }
+
+            if ($boundParameters.ContainsKey('RejectMessagesFromSendersOrMembers') -and $this.RejectMessagesFromSendersOrMembers.Count -eq 0)
+            {
+                # Exchange Online ignores an empty list in RejectMessagesFromSendersOrMembers
+                $currentParameters.Remove('RejectMessagesFromSendersOrMembers')
+                $currentParameters.Add('RejectMessagesFrom', $null)
+                $currentParameters.Add('RejectMessagesFromDLMembers', $null)
             }
 
             $groupId = $null
