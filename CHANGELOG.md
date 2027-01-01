@@ -873,6 +873,8 @@
   * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
   * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
     `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+  * Fixed an issue where `Set()` failed when `StorageMaximumLevel` or `StorageWarningLevel`
+    was not configured.
 * SPOSiteGroup
   * Added properties `AllowMembersEditMembership`, `AllowRequestToJoinLeave`,
     `AutoAcceptRequestToJoinLeave`, `OnlyAllowMembersViewMembership` and
