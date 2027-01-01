@@ -349,6 +349,7 @@
 * FabricAdminTenantSettings
   * Added properties for 40 additional tenant settings.
 * IntuneAntivirusPolicyLinux
+  * Added property `advancedSettings_memoryScan`.
   * Added the value `3` (Audit) to `antivirusengine_enforcementLevel`.
 * IntuneAntivirusPolicyMacOS
   * Fixed the description of the values of `antivirusengine_enforcementLevel`.

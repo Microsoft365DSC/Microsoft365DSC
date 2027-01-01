@@ -356,6 +356,35 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 }
                             )
                         }
+                    },
+                    @{
+                        Id = 4
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'linux_mdatp_managed_advancedsettings_memoryscan'
+                                Name = 'advancedSettings/memoryScan'
+                                OffsetUri = 'memoryScan'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        itemId = 'linux_mdatp_managed_advancedsettings_memoryscan_enabled'
+                                        name = 'Enabled'
+                                        optionValue = @{
+                                            '@odata.type' = "#microsoft.graph.deviceManagementConfigurationStringSettingValue"
+                                            value = 'enabled'
+                                        }
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            SettingDefinitionId = 'linux_mdatp_managed_advancedsettings_memoryscan'
+                            '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+                            choiceSettingValue = @{
+                                children = @()
+                                value = 'linux_mdatp_managed_advancedsettings_memoryscan_enabled'
+                            }
+                        }
                     }
                 )
             }
@@ -563,6 +592,30 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         SettingInstance = @{
                             # Not necessary
                         }
+                    },
+                    @{
+                        Id = 4
+                        SettingDefinitions = @(
+                            @{
+                                Id = 'linux_mdatp_managed_advancedsettings_memoryscan'
+                                Name = 'advancedSettings/memoryScan'
+                                OffsetUri = 'memoryScan'
+                                '@odata.type' = '#microsoft.graph.deviceManagementConfigurationChoiceSettingDefinition'
+                                options = @(
+                                    @{
+                                        itemId = 'linux_mdatp_managed_advancedsettings_memoryscan_enabled'
+                                        name = 'Enabled'
+                                        optionValue = @{
+                                            '@odata.type' = "#microsoft.graph.deviceManagementConfigurationStringSettingValue"
+                                            value = 'enabled'
+                                        }
+                                    }
+                                )
+                            }
+                        )
+                        SettingInstance = @{
+                            # Not necessary
+                        }
                     }
                 )
             }
@@ -611,6 +664,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The IntuneAntivirusPolicyLinux should exist but it DOES NOT" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    advancedSettings_memoryScan = "enabled"
                     Assignments = @(
                         ([MSFT_DeviceManagementConfigurationPolicyAssignments] @{
                             DataType     = '#microsoft.graph.exclusionGroupAssignmentTarget'
@@ -664,6 +718,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The IntuneAntivirusPolicyLinux exists but it SHOULD NOT" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    advancedSettings_memoryScan = "enabled"
                     Assignments = @(
                         ([MSFT_DeviceManagementConfigurationPolicyAssignments] @{
                             DataType     = '#microsoft.graph.exclusionGroupAssignmentTarget'
@@ -715,6 +770,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The IntuneAntivirusPolicyLinux Exists and Values are already in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    advancedSettings_memoryScan = "enabled"
                     Assignments = @(
                         ([MSFT_DeviceManagementConfigurationPolicyAssignments] @{
                             DataType     = '#microsoft.graph.exclusionGroupAssignmentTarget'
@@ -758,6 +814,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "The IntuneAntivirusPolicyLinux exists and values are NOT in the desired state" -Fixture {
             BeforeAll {
                 $testParams = @{
+                    advancedSettings_memoryScan = "enabled"
                     Assignments = @(
                         ([MSFT_DeviceManagementConfigurationPolicyAssignments] @{
                             DataType     = '#microsoft.graph.exclusionGroupAssignmentTarget'
