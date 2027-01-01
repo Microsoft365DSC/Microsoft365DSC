@@ -430,6 +430,7 @@
     'IntuneDeviceConfigurationKioskPolicyWindows10',
     'IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10',
     'IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner',
+    'IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource',
     'IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork',
     'IntuneDeviceConfigurationPkcsCertificatePolicyIOS',
     'IntuneDeviceConfigurationPkcsCertificatePolicyMacOS',
