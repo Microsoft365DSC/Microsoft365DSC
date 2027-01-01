@@ -220,34 +220,6 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 
             Write-Verbose -Message "Found the Intune Device Compliance Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
-            $complexScheduledActionsForRule = @()
-            foreach ($actionConfiguration in $devicePolicy.ScheduledActionsForRule.ScheduledActionConfigurations)
-            {
-                $scheduledAction = [ordered]@{
-                    ActionType       = [string]$actionConfiguration.ActionType
-                    GracePeriodHours = $actionConfiguration.GracePeriodHours
-                }
-                if ($null -ne $actionConfiguration.NotificationMessageCCList -and `
-                        $actionConfiguration.NotificationMessageCCList.Count -gt 0)
-                {
-                    [System.String[]]$groups = @()
-                    foreach ($group in $actionConfiguration.NotificationMessageCCList)
-                    {
-                        $groups += (Get-M365DSCIntuneGroup -GroupId $group).DisplayName
-                    }
-                    $scheduledAction.Add('NotificationMessageCCList', $groups)
-                }
-                if ($null -ne $actionConfiguration.NotificationTemplateId -and `
-                        $actionConfiguration.NotificationTemplateId -ne '00000000-0000-0000-0000-000000000000')
-                {
-                    $notificationTemplate = Get-MgBetaDeviceManagementNotificationMessageTemplate `
-                        -NotificationMessageTemplateId $actionConfiguration.NotificationTemplateId `
-                        -ErrorAction SilentlyContinue
-                    $scheduledAction.Add('NotificationTemplateId', $notificationTemplate.DisplayName)
-                }
-                $complexScheduledActionsForRule += $scheduledAction
-            }
-
             $results = @{
                 DisplayName                                        = $devicePolicy.DisplayName
                 Id                                                 = $devicePolicy.Id
@@ -261,7 +233,7 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
                 PasswordMinimumUpperCaseCharacters                 = $devicePolicy.passwordMinimumUpperCaseCharacters
                 RequireNoPendingSystemUpdates                      = $devicePolicy.requireNoPendingSystemUpdates
                 SecurityRequiredAndroidSafetyNetEvaluationType     = $devicePolicy.securityRequiredAndroidSafetyNetEvaluationType
-                ScheduledActionsForRule                            = $complexScheduledActionsForRule
+                ScheduledActionsForRule                            = Get-M365DSCIntuneScheduledAction -Policy $devicePolicy
                 DeviceThreatProtectionEnabled                      = $devicePolicy.deviceThreatProtectionEnabled
                 DeviceThreatProtectionRequiredSecurityLevel        = $devicePolicy.deviceThreatProtectionRequiredSecurityLevel
                 AdvancedThreatProtectionRequiredSecurityLevel      = $devicePolicy.advancedThreatProtectionRequiredSecurityLevel
