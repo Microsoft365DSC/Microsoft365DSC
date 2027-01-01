@@ -371,6 +371,8 @@
   * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner
   * Initial release.
+* IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource
+  * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork
   * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyIOS
