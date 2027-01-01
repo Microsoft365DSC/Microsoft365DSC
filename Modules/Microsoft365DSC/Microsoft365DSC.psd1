@@ -462,6 +462,7 @@
     'IntuneDeviceControlPolicySetting',
     'IntuneDeviceControlPolicyWindows10',
     'IntuneDeviceEnrollmentLimitRestriction',
+    'IntuneDeviceEnrollmentNotification',
     'IntuneDeviceEnrollmentPlatformRestriction',
     'IntuneDeviceEnrollmentScopeConfigurationMam',
     'IntuneDeviceEnrollmentScopeConfigurationMdm',

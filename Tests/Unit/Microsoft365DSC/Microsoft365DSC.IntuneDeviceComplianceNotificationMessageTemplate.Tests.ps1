@@ -75,13 +75,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
             }
 
-            Mock -CommandName New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
+            Mock -ModuleName M365DSCIntuneUtil -CommandName New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
             }
 
-            Mock -CommandName Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
+            Mock -ModuleName M365DSCIntuneUtil -CommandName Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
             }
 
-            Mock -CommandName Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
+            Mock -ModuleName M365DSCIntuneUtil -CommandName Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -MockWith {
             }
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -129,6 +129,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should create the template from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceComplianceNotificationMessageTemplate' -Property $testParams).Set()
                 Should -Invoke -CommandName New-MgBetaDeviceManagementNotificationMessageTemplate -Exactly 1
+                Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -Exactly 1
+                Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -Exactly 0
             }
         }
 
@@ -219,7 +221,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceComplianceNotificationMessageTemplate' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementNotificationMessageTemplate -Exactly 1
-                Should -Invoke -CommandName Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -Exactly 1
+                Should -Invoke -ModuleName M365DSCIntuneUtil -CommandName Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage -Exactly 1
             }
         }
 

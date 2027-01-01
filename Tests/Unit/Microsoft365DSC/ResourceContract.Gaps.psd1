@@ -1140,6 +1140,10 @@
         Create = 'Priority'
         Update = 'Priority'
     }
+    IntuneDeviceEnrollmentNotification = @{
+        Create = '*'
+        Update = @('PlatformType', 'Priority')
+    }
     IntuneDeviceEnrollmentPlatformRestriction = @{
         Create = '*'
         Update = 'Priority'
