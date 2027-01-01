@@ -70,6 +70,10 @@ class EXODistributionGroup : M365DSCResourceBase
     [System.String] $OrganizationalUnit
 
     [DscProperty()]
+    [System.ComponentModel.Description('DisplayName or Id values for the administrative units that this group is a member of. Administrative units with dynamic membership are not supported.')]
+    [System.String[]] $AdministrativeUnits
+
+    [DscProperty()]
     [System.ComponentModel.Description('The PrimarySmtpAddress parameter specifies the primary return email address that''s used for the recipient.')]
     [System.String] $PrimarySmtpAddress
 
@@ -267,6 +271,7 @@ class EXODistributionGroup : M365DSCResourceBase
             IncludeManagedByWithDisplayNames                              = $true
             IncludeModeratedByWithDisplayNames                            = $true
         }
+        $this.ResourceCache['administrativeUnitNames'] = @{}
     }
 
     [System.String] $Filter
@@ -378,6 +383,35 @@ class EXODistributionGroup : M365DSCResourceBase
                 }
             }
 
+            $administrativeUnitValues = $null
+            if ($null -ne $this.ExportedInstance -or $boundParameters.ContainsKey('AdministrativeUnits'))
+            {
+                $administrativeUnitValues = @()
+                $administrativeUnitNames = $this.ResourceCache['administrativeUnitNames']
+                foreach ($unitId in $distributionGroup.AdministrativeUnits)
+                {
+                    if ($unitId -in $this.AdministrativeUnits)
+                    {
+                        $administrativeUnitValues += $unitId
+                        continue
+                    }
+
+                    if (-not $administrativeUnitNames.ContainsKey($unitId))
+                    {
+                        try
+                        {
+                            $administrativeUnitNames[$unitId] = (Get-AdministrativeUnit -Identity $unitId -ErrorAction Stop).DisplayName
+                        }
+                        catch
+                        {
+                            Write-Warning -Message "Could not read the name of the administrative unit with id {$unitId}: $($_.Exception.Message)"
+                            $administrativeUnitNames[$unitId] = $unitId
+                        }
+                    }
+                    $administrativeUnitValues += $administrativeUnitNames[$unitId]
+                }
+            }
+
             $result = @{
                 Identity                               = $distributionGroup.Identity
                 Alias                                  = $distributionGroup.Alias
@@ -395,6 +429,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 ModerationEnabled                      = $distributionGroup.ModerationEnabled
                 Name                                   = $distributionGroup.Name
                 OrganizationalUnit                     = $distributionGroup.OrganizationalUnit
+                AdministrativeUnits                    = $administrativeUnitValues
                 PrimarySmtpAddress                     = $distributionGroup.PrimarySmtpAddress
                 RequireSenderAuthenticationEnabled     = $distributionGroup.RequireSenderAuthenticationEnabled
                 RoomList                               = $distributionGroup.RecipientTypeDetails -eq 'RoomList'
@@ -472,6 +507,7 @@ class EXODistributionGroup : M365DSCResourceBase
             $createParameters = Remove-M365DSCAuthenticationParameter -BoundParameters ([Hashtable]$boundParameters).Clone()
             Write-Verbose -Message "Creating the Exchange Online Distribution Group with Identity {$($this.Identity)}"
             $createParameters.Remove('Identity') | Out-Null
+            $createParameters.Remove('AdministrativeUnits') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFrom') | Out-Null
             $createParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
             $createParameters.Remove('CustomAttribute1') | Out-Null
@@ -542,6 +578,7 @@ class EXODistributionGroup : M365DSCResourceBase
                 Write-Warning -Message 'Desired and current OrganizationalUnit values differ. This property cannot be updated once the distribution group has been created. Delete and recreate the distribution group to update the value.'
             }
             $currentParameters.Remove('OrganizationalUnit') | Out-Null
+            $currentParameters.Remove('AdministrativeUnits') | Out-Null
             $currentParameters.Remove('Type') | Out-Null
 
             # Members
@@ -590,7 +627,21 @@ class EXODistributionGroup : M365DSCResourceBase
                 $currentParameters.Remove('AcceptMessagesOnlyFromDLMembers') | Out-Null
                 $currentParameters.Remove('AcceptMessagesOnlyFromSendersOrMembers') | Out-Null
             }
+
+            $groupId = $null
+            if ($null -ne $this.AdministrativeUnits)
+            {
+                $groupId = (Get-DistributionGroup -Identity $currentParameters.Identity -ErrorAction Stop).ExternalDirectoryObjectId
+            }
+
             Set-DistributionGroup @currentParameters -BypassSecurityGroupManagerCheck
+
+            # Exchange Online can only read the administrative units of a group
+            if ($null -ne $this.AdministrativeUnits)
+            {
+                $null = $this.Connect('MicrosoftGraph')
+                Update-M365DSCAdministrativeUnitMembership -MemberId $groupId -MemberType 'Group' -Values $this.AdministrativeUnits
+            }
         }
     }
 

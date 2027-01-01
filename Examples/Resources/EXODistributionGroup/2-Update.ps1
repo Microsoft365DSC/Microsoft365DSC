@@ -45,6 +45,7 @@ Configuration Example
             RequireSenderAuthenticationEnabled     = $true
             RoomList                               = $false
             AcceptMessagesOnlyFromSendersOrMembers = @("Executives@$TenantId")
+            AdministrativeUnits                    = @("New York Office") # Updated Property
             CustomAttribute1                       = "Field Operations"
             CustomAttribute2                       = "Operations"
             CustomAttribute3                       = "Dispatch"

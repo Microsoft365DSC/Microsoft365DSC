@@ -255,6 +255,8 @@
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
 * EXODistributionGroup
+  * Added property `AdministrativeUnits`.
+    FIXES [#3008](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/3008)
   * Added properties `ExtensionCustomAttribute1` to `ExtensionCustomAttribute5`,
     `MailTip`, `MailTipTranslations`, `ReportToManagerEnabled`,
     `ReportToOriginatorEnabled` and `SimpleDisplayName`.
