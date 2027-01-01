@@ -37,8 +37,8 @@ function New-M365DSCUnitTestFile
         NewCmdletName       = $ResourceModel.Cmdlets.NewCmdlet
         SetCmdletName       = $ResourceModel.Cmdlets.UpdateCmdlet
         RemoveCmdletName    = $ResourceModel.Cmdlets.RemoveCmdlet
-        MockNewCmdlet       = $ResourceModel.Cmdlets.SupportsNew -ne $false -and $ResourceModel.Cmdlets.NewCmdlet -ne $ResourceModel.Cmdlets.UpdateCmdlet
-        MockRemoveCmdlet    = $ResourceModel.Cmdlets.SupportsRemove -ne $false
+        MockNewCmdlet       = -not $ResourceModel.IsSingleInstance -and $ResourceModel.Cmdlets.SupportsNew -ne $false -and $ResourceModel.Cmdlets.NewCmdlet -ne $ResourceModel.Cmdlets.UpdateCmdlet
+        MockRemoveCmdlet    = -not $ResourceModel.IsSingleInstance -and $ResourceModel.Cmdlets.SupportsRemove -ne $false
         GetMockBody         = New-M365DSCGetMockBody -ResourceModel $ResourceModel
         AdditionalMockBlock = New-M365DSCAdditionalMockBlock -ResourceModel $ResourceModel
         ExportMockModule    = ''
