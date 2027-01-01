@@ -769,6 +769,35 @@
         "AADAdministrativeUnit"
       ]
     },
+    "AADAppManagementPolicyRelations": {
+      "relations": [
+        {
+          "property": "Restrictions.KeyCredentials.CertificateBasedApplicationConfigurationIds",
+          "targetResource": "AADCertificateBasedApplicationConfiguration",
+          "targetKeyProperty": "DisplayName"
+        }
+      ],
+      "resources": [
+        "AADAppManagementPolicy"
+      ]
+    },
+    "AADTenantAppManagementPolicyRelations": {
+      "relations": [
+        {
+          "property": "ApplicationRestrictions.KeyCredentials.CertificateBasedApplicationConfigurationIds",
+          "targetResource": "AADCertificateBasedApplicationConfiguration",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "property": "ServicePrincipalRestrictions.KeyCredentials.CertificateBasedApplicationConfigurationIds",
+          "targetResource": "AADCertificateBasedApplicationConfiguration",
+          "targetKeyProperty": "DisplayName"
+        }
+      ],
+      "resources": [
+        "AADTenantAppManagementPolicy"
+      ]
+    },
     "AADDeviceRegistrationPolicyRelations": {
       "relations": [
         {

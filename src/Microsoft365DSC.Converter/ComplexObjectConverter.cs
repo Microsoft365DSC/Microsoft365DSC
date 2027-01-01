@@ -262,7 +262,7 @@ namespace Microsoft365DSC.Converter
         /// </summary>
         /// <param name="complexObject">The complex object to convert (can be null, object, or array)</param>
         /// <param name="cimInstanceName">The name of the CIM instance type</param>
-        /// <param name="complexTypeMapping">Optional mapping of complex type properties</param>
+        /// <param name="complexTypeMapping">Optional mapping of complex type properties. The name is the property name, or the class name and the property name separated by a dot</param>
         /// <param name="whitespace">Optional whitespace for formatting</param>
         /// <param name="indentLevel">The indentation level (default is 3)</param>
         /// <param name="isArray">Indicates if the object is part of an array</param>
@@ -437,7 +437,8 @@ namespace Microsoft365DSC.Converter
                     var valueType = value.GetType();
                     var valueTypeName = valueType.FullName ?? valueType.Name;
 
-                    bool hasMapping = mappingByName.TryGetValue(key, out ComplexTypeMapping mappedType);
+                    bool hasMapping = mappingByName.TryGetValue($"{ClassNamePrefix}{cimInstanceName}.{key}", out ComplexTypeMapping mappedType) ||
+                        mappingByName.TryGetValue(key, out mappedType);
                     if (valueTypeName.StartsWith(GraphModelNamespacePrefix, StringComparison.Ordinal) || hasMapping)
                     {
                         var itemValue = value;

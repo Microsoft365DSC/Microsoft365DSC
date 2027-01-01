@@ -171,7 +171,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADTenantAppManagementPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-MgBetaPolicyDefaultAppManagementPolicy -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaPolicyDefaultAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.ApplicationRestrictions.passwordCredentials.Count -eq 4 -and
+                    -not $BodyParameter.ApplicationRestrictions.ContainsKey('keyCredentials') -and
+                    -not $BodyParameter.ContainsKey('ServicePrincipalRestrictions')
+                }
             }
         }
 
@@ -255,6 +259,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 state = "enabled"
                             });
                         )
+                        credentials = ([MSFT_MicrosoftGraphServicePrincipalCredentialConfiguration] @{
+                            credentialAddition = ([MSFT_MicrosoftGraphServicePrincipalCredentialAdditionRestriction] @{
+                                excludeSaml = $true
+                                restrictForServicePrincipalsCreatedAfterDateTime = "1/1/2026 12:00:00 AM"
+                                state = "audit"
+                            })
+                        })
                     });
                     IsSingleInstance    = 'Yes'
                     Credential          = $Credential;
@@ -274,6 +285,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     state = "enabled"
                                 }
                             )
+                            credentials = @{
+                                credentialAddition = @{
+                                    excludeSaml = $true
+                                    isStateSetByMicrosoft = $false
+                                    restrictForServicePrincipalsCreatedAfterDateTime = [DateTime]::SpecifyKind([DateTime]::new(2026, 1, 1), 'Utc')
+                                    state = "audit"
+                                }
+                            }
                         }
                     }
                 }
@@ -283,6 +302,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = (New-M365DSCResourceInstance -ResourceName 'AADTenantAppManagementPolicy' -Property $testParams).Get().ToHashtable()
                 $result.IsSingleInstance | Should -Be 'Yes'
                 $result.ServicePrincipalRestrictions.passwordCredentials | Should -HaveCount 1
+                $result.ServicePrincipalRestrictions.credentials.credentialAddition.restrictForServicePrincipalsCreatedAfterDateTime | Should -Be '2026-01-01T00:00:00.0000000Z'
             }
 
             It 'Should return true from the Test method' {

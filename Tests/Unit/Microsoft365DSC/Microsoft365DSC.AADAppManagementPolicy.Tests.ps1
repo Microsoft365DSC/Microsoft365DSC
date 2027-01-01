@@ -283,7 +283,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.Restrictions.passwordCredentials.Count -eq 4 -and
+                    -not $BodyParameter.Restrictions.ContainsKey('keyCredentials')
+                }
             }
         }
 
@@ -362,15 +365,48 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Restrictions          = ([MSFT_AADAppManagementPolicyRestrictions] @{
                         keyCredentials = @(
                             ([MSFT_AADAppManagementPolicyRestrictionsCredential] @{
-                                certificateBasedApplicationConfigurationIds = [System.String[]]@("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", "11111111-2222-3333-4444-555555555555")
+                                certificateBasedApplicationConfigurationIds = [System.String[]]@("Contoso Issuing CA")
                                 restrictForAppsCreatedAfterDateTime = "0001-01-01T00:00:00.0000000"
                                 restrictionType = "trustedCertificateAuthority"
                                 state = "enabled"
                             });
                         )
+                        applicationRestrictions = ([MSFT_MicrosoftGraphCustomAppManagementApplicationConfiguration] @{
+                            identifierUris = ([MSFT_MicrosoftGraphIdentifierUriConfiguration] @{
+                                nonDefaultUriAddition = ([MSFT_MicrosoftGraphIdentifierUriRestriction] @{
+                                    restrictForAppsCreatedAfterDateTime = "1/1/2026 12:00:00 AM"
+                                    state = "audit"
+                                })
+                            })
+                        })
+                        servicePrincipalRestrictions = ([MSFT_MicrosoftGraphCustomAppManagementServicePrincipalConfiguration] @{
+                            credentials = ([MSFT_MicrosoftGraphServicePrincipalCredentialConfiguration] @{
+                                foreignServicePrincipalCredentialAddition = ([MSFT_MicrosoftGraphForeignServicePrincipalCredentialAdditionRestriction] @{
+                                    state = "enabled"
+                                })
+                            })
+                        })
                     });
                     Ensure              = 'Present'
                     Credential          = $Credential;
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -MockWith {
+                    $configurations = @(
+                        @{
+                            Id          = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+                            DisplayName = "Contoso Root CA"
+                        }
+                        @{
+                            Id          = "11111111-2222-3333-4444-555555555555"
+                            DisplayName = "Contoso Issuing CA"
+                        }
+                    )
+                    if ($PesterBoundParameters.ContainsKey('Filter'))
+                    {
+                        return $configurations | Where-Object -FilterScript { $PesterBoundParameters.Filter -like "*'$($_.DisplayName)'" }
+                    }
+                    return $configurations
                 }
 
                 Mock -CommandName Get-MgBetaPolicyAppManagementPolicy -MockWith {
@@ -383,6 +419,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             keyCredentials = @(
                                 @{
                                     certificateBasedApplicationConfigurationIds = @("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
+                                    excludeActors = @{
+                                        customSecurityAttributes = @(
+                                            @{
+                                                '@odata.type' = '#microsoft.graph.customSecurityAttributeStringValueExemption'
+                                                id            = 'Operations_Automation'
+                                                operator      = 'equals'
+                                                value         = 'Approved'
+                                            }
+                                        )
+                                    }
                                     restrictForAppsCreatedAfterDateTime = [DateTime]::Parse("1/1/0001 12:00:00 AM")
                                     restrictionType = "trustedCertificateAuthority"
                                     state = "enabled"
@@ -397,7 +443,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Get().ToHashtable()
                 $result.Ensure | Should -Be 'Present'
                 $trustedCACred = $result.Restrictions.keyCredentials | Where-Object { $_.restrictionType -eq 'trustedCertificateAuthority' }
-                $trustedCACred.certificateBasedApplicationConfigurationIds | Should -HaveCount 1
+                $trustedCACred.certificateBasedApplicationConfigurationIds | Should -Be 'Contoso Root CA'
             }
 
             It 'Should return false from the Test method' {
@@ -406,7 +452,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1
+                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    $keyCredential = $BodyParameter.Restrictions.keyCredentials[0]
+                    $keyCredential.certificateBasedApplicationConfigurationIds -eq '11111111-2222-3333-4444-555555555555' -and
+                    $keyCredential.excludeActors.customSecurityAttributes[0].'@odata.type' -eq '#microsoft.graph.customSecurityAttributeStringValueExemption' -and
+                    $BodyParameter.Restrictions.applicationRestrictions.identifierUris.nonDefaultUriAddition.restrictForAppsCreatedAfterDateTime -eq '2026-01-01T00:00:00.0000000Z' -and
+                    $BodyParameter.Restrictions.servicePrincipalRestrictions.credentials.foreignServicePrincipalCredentialAddition.state -eq 'enabled' -and
+                    -not $BodyParameter.Restrictions.ContainsKey('passwordCredentials')
+                }
             }
         }
 
