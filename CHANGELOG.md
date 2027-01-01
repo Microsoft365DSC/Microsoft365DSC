@@ -159,6 +159,8 @@
   * Initial release.
 * AADNetworkAccessThreatIntelligencePolicy
   * Initial release.
+* AADOnPremisesDirectorySynchronization
+  * Initial release.
 * AADOrganizationalBranding
   * Initial release.
 * AADPIMGroupSetting

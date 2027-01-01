@@ -1583,6 +1583,22 @@
       }
     ]
   },
+  "Get-MgBetaDirectoryOnPremiseSynchronization": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "GET",
+        "URI": "/directory/onPremisesSynchronization/{onPremisesDirectorySynchronization-id}",
+        "ApiVersion": "beta"
+      },
+      {
+        "Method": "GET",
+        "URI": "/directory/onPremisesSynchronization",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
   "Get-MgBetaDirectorySetting": {
     "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "ApiVersion": "beta",
@@ -7633,6 +7649,17 @@
       {
         "Method": "PATCH",
         "URI": "/directory/customSecurityAttributeDefinitions/{customSecurityAttributeDefinition-id}/allowedValues/{allowedValue-id}",
+        "ApiVersion": "beta"
+      }
+    ]
+  },
+  "Update-MgBetaDirectoryOnPremiseSynchronization": {
+    "SourceModule": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+    "ApiVersion": "beta",
+    "Variants": [
+      {
+        "Method": "PATCH",
+        "URI": "/directory/onPremisesSynchronization/{onPremisesDirectorySynchronization-id}",
         "ApiVersion": "beta"
       }
     ]

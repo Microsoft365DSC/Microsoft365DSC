@@ -313,6 +313,8 @@
   "Remove-MgBetaNetworkAccessThreatIntelligencePolicyRule": "Microsoft.Graph.Beta.NetworkAccess",
   "Update-MgBetaNetworkAccessThreatIntelligencePolicy": "Microsoft.Graph.Beta.NetworkAccess",
   "Update-MgBetaNetworkAccessThreatIntelligencePolicyRule": "Microsoft.Graph.Beta.NetworkAccess",
+  "Get-MgBetaDirectoryOnPremiseSynchronization": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+  "Update-MgBetaDirectoryOnPremiseSynchronization": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
   "Get-MgBetaOrganization": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
   "Get-MgOrganizationBrandingLocalization": "Microsoft.Graph.Identity.DirectoryManagement",
   "New-MgOrganizationBrandingLocalization": "Microsoft.Graph.Identity.DirectoryManagement",
