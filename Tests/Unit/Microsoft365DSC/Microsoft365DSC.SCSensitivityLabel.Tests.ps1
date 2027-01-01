@@ -62,22 +62,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-Label -MockWith {
                 return @(
                     @{
-                        Name           = 'TestLabel'
-                        Comment        = 'This is a test label'
-                        ToolTip        = 'Test tool tip'
-                        DisplayName    = 'Test label'
-                        ParentId       = 'MyLabel'
-                        Priority       = '2'
-                        Settings       = '[LabelStatus, Enabled]'
-                        LabelActions   = @('{"Type":"applywatermarking","SubType":null,"Settings":[{"Key":"disabled","Value":"false"},{"Key":"fontname","Value":"Calibri"},{"Key":"text","Value":"Confidential"}]}',
+                        Name                = 'TestLabel'
+                        Comment             = 'This is a test label'
+                        ToolTip             = 'Test tool tip'
+                        DisplayName         = 'Test label'
+                        ParentId            = 'MyLabel'
+                        Priority            = '2'
+                        Settings            = @('[LabelStatus, Enabled]', '[defaultcontentlabel, 11111111-1111-1111-1111-111111111111]')
+                        DefaultContentLabel = '11111111-1111-1111-1111-111111111111'
+                        LabelActions        = @('{"Type":"applywatermarking","SubType":null,"Settings":[{"Key":"disabled","Value":"false"},{"Key":"fontname","Value":"Calibri"},{"Key":"text","Value":"Confidential"}]}',
                             '{"Type":"encrypt","SubType":null,"Settings":[{"Key":"disabled","Value":"false"},{"Key":"rightsurl","Value":"https://hyok.contoso.com/key1"},{"Key":"doublekeyencryptionurl","Value":"https://dke.contoso.com/key1"}]}',
                             '{"Type":"applydynamicwatermarking","SubType":null,"Settings":[{"Key":"disabled","Value":"False"},{"Key":"dynamicwatermarkdisplay","Value":"${Consumer.PrincipalName}"}]}',
                             '{"Type":"protectteamschannel","SubType":null,"Settings":[{"Key":"disabled","Value":"False"},{"Key":"allowprivateteamstobediscoverableusingsearch","Value":"False"},{"Key":"ischannelsharedwithexternaltenants","Value":"False"},{"Key":"ischannelsharedwithprivateteamsonly","Value":"True"},{"Key":"ischannelsharedwithsamelabelonly","Value":"True"}]}')
-                        LocaleSettings = '{"LocaleKey":"DisplayName","Settings":[{"Key":"en-us","Value":"English DisplayName"}]}'
-                        Conditions     = '{"And":[{"Or":[{"Key":"CCSI","Value":"cb353f78-2b72-4c3c-8827-92ebe4f69fdf","Properties":null,"Settings":[{"Key":"mincount","Value":"1"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000000"},{"Key":"name","Value":"ABA Routing Number"},{"Key":"groupname","Value":"Group1"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"-1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]},{"And":[{"Key":"CCSI","Value":"50b8b56b-4ef8-44c2-a924-03374f5831ce","Properties":null,"Settings":[{"Key":"mincount","Value":"10"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000004"},{"Key":"name","Value":"All Full Names"},{"Key":"groupname","Value":"Group2"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"100"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group2"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]}]}'
+                        LocaleSettings      = '{"LocaleKey":"DisplayName","Settings":[{"Key":"en-us","Value":"English DisplayName"}]}'
+                        Conditions          = '{"And":[{"Or":[{"Key":"CCSI","Value":"cb353f78-2b72-4c3c-8827-92ebe4f69fdf","Properties":null,"Settings":[{"Key":"mincount","Value":"1"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000000"},{"Key":"name","Value":"ABA Routing Number"},{"Key":"groupname","Value":"Group1"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"-1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group1"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]},{"And":[{"Key":"CCSI","Value":"50b8b56b-4ef8-44c2-a924-03374f5831ce","Properties":null,"Settings":[{"Key":"mincount","Value":"10"},{"Key":"maxconfidence","Value":"100"},{"Key":"rulepackage","Value":"00000000-0000-0000-0000-000000000004"},{"Key":"name","Value":"All Full Names"},{"Key":"groupname","Value":"Group2"},{"Key":"minconfidence","Value":"85"},{"Key":"maxcount","Value":"100"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"confidencelevel","Value":"High"},{"Key":"autoapplytype","Value":"Recommend"}]},{"Key":"ContentMatchesModule","Value":"ba38aa0f-8c86-4c73-87db-95147a0f4420","Properties":null,"Settings":[{"Key":"name","Value":"Legal Affairs"},{"Key":"groupname","Value":"Group2"},{"Key":"policytip","Value":"My Perfect Test Tip!"},{"Key":"autoapplytype","Value":"Recommend"}]}]}]}'
                     }
                     @{
                         Name           = 'MyLabel'
+                        Guid           = '11111111-1111-1111-1111-111111111111'
                     }
                 )
             }
@@ -97,16 +99,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name "Label doesn't already exist" -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name             = 'TestLabel'
-                    Comment          = 'This is a test label'
-                    Tooltip          = 'Test tool tip'
-                    DisplayName      = 'Test label'
-                    ParentId         = 'TestLabel'
-                    AdvancedSettings = ([MSFT_SCLabelSetting] @{
+                    Name                = 'TestLabel'
+                    Comment             = 'This is a test label'
+                    Tooltip             = 'Test tool tip'
+                    DisplayName         = 'Test label'
+                    ParentId            = 'TestLabel'
+                    DefaultContentLabel = 'MissingLabel'
+                    AdvancedSettings    = ([MSFT_SCLabelSetting] @{
                             Key   = 'LabelStatus'
                             Value = 'Enabled'
                         })
-                    LocaleSettings   = ([MSFT_SCLabelLocaleSettings] @{
+                    LocaleSettings      = ([MSFT_SCLabelLocaleSettings] @{
                             LocaleKey     = 'DisplayName'
                             LabelSettings = ([MSFT_SCLabelSetting] @{
                                     Key   = 'en-us'
@@ -154,8 +157,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             }
                         )
                     }
-                    Credential       = $Credential
-                    Ensure           = 'Present'
+                    Credential          = $Credential
+                    Ensure              = 'Present'
                 }
 
                 Mock -CommandName Get-Label -MockWith {
@@ -173,24 +176,26 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCSensitivityLabel' -Property $testParams).Set()
+                Should -Invoke -CommandName New-Label -Exactly 1 -ParameterFilter { -not $PesterBoundParameters.ContainsKey('DefaultContentLabel') }
             }
         }
 
         Context -Name 'Label already exists, but is incorrectly configured' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name             = 'TestLabel'
-                    Comment          = 'Updated comment' # Drift
-                    ToolTip          = 'Test tool tip'
-                    DisplayName      = 'Test label'
-                    ParentId         = 'MyLabel'
+                    Name                = 'TestLabel'
+                    Comment             = 'Updated comment' # Drift
+                    ToolTip             = 'Test tool tip'
+                    DisplayName         = 'Test label'
+                    ParentId            = 'MyLabel'
+                    DefaultContentLabel = '' # Drift
 
-                    AdvancedSettings = ([MSFT_SCLabelSetting] @{
+                    AdvancedSettings    = ([MSFT_SCLabelSetting] @{
                             Key   = 'LabelStatus'
                             Value = 'Enabled'
                         })
 
-                    LocaleSettings   = ([MSFT_SCLabelLocaleSettings] @{
+                    LocaleSettings      = ([MSFT_SCLabelLocaleSettings] @{
                             LocaleKey     = 'DisplayName'
                             LabelSettings = ([MSFT_SCLabelSetting] @{
                                     Key   = 'en-us'
@@ -240,8 +245,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             )
                         }
 
-                    Credential       = $Credential
-                    Ensure           = 'Present'
+                    Credential          = $Credential
+                    Ensure              = 'Present'
                 }
             }
 
@@ -251,6 +256,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should update from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'SCSensitivityLabel' -Property $testParams).Set()
+                Should -Invoke -CommandName Set-Label -Exactly 1 -ParameterFilter { $PesterBoundParameters.ContainsKey('DefaultContentLabel') -and $DefaultContentLabel -eq '' }
             }
 
             It 'Should not update a label with EncryptionRightsUrl' {
@@ -274,6 +280,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ParentId                                          = 'MyLabel'
                     ApplyWaterMarkingFontName                         = 'Calibri'
                     ApplyDynamicWatermarkingEnabled                   = $true
+                    DefaultContentLabel                               = 'MyLabel'
                     DynamicWatermarkDisplay                           = '${Consumer.PrincipalName}'
                     EncryptionDoubleKeyEncryptionUrl                  = 'https://dke.contoso.com/key1'
                     EncryptionRightsUrl                               = 'https://hyok.contoso.com/key1'
@@ -558,10 +565,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
                 Mock -CommandName Get-Label -MockWith {
                     return @{
-                        Name           = 'TestRule'
-                        Settings       = '{"Key": "LabelStatus",
-                                            "Value": "Enabled"}'
-                        LocaleSettings = '{"LocaleKey":"DisplayName",
+                        Name                = 'TestRule'
+                        Guid                = '22222222-2222-2222-2222-222222222222'
+                        DefaultContentLabel = '22222222-2222-2222-2222-222222222222'
+                        Settings            = @('[LabelStatus, Enabled]', '[defaultcontentlabel, 22222222-2222-2222-2222-222222222222]')
+                        LocaleSettings      = '{"LocaleKey":"DisplayName",
                                             "LabelSettings":[
                                             {"Key":"en-us","Value":"English Display Names"}]}'
                     }
@@ -571,6 +579,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SCSensitivityLabel' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'DefaultContentLabel\s+= "TestRule"'
+                $result | Should -Match 'LabelStatus'
+                $result | Should -Not -Match '22222222-2222-2222-2222-222222222222'
             }
         }
     }

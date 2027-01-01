@@ -138,6 +138,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String[]] $ContentType
 
     [DscProperty()]
+    [System.ComponentModel.Description('The DefaultContentLabel specifies a label that can be automatically applied to meetings created in a labeled Teams channel. Use the name or the GUID of a label with the content type Teamwork.')]
+    [System.String] $DefaultContentLabel
+
+    [DscProperty()]
     [System.ComponentModel.Description('The EncryptionContentExpiredOnDateInDaysOrNever parameter specifies when the encrypted content expires. Valid values are integer or never.')]
     [System.String] $EncryptionContentExpiredOnDateInDaysOrNever
 
@@ -426,13 +430,12 @@ class SCSensitivityLabel : M365DSCResourceBase
             $parentLabelID = $null
             if ($null -ne $label.ParentId)
             {
-                $parentLabel = $this.ResourceCache['AllLabels'] | Where-Object { "$($_.Guid)" -eq "$($label.ParentId)" -or "$($_.ImmutableId)" -eq "$($label.ParentId)" -or $_.Name -eq $label.ParentId }
-                if ($null -eq $parentLabel)
-                {
-                    $parentLabel = Get-Label -Identity $label.ParentId -IncludeDetailedLabelActions -ErrorAction SilentlyContinue
-                    $this.ResourceCache['AllLabels'] += $parentLabel
-                }
-                $parentLabelID = $parentLabel.Name
+                $parentLabelID = $this.GetLabelName($label.ParentId)
+            }
+            $defaultContentLabelValue = $label.DefaultContentLabel
+            if (-not [System.String]::IsNullOrEmpty($label.DefaultContentLabel) -and $this.DefaultContentLabel -ne $label.DefaultContentLabel)
+            {
+                $defaultContentLabelValue = $this.GetLabelName($label.DefaultContentLabel)
             }
             if ($null -ne $label.LocaleSettings)
             {
@@ -790,6 +793,7 @@ class SCSensitivityLabel : M365DSCResourceBase
                 DynamicWatermarkDisplay                           = ($dynamicWatermark | Where-Object { $_.Key -eq 'dynamicwatermarkdisplay' }).Value
                 AutoLabelingSettings                              = $getConditions
                 ContentType                                       = $currentContentType
+                DefaultContentLabel                               = $defaultContentLabelValue
                 EncryptionContentExpiredOnDateInDaysOrNever       = $contentExpiredOnDateValue
                 EncryptionDoNotForward                            = $encryptionDoNotForwardValue
                 EncryptionDoubleKeyEncryptionUrl                  = ($encryption | Where-Object { $_.Key -eq 'doublekeyencryptionurl' }).Value
@@ -1078,6 +1082,9 @@ class SCSensitivityLabel : M365DSCResourceBase
                 $this.ExportedInstance = $label
                 $Results = $this.GetForExport(@{ Name = $label.Name })
 
+                # DefaultContentLabel contains this setting
+                $Results.AdvancedSettings = @($Results.AdvancedSettings | Where-Object -Property Key -NE 'defaultcontentlabel')
+
                 $complexProperties = $this.ConvertComplexProperties($Results, @('AdvancedSettings', 'LocaleSettings'))
 
                 $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
@@ -1185,6 +1192,18 @@ class SCSensitivityLabel : M365DSCResourceBase
         Set-Label -Identity $labelId -Priority $lastPeer.Priority -ErrorAction Stop
         $movedLabel = Get-Label -Identity $labelId -ErrorAction Stop
         Set-Label -Identity "$($lastPeer.Guid)" -Priority $movedLabel.Priority -ErrorAction Stop
+    }
+
+    hidden [System.String] GetLabelName([System.String] $Identity)
+    {
+        $foundLabel = $this.ResourceCache['AllLabels'] | Where-Object { "$($_.Guid)" -eq $Identity -or "$($_.ImmutableId)" -eq $Identity -or $_.Name -eq $Identity }
+        if ($null -eq $foundLabel)
+        {
+            $foundLabel = Get-Label -Identity $Identity -IncludeDetailedLabelActions -ErrorAction SilentlyContinue
+            $this.ResourceCache['AllLabels'] += $foundLabel
+        }
+
+        return $foundLabel.Name
     }
 
     hidden [System.Object] ConvertCIMToAdvancedSettings([System.Object] $AdvancedSettings)
@@ -1331,6 +1350,12 @@ class SCSensitivityLabel : M365DSCResourceBase
         {
             $parameters.Conditions = $DesiredAutoLabelingSettings | ConvertTo-Json -Depth 20
             $parameters.Remove('AutoLabelingSettings')
+        }
+
+        if (-not [System.String]::IsNullOrEmpty($this.DefaultContentLabel) -and [System.String]::IsNullOrEmpty($this.GetLabelName($this.DefaultContentLabel)))
+        {
+            Write-Warning -Message "Could not find the label {$($this.DefaultContentLabel)} in DefaultContentLabel of the Purview Sensitivity Label {$($this.Name)}."
+            $parameters.Remove('DefaultContentLabel')
         }
 
         $parameters.Remove('Priority')

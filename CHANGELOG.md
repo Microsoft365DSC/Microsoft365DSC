@@ -775,7 +775,7 @@
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
     `ApplyContentMarkingHeaderFontName`, `ApplyDynamicWatermarkingEnabled`,
-    `ApplyWaterMarkingFontName`, `DynamicWatermarkDisplay`,
+    `ApplyWaterMarkingFontName`, `DefaultContentLabel`, `DynamicWatermarkDisplay`,
     `EncryptionDoubleKeyEncryptionUrl`,
     `TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch`,
     `TeamsChannelProtectionEnabled`, `TeamsChannelSharedWithExternalTenants`,
