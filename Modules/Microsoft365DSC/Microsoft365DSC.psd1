@@ -439,6 +439,7 @@
     'IntuneDeviceConfigurationPolicyiOS',
     'IntuneDeviceConfigurationPolicyMacOS',
     'IntuneDeviceConfigurationPolicyWindows10',
+    'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork',
     'IntuneDeviceConfigurationSCEPCertificatePolicyIOS',
     'IntuneDeviceConfigurationSCEPCertificatePolicyMacOS',
     'IntuneDeviceConfigurationSCEPCertificatePolicyWindows10',

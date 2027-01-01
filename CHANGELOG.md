@@ -384,6 +384,8 @@
 * IntuneDeviceConfigurationPolicyMacOS
   * Fixed an issue where `appleEventsAllowedReceivers` in `PrivacyAccessControls`
     was exported incorrectly.
+* IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork
+  * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyIOS
   * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyMacOS
