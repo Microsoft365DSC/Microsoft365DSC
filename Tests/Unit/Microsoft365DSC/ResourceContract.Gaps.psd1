@@ -24,7 +24,7 @@
         Create = '*'
         Update = '*'
         Remove = '*'
-        Export = @('EnableAccessTokenIssuance', 'EnableIdTokenIssuance', 'Homepage', 'KnownClientApplications', 'Logo', 'LogoutURL', 'ObjectId', 'Owners', 'PublicClientRedirectUris', 'ReplyURLs', 'TokenLifetimePolicy')
+        Export = @('EnableAccessTokenIssuance', 'EnableIdTokenIssuance', 'Homepage', 'KnownClientApplications', 'Logo', 'LogoutURL', 'ObjectId', 'Owners', 'PublicClientRedirectUris', 'ReplyURLs', 'TokenIssuancePolicy', 'TokenLifetimePolicy')
     }
     AADApplicationFederatedIdentityCredential = @{
         Get      = 'ApplicationDisplayName'
@@ -330,9 +330,9 @@
     AADServicePrincipal = @{
         Get    = '*'
         Absent = '*'
-        Create = @('AppId', 'LogoutUrl', 'ReplyUrls')
-        Update = @('AppId', 'LogoutUrl', 'ReplyUrls')
-        Export = @('AppId', 'ObjectID', 'Owners')
+        Create = @('AppId', 'ClaimsMappingPolicy', 'HomeRealmDiscoveryPolicy', 'LogoutUrl', 'ReplyUrls')
+        Update = @('AppId', 'ClaimsMappingPolicy', 'HomeRealmDiscoveryPolicy', 'LogoutUrl', 'ReplyUrls')
+        Export = @('AppId', 'ClaimsMappingPolicy', 'HomeRealmDiscoveryPolicy', 'ObjectID', 'Owners')
     }
     AADSocialIdentityProvider = @{
         Get    = 'ClientId'

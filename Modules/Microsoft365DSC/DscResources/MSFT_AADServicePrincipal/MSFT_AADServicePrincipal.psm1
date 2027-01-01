@@ -33,6 +33,10 @@ class AADServicePrincipal : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $AppRoleAssignmentRequired
 
     [DscProperty()]
+    [System.ComponentModel.Description('The Claims Mapping Policy assigned to the service principal with its DisplayName.')]
+    [System.String] $ClaimsMappingPolicy
+
+    [DscProperty()]
     [System.ComponentModel.Description('Represents a claims policy that allows application admins to customize the claims emitted in tokens affected by this policy.')]
     [MSFT_AADServicePrincipalClaimsPolicy] $ClaimsPolicy
 
@@ -43,6 +47,10 @@ class AADServicePrincipal : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('Specifies the error URL of the ServicePrincipal.')]
     [System.String] $ErrorUrl
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The Home Realm Discovery Policy assigned to the service principal with its DisplayName.')]
+    [System.String] $HomeRealmDiscoveryPolicy
 
     [DscProperty()]
     [System.ComponentModel.Description('Specifies the homepage of the ServicePrincipal.')]
@@ -250,11 +258,15 @@ class AADServicePrincipal : M365DSCResourceBase
             $ownersInfo = $null
             $permissionClassifications = $null
             $claimsPolicyBody = $null
+            $claimsMappingPolicies = $null
+            $homeRealmDiscoveryPolicies = $null
             if ($null -ne $prefetched)
             {
                 $ownersInfo = $prefetched.Owners
                 $permissionClassifications = $prefetched.DelegatedPermissionClassifications
                 $claimsPolicyBody = $prefetched.ClaimsPolicy
+                $claimsMappingPolicies = $prefetched.ClaimsMappingPolicies
+                $homeRealmDiscoveryPolicies = $prefetched.HomeRealmDiscoveryPolicies
             }
             else
             {
@@ -272,6 +284,16 @@ class AADServicePrincipal : M365DSCResourceBase
                     id     = 'claimsPolicy'
                     method = 'GET'
                     url    = "/servicePrincipals/$($AADServicePrincipal.Id)/claimsPolicy"
+                }
+                $batchRequests += @{
+                    id     = 'claimsMappingPolicies'
+                    method = 'GET'
+                    url    = "/servicePrincipals/$($AADServicePrincipal.Id)/claimsMappingPolicies"
+                }
+                $batchRequests += @{
+                    id     = 'homeRealmDiscoveryPolicies'
+                    method = 'GET'
+                    url    = "/servicePrincipals/$($AADServicePrincipal.Id)/homeRealmDiscoveryPolicies"
                 }
             }
 
@@ -342,6 +364,14 @@ class AADServicePrincipal : M365DSCResourceBase
                 $claimsPolicyValue = Rename-M365DSCCimInstanceParameter -Properties $claimsPolicyValue `
                     -KeyMapping @{ '@odata.type' = 'odataType' }
             }
+
+            if ($null -eq $prefetched)
+            {
+                $claimsMappingPolicies = ($batchResponse | Where-Object -Property id -EQ 'claimsMappingPolicies').body.value
+                $homeRealmDiscoveryPolicies = ($batchResponse | Where-Object -Property id -EQ 'homeRealmDiscoveryPolicies').body.value
+            }
+            $claimsMappingPolicyValue = Resolve-M365DSCAssignedPolicyName -AssignedPolicy ($claimsMappingPolicies | Select-Object -First 1) -DesiredValue $this.ClaimsMappingPolicy
+            $homeRealmDiscoveryPolicyValue = Resolve-M365DSCAssignedPolicyName -AssignedPolicy ($homeRealmDiscoveryPolicies | Select-Object -First 1) -DesiredValue $this.HomeRealmDiscoveryPolicy
 
             #Managed Identities in AzureGov return exception when pulling delegatedPermissionClassifications
             [Array]$complexDelegatedPermissionClassifications = @()
@@ -472,11 +502,13 @@ class AADServicePrincipal : M365DSCResourceBase
                 AlternativeNames                   = $alternativeNamesValue
                 AccountEnabled                     = [boolean]$AADServicePrincipal.AccountEnabled
                 AppRoleAssignmentRequired          = $AADServicePrincipal.AppRoleAssignmentRequired
+                ClaimsMappingPolicy                = $claimsMappingPolicyValue
                 ClaimsPolicy                       = $claimsPolicyValue
                 CustomSecurityAttributes           = $complexCustomSecurityAttributes
                 DelegatedPermissionClassifications = [Array]$complexDelegatedPermissionClassifications
                 Description                        = $AADServicePrincipal.Description
                 ErrorUrl                           = $AADServicePrincipal.ErrorUrl
+                HomeRealmDiscoveryPolicy           = $homeRealmDiscoveryPolicyValue
                 Homepage                           = $AADServicePrincipal.Homepage
                 LoginUrl                           = $AADServicePrincipal.LoginUrl
                 LogoutUrl                          = $AADServicePrincipal.LogoutUrl
@@ -518,7 +550,9 @@ class AADServicePrincipal : M365DSCResourceBase
 
         $currentAADServicePrincipal = $this.Get().ToHashtable()
         $currentParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+        $currentParameters.Remove('ClaimsMappingPolicy') | Out-Null
         $currentParameters.Remove('ClaimsPolicy') | Out-Null
+        $currentParameters.Remove('HomeRealmDiscoveryPolicy') | Out-Null
         $currentParameters.Remove('ObjectId') | Out-Null
         $currentParameters.Remove('Owners') | Out-Null
         $currentParameters.Remove('KeyCredentials') | Out-Null
@@ -653,6 +687,8 @@ class AADServicePrincipal : M365DSCResourceBase
                 $claimsPolicyBody = Rename-M365DSCCimInstanceParameter -Properties $this.ClaimsPolicy
                 Invoke-M365DSCCommand -ScriptBlock { Set-MgBetaServicePrincipalClaimPolicy -ServicePrincipalId $newSP.Id -BodyParameter $claimsPolicyBody -ErrorAction Stop } -RetryOnNotFoundError
             }
+
+            $this.UpdateAssignedPolicies($newSP.Id)
         }
         # ServicePrincipal should exist and will be configured to desired state
         elseif ($this.Ensure -eq 'Present' -and $currentAADServicePrincipal.Ensure -eq 'Present')
@@ -691,6 +727,8 @@ class AADServicePrincipal : M365DSCResourceBase
                 $claimsPolicyBody = Rename-M365DSCCimInstanceParameter -Properties $this.ClaimsPolicy
                 $null = Set-MgBetaServicePrincipalClaimPolicy -ServicePrincipalId $currentAADServicePrincipal.ObjectID -BodyParameter $claimsPolicyBody
             }
+
+            $this.UpdateAssignedPolicies($currentAADServicePrincipal.ObjectID)
 
             if ($IdentifierUris)
             {
@@ -912,6 +950,8 @@ class AADServicePrincipal : M365DSCResourceBase
                     Owners                             = @()
                     DelegatedPermissionClassifications = @()
                     ClaimsPolicy                       = $null
+                    ClaimsMappingPolicies              = @()
+                    HomeRealmDiscoveryPolicies         = @()
                 }
                 $navigationRequests += @{
                     id     = "$($AADServicePrincipal.Id)|Owners"
@@ -927,6 +967,16 @@ class AADServicePrincipal : M365DSCResourceBase
                     id     = "$($AADServicePrincipal.Id)|ClaimsPolicy"
                     method = 'GET'
                     url    = "/servicePrincipals/$($AADServicePrincipal.Id)/claimsPolicy"
+                }
+                $navigationRequests += @{
+                    id     = "$($AADServicePrincipal.Id)|ClaimsMappingPolicies"
+                    method = 'GET'
+                    url    = "/servicePrincipals/$($AADServicePrincipal.Id)/claimsMappingPolicies"
+                }
+                $navigationRequests += @{
+                    id     = "$($AADServicePrincipal.Id)|HomeRealmDiscoveryPolicies"
+                    method = 'GET'
+                    url    = "/servicePrincipals/$($AADServicePrincipal.Id)/homeRealmDiscoveryPolicies"
                 }
             }
             if ($navigationRequests.Count -gt 0)
@@ -1015,6 +1065,26 @@ class AADServicePrincipal : M365DSCResourceBase
     {
         return @{
             ExcludedProperties = @('ObjectId', 'KeyCredentials', 'PasswordCredentials', 'ReplyUrls', 'LogoutUrl')
+        }
+    }
+
+    hidden [void] UpdateAssignedPolicies([System.String] $ServicePrincipalId)
+    {
+        $policyTypes = @{
+            ClaimsMappingPolicy      = 'claimsMappingPolicies'
+            HomeRealmDiscoveryPolicy = 'homeRealmDiscoveryPolicies'
+        }
+        foreach ($propertyName in $policyTypes.Keys)
+        {
+            if ($this.GetBoundParameters().ContainsKey($propertyName))
+            {
+                $assignment = @{
+                    ObjectUri  = "servicePrincipals/$ServicePrincipalId"
+                    PolicyType = $policyTypes.$propertyName
+                    Policy     = $this.$propertyName
+                }
+                Invoke-M365DSCCommand -ScriptBlock { Update-M365DSCAssignedPolicy @assignment -ErrorAction Stop } -RetryOnNotFoundError
+            }
         }
     }
 

@@ -264,6 +264,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     AppId                     = 'b4f08c68-7276-4cb8-b9ae-e75fca5ff834'
                     DisplayName               = 'App1'
+                    ClaimsMappingPolicy       = 'Expense Reporting Claims'
+                    HomeRealmDiscoveryPolicy  = '4d8f1a62-7c3b-4e95-a0d7-2b6c9e5f3a18'
                     AlternativeNames          = 'AlternativeName1', 'AlternativeName2'
                     AccountEnabled            = $true
                     AppRoleAssignmentRequired = $false
@@ -309,6 +311,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                     return 'Credentials'
+                }
+
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    return @(
+                        @{
+                            id     = 'claimsMappingPolicies'
+                            status = 200
+                            body   = @{ value = @(@{ id = '9b2e7d40-1f6a-4c83-b5e9-8a3d0c7f4e21'; displayName = 'Expense Reporting Claims' }) }
+                        }
+                        @{
+                            id     = 'homeRealmDiscoveryPolicies'
+                            status = 200
+                            body   = @{ value = @(@{ id = '4d8f1a62-7c3b-4e95-a0d7-2b6c9e5f3a18'; displayName = 'Contoso Home Realm Discovery' }) }
+                        }
+                    )
                 }
 
                 Mock -CommandName Get-MgBetaServicePrincipal -MockWith {
@@ -371,6 +388,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $testParams = @{
                     AppId                     = 'b4f08c68-7276-4cb8-b9ae-e75fca5ff834'
                     DisplayName               = 'App1'
+                    ClaimsMappingPolicy       = 'Expense Reporting Claims'
+                    HomeRealmDiscoveryPolicy  = 'Missing Policy'
                     AlternativeNames          = 'AlternativeName1', 'AlternativeName2', 'AlternativeName3' #drift
                     AccountEnabled            = $true
                     AppRoleAssignmentRequired = $false
@@ -399,6 +418,24 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                     return 'Credentials'
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MSCloudLoginConnectionProfile -MockWith {
+                    return @{ ResourceUrl = 'https://graph.microsoft.com/' }
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    if ($Uri -eq '/beta/policies/claimsMappingPolicies')
+                    {
+                        return @{ value = @(@{ id = 'NewPolicyId'; displayName = 'Expense Reporting Claims' }) }
+                    }
+                    if ($Uri -like '/beta/servicePrincipals/*' -and $Method -eq 'GET')
+                    {
+                        return @{ value = @(@{ id = 'OldPolicyId'; displayName = 'Old Policy' }) }
+                    }
+                }
+
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -MockWith {
                 }
 
                 Mock -CommandName Get-MgBetaServicePrincipal -MockWith {
@@ -456,6 +493,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADServicePrincipal' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaServicePrincipal' -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName 'Invoke-M365DSCGraphRequest' -Exactly 1 -ParameterFilter {
+                    $Method -eq 'DELETE' -and $Uri -like '*/claimsMappingPolicies/OldPolicyId/$ref'
+                }
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName 'Invoke-M365DSCGraphRequest' -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Body.'@odata.id' -like '*/claimsMappingPolicies/NewPolicyId'
+                }
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName 'Invoke-M365DSCGraphRequest' -Exactly 0 -ParameterFilter {
+                    $Method -ne 'GET' -and $Uri -like '*homeRealmDiscoveryPolicies*'
+                }
             }
         }
 

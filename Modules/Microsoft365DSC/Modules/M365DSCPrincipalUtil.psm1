@@ -1005,6 +1005,120 @@ function Get-M365DSCAppIdByApplicationName
     return $applications[0].AppId
 }
 
+<#
+.SYNOPSIS
+    Returns the value of a policy assignment for a configuration.
+
+.DESCRIPTION
+    Returns the id of the assigned policy if the configuration contains the id, else the display name.
+
+.PARAMETER AssignedPolicy
+    Specifies the policy that is assigned.
+
+.PARAMETER DesiredValue
+    Specifies the name or id from the configuration.
+
+.EXAMPLE
+    Resolve-M365DSCAssignedPolicyName -AssignedPolicy $policy -DesiredValue $this.TokenIssuancePolicy
+#>
+function Resolve-M365DSCAssignedPolicyName
+{
+    [CmdletBinding()]
+    [OutputType([System.String])]
+    param
+    (
+        [Parameter()]
+        [System.Object]
+        $AssignedPolicy,
+
+        [Parameter()]
+        [System.String]
+        $DesiredValue
+    )
+
+    if ($null -ne $AssignedPolicy -and $AssignedPolicy.id -eq $DesiredValue)
+    {
+        return $AssignedPolicy.id
+    }
+
+    return $AssignedPolicy.displayName
+}
+
+<#
+.SYNOPSIS
+    Assigns a policy to an application or a service principal.
+
+.DESCRIPTION
+    Replaces the assigned policy of the same type. An empty value removes the assignment.
+    Writes a warning and keeps the assignment if the policy does not exist.
+
+.PARAMETER ObjectUri
+    Specifies the relative address of the object, for example 'applications/<id>'.
+
+.PARAMETER PolicyType
+    Specifies the type of the policy as in the address of the Graph API.
+
+.PARAMETER Policy
+    Specifies the display name or the id of the policy.
+
+.EXAMPLE
+    Update-M365DSCAssignedPolicy -ObjectUri "applications/$($application.Id)" -PolicyType 'tokenIssuancePolicies' -Policy 'SAML Tokens'
+#>
+function Update-M365DSCAssignedPolicy
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $ObjectUri,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('claimsMappingPolicies', 'homeRealmDiscoveryPolicies', 'tokenIssuancePolicies')]
+        [System.String]
+        $PolicyType,
+
+        [Parameter()]
+        [System.String]
+        $Policy
+    )
+
+    $assignmentUri = "/beta/$ObjectUri/$PolicyType"
+    $assignedPolicy = (Invoke-M365DSCGraphRequest -Method GET -Uri $assignmentUri).value | Select-Object -First 1
+
+    $newPolicy = $null
+    if (-not [System.String]::IsNullOrEmpty($Policy))
+    {
+        if ($Policy -in @($assignedPolicy.id, $assignedPolicy.displayName))
+        {
+            return
+        }
+
+        $allPolicies = Invoke-M365DSCGraphRequest -Method GET -Uri "/beta/policies/$PolicyType" -All
+        $newPolicy = $allPolicies.value | Where-Object -FilterScript { $Policy -in @($_.id, $_.displayName) } | Select-Object -First 1
+        if ($null -eq $newPolicy)
+        {
+            Write-Warning -Message "Could not find the policy {$Policy} in $PolicyType. The assignment of {$ObjectUri} was not changed."
+            return
+        }
+    }
+
+    # Only one policy of each type can be assigned.
+    if ($null -ne $assignedPolicy)
+    {
+        Write-Verbose -Message "Removing the policy {$($assignedPolicy.displayName)} from {$ObjectUri}"
+        Invoke-M365DSCGraphRequest -Method DELETE -Uri "$assignmentUri/$($assignedPolicy.id)/`$ref" | Out-Null
+    }
+
+    if ($null -ne $newPolicy)
+    {
+        Write-Verbose -Message "Assigning the policy {$($newPolicy.displayName)} to {$ObjectUri}"
+        Invoke-M365DSCGraphRequest -Method POST -Uri "$assignmentUri/`$ref" -Body @{
+            '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "beta/policies/$PolicyType/$($newPolicy.id)"
+        } | Out-Null
+    }
+}
+
 Export-ModuleMember -Function @(
     'Clear-M365DSCDirectoryNameCache',
     'ConvertFrom-M365DSCAppManagementRestriction',
@@ -1021,6 +1135,8 @@ Export-ModuleMember -Function @(
     'Get-M365DSCUserPrincipalNameById',
     'Resolve-M365DSCAdministrativeUnitId',
     'Resolve-M365DSCAdministrativeUnitName',
+    'Resolve-M365DSCAssignedPolicyName',
     'Update-M365DSCAdministrativeUnitMembership',
+    'Update-M365DSCAssignedPolicy',
     'Update-M365DSCAuthenticationTargets'
 )

@@ -33,7 +33,8 @@
   * Initial release.
     FIXES [#7995](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7995)
 * AADApplication
-  * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
+  * Added properties `ParentalControlSettings`, `SignInAudienceRestrictions` and
+    `TokenIssuancePolicy`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
     `AuthenticationBehaviors`.
   * Fixed an issue where `AuthenticationBehaviors` was not applied.
@@ -182,6 +183,7 @@
   * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
     the activation.
 * AADServicePrincipal
+  * Added properties `ClaimsMappingPolicy` and `HomeRealmDiscoveryPolicy`.
   * Fixed an issue where creation failed when `Owners` contained a service principal.
   * Fixed an issue where a user in `AppRoleAssignedTo` was not found by the complete user
     principal name.

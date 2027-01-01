@@ -31,6 +31,8 @@ Configuration Example
             AlternativeNames                   = "AlternativeName1","AlternativeName3" # Updated Property
             AccountEnabled                     = $true
             AppRoleAssignmentRequired          = $false
+            ClaimsMappingPolicy                = "Expense Reporting Claims"
+            HomeRealmDiscoveryPolicy           = "Contoso Home Realm Discovery"
             Homepage                           = "https://$TenantId"
             LoginUrl                           = "https://$TenantId/login"
             LogoutUrl                          = "https://$TenantId/logout"

@@ -145,6 +145,7 @@ Configuration Example
             )
             Tags                              = @("Finance", "Expense Reporting")
             TokenEncryptionKeyId              = "<token-encryption-key-id>"
+            TokenIssuancePolicy               = "ExpenseReportingSamlPolicy"
             TokenLifetimePolicy               = "Expense Reporting Token Lifetime"
             Ensure                            = "Present"
             ApplicationId                     = $ApplicationId

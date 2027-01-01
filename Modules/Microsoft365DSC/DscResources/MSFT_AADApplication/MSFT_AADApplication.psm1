@@ -171,6 +171,10 @@ class AADApplication : M365DSCResourceBase
     [System.String] $TokenEncryptionKeyId
 
     [DscProperty()]
+    [System.ComponentModel.Description('The Token Issuance Policy assigned to the application with its DisplayName.')]
+    [System.String] $TokenIssuancePolicy
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Token Lifetime Policy assigned to the application with its DisplayName.')]
     [System.String] $TokenLifetimePolicy
 
@@ -494,6 +498,11 @@ class AADApplication : M365DSCResourceBase
                     method = 'GET'
                     url    = "/applications/$($AADApp.Id)/tokenLifetimePolicies"
                 }
+                @{
+                    id     = 'tokenIssuancePolicies'
+                    method = 'GET'
+                    url    = "/applications/$($AADApp.Id)/tokenIssuancePolicies"
+                }
             )
             $batchResponses = $null
             $navigationCache = $this.ResourceCache['NavigationCache']
@@ -508,6 +517,7 @@ class AADApplication : M365DSCResourceBase
 
             $oppInfo = ($batchResponses | Where-Object -Property id -EQ 'onPremisesPublishing').body.value
             $lifetimePolicy = ($batchResponses | Where-Object -Property id -EQ 'tokenLifetimePolicies').body.value | Select-Object -First 1
+            $issuancePolicy = ($batchResponses | Where-Object -Property id -EQ 'tokenIssuancePolicies').body.value | Select-Object -First 1
 
             if (-not [System.String]::IsNullOrEmpty($AADApp.Info.LogoUrl))
             {
@@ -645,6 +655,7 @@ class AADApplication : M365DSCResourceBase
                 Spa                               = $spaValue
                 Tags                              = $TagsValue
                 TokenEncryptionKeyId              = $AADApp.TokenEncryptionKeyId
+                TokenIssuancePolicy               = Resolve-M365DSCAssignedPolicyName -AssignedPolicy $issuancePolicy -DesiredValue $this.TokenIssuancePolicy
                 TokenLifetimePolicy               = $lifetimePolicy.displayName
                 Ensure                            = 'Present'
             }
@@ -969,6 +980,7 @@ class AADApplication : M365DSCResourceBase
         {
             $currentParameters.Remove('ObjectId') | Out-Null
             $currentParameters.Remove('ApplicationTemplateId') | Out-Null
+            $currentParameters.Remove('TokenIssuancePolicy') | Out-Null
             $currentParameters.Remove('TokenLifetimePolicy') | Out-Null
             $currentParameters.Remove('IsDisabled') | Out-Null
             Write-Verbose -Message "Creating New AzureAD Application {$($this.DisplayName)} with values:`r`n$($currentParameters | Out-String)"
@@ -1008,6 +1020,7 @@ class AADApplication : M365DSCResourceBase
             $currentParameters.Remove('ObjectId') | Out-Null
             $currentParameters.Remove('ApplicationTemplateId') | Out-Null
             $currentParameters.Remove('AppRoles') | Out-Null
+            $currentParameters.Remove('TokenIssuancePolicy') | Out-Null
             $currentParameters.Remove('TokenLifetimePolicy') | Out-Null
 
             Write-Verbose -Message "Updating existing AzureAD Application {$($this.DisplayName)} with values:`r`n$($currentParameters | Out-String)"
@@ -1386,6 +1399,16 @@ class AADApplication : M365DSCResourceBase
         }
         #endregion
 
+        if ($this.Ensure -eq 'Present' -and $this.GetBoundParameters().ContainsKey('TokenIssuancePolicy'))
+        {
+            $assignment = @{
+                ObjectUri  = "applications/$($currentAADApp.ObjectId)"
+                PolicyType = 'tokenIssuancePolicies'
+                Policy     = $this.TokenIssuancePolicy
+            }
+            Invoke-M365DSCCommand -ScriptBlock { Update-M365DSCAssignedPolicy @assignment -ErrorAction Stop } -RetryOnNotFoundError
+        }
+
         if ($this.GetBoundParameters().ContainsKey('TokenLifetimePolicy'))
         {
             if (-not [System.String]::IsNullOrEmpty($currentAADApp.TokenLifetimePolicy) -and -not [System.String]::IsNullOrEmpty($this.TokenLifetimePolicy) -and $this.TokenLifetimePolicy -ne $currentAADApp.TokenLifetimePolicy)
@@ -1608,6 +1631,11 @@ class AADApplication : M365DSCResourceBase
                     id     = "$applicationKey|tokenLifetimePolicies"
                     method = 'GET'
                     url    = "/applications/$applicationKey/tokenLifetimePolicies"
+                })
+            $requests.Add(@{
+                    id     = "$applicationKey|tokenIssuancePolicies"
+                    method = 'GET'
+                    url    = "/applications/$applicationKey/tokenIssuancePolicies"
                 })
 
             if ($null -eq $servicePrincipalsByAppId -or -not $servicePrincipalsByAppId.ContainsKey([System.String]$instance.AppId))

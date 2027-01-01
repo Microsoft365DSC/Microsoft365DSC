@@ -53,8 +53,8 @@
     },
     {
       "name": "HomeRealmDiscoveryPolicies",
-      "reason": "Deferred",
-      "note": "Policy assignment link. No resource writes it yet."
+      "reason": "OwnedByOtherResource",
+      "note": "AADServicePrincipal assigns the policy."
     },
     {
       "name": "Id",
@@ -103,8 +103,8 @@
     },
     {
       "name": "TokenIssuancePolicies",
-      "reason": "Deferred",
-      "note": "Policy assignment link. No resource writes it yet."
+      "reason": "Accepted",
+      "note": "TokenIssuancePolicy assigns the policy by its name."
     },
     {
       "name": "UniqueName",
