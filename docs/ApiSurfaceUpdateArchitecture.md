@@ -561,7 +561,7 @@ artifacts, and a stale artifact is the most common reason a local run disagrees 
 # Only needed for a new resource or after a commands array changed.
 ./Utilities/Update-ResourceOrigin.ps1
 
-# Regenerates the shim from the cmdlet sets the resources declare.
+# Regenerates cmdlet-mapping.json, function-signatures.json and the shim from the cmdlet sets the resources declare.
 # Only needed when a resource gained, lost or renamed a Graph cmdlet.
 ./Utilities/New-M365DSCGraphShimModule.ps1
 

@@ -142,31 +142,32 @@ When writing unit tests for Microsoft365DSC resources:
 
 - **Mock all functions from other modules.** Every function called from an external module (e.g., `Microsoft.Graph.*`, `ExchangeOnlineManagement`, `MicrosoftTeams`, `PnP.PowerShell`) must be mocked in the test.
 - **Add mock stubs to `Tests/Unit/Stubs/`.** Stubs go in `Microsoft365.psm1` (or `Generic.psm1` for non-workload utilities). Each stub is a function declaration with the correct parameter signatures but an empty body.
-- **Place stubs in the correct `#region`.** Each `#region` corresponds to a PowerShell module name (e.g., `#region Microsoft.Graph.Beta.Identity.SignIns`). Regions are in **alphabetical order** within the file.
+- **Graph cmdlets need no stub.** `Microsoft365.psm1` creates them from `M365DSCGraphShim.psm1`, which the build generates.
+- **Place stubs in the correct `#region`.** Each `#region` corresponds to a PowerShell module name (e.g., `#region MicrosoftTeams`). Regions are in **alphabetical order** within the file.
 - **If the module region does not exist, create it.** Insert a new `#region <ModuleName>` / `#endregion` block in the correct alphabetical position.
 - **Stubs within each region must be in alphabetical order** by function name.
 - **Example stub structure:**
 
 ```powershell
-#region Microsoft.Graph.Users
+#region MicrosoftTeams
 
-function Get-MgUser
+function Get-CsTeamsClientConfiguration
 {
     [CmdletBinding()]
     param(
         [Parameter()]
         [System.String]
-        $UserId
+        $Identity
     )
 }
 
-function Update-MgUser
+function Set-CsTeamsClientConfiguration
 {
     [CmdletBinding()]
     param(
         [Parameter()]
         [System.String]
-        $UserId
+        $Identity
     )
 }
 

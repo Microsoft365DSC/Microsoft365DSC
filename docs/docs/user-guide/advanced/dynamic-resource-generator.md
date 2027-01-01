@@ -15,7 +15,7 @@ For a resource named `<Name>`, one command produces:
 - **readme.md**
 - **Unit test** - `Microsoft365DSC.<Name>.Tests.ps1` in the current class-based test pattern: it asserts every scalar property value returned by `Get()`, and its drift context uses genuinely different values.
 - **Examples** - `1-Create.ps1`, `2-Update.ps1` and `3-Remove.ps1`, each genuinely distinct (create uses the baseline values, update uses drifted values, remove keeps only the keys).
-- **Unit test stubs** - the cmdlet stubs are appended to `Tests\Unit\Stubs\Microsoft365.psm1` when missing.
+- **Unit test stubs** - the cmdlet stubs are appended to `Tests\Unit\Stubs\Microsoft365.psm1` when missing. Graph cmdlets get their stub from the Graph shim.
 
 Intune resources with assignments automatically get the `Assignments` property together with the shared `ConvertFrom/ConvertTo-IntunePolicyAssignment` plumbing.
 
@@ -69,7 +69,8 @@ After generation:
 
 1. Review the generated `Set()` logic - create/update parameter shaping is resource-specific and may need adjustments for non-standard APIs.
 2. Fill the `roles` section of `settings.json`.
-3. Run `Utilities\Build-Microsoft365DSC.ps1`, then run the generated unit test with Pester.
+3. For a Graph resource, run `Utilities\New-M365DSCGraphShimModule.ps1` to add its cmdlets to the Graph shim.
+4. Run `Utilities\Build-Microsoft365DSC.ps1`, then run the generated unit test with Pester.
 
 To generate an Intune settings catalog resource, connect to Graph first and pass the template id:
 

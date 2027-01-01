@@ -100,6 +100,9 @@ A few things worth knowing:
   modified only when you add or remove a resource — commit it when it does.
 - The committed manifest assumes the default `-BucketCount 16`. Building with a different bucket
   count changes the part list and will dirty the manifest.
+- The build generates the Graph shim `Modules/M365DSCGraphShim.psm1` from the JSON files in
+  `Utilities`. It is not in version control. When a resource gains or loses a Graph cmdlet, run
+  `Utilities/New-M365DSCGraphShimModule.ps1` and commit the changed JSON files.
 - The build also writes `Microsoft365DSC.dsc.manifests.json` next to `Microsoft365DSC.psd1`.
   That one bundle holds the DSC v3 adapted resource manifest of every resource, which is how
   `dsc.exe` discovers them. It is generated with the

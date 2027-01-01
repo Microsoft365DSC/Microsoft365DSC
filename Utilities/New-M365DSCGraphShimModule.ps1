@@ -30,8 +30,18 @@
 .PARAMETER OutputManifestPath
     Path for the generated .psd1 manifest file.
 
+.PARAMETER SkipCmdletMappingGeneration
+    Uses the existing cmdlet-mapping.json instead of reading the routes from the Graph SDK again.
+
+.PARAMETER SkipFunctionSignatureGeneration
+    Uses the existing function-signatures.json instead of reading the installed Graph SDK modules.
+    With both skip parameters, the script does not need any Graph SDK module.
+
 .EXAMPLE
     .\New-M365DSCGraphShimModule.ps1
+
+.EXAMPLE
+    .\New-M365DSCGraphShimModule.ps1 -SkipCmdletMappingGeneration -SkipFunctionSignatureGeneration
 #>
 #Requires -PSEdition Core
 param(
@@ -66,108 +76,111 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-Update-M365DSCDependencies -ValidateOnly -Development
-
-$settingsFiles = Get-ChildItem -Path "$PSScriptRoot\..\Modules\Microsoft365DSC\DscResources" -Filter 'settings.json' -Recurse
 $map = [ordered]@{}
-foreach ($file in $settingsFiles)
+if (-not ($SkipCmdletMappingGeneration -and $SkipFunctionSignatureGeneration))
 {
-    $json = Get-Content $file.FullName -Raw | ConvertFrom-Json -AsHashtable
-    if (-not $json.ContainsKey('commands'))
-    {
-        continue
-    }
+    Update-M365DSCDependencies -ValidateOnly -Development
 
-    foreach ($command in $json.commands)
+    $settingsFiles = Get-ChildItem -Path "$PSScriptRoot\..\Modules\Microsoft365DSC\DscResources" -Filter 'settings.json' -Recurse
+    foreach ($file in $settingsFiles)
     {
-        if ($command.module -notlike 'Microsoft.Graph*' -or $command.module -eq 'Microsoft.Graph.Authentication')
-        {
-            continue
-        }
-        foreach ($cmd in $command.cmdlets)
-        {
-            $map[$cmd] = $command.module
-        }
-    }
-}
-
-$hiddenScanPaths = @(
-    "$PSScriptRoot\..\Modules\Microsoft365DSC\Modules",
-    "$PSScriptRoot\..\Modules\Microsoft365DSC\DscResources\_Base"
-)
-$hiddenReferences = [ordered]@{}
-foreach ($path in $hiddenScanPaths)
-{
-    foreach ($file in Get-ChildItem -Path $path -Filter '*.psm1' -Recurse -File)
-    {
-        if ($file.Name -eq (Split-Path -Path $OutputModulePath -Leaf))
+        $json = Get-Content $file.FullName -Raw | ConvertFrom-Json -AsHashtable
+        if (-not $json.ContainsKey('commands'))
         {
             continue
         }
 
-        $ast = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $null, [ref] $null)
-        $commandAsts = $ast.FindAll(
-            {
-                param($Item)
-                return ($Item -is [System.Management.Automation.Language.CommandAst])
-            }, $true)
-
-        foreach ($commandAst in $commandAsts)
+        foreach ($command in $json.commands)
         {
-            $name = $commandAst.GetCommandName()
-            if ([System.String]::IsNullOrEmpty($name) -or $name -notmatch '^[A-Za-z]+-Mg[A-Za-z0-9]+$')
+            if ($command.module -notlike 'Microsoft.Graph*' -or $command.module -eq 'Microsoft.Graph.Authentication')
             {
                 continue
             }
-            if ($map.Contains($name) -or $hiddenReferences.Contains($name))
+            foreach ($cmd in $command.cmdlets)
+            {
+                $map[$cmd] = $command.module
+            }
+        }
+    }
+
+    $hiddenScanPaths = @(
+        "$PSScriptRoot\..\Modules\Microsoft365DSC\Modules",
+        "$PSScriptRoot\..\Modules\Microsoft365DSC\DscResources\_Base"
+    )
+    $hiddenReferences = [ordered]@{}
+    foreach ($path in $hiddenScanPaths)
+    {
+        foreach ($file in Get-ChildItem -Path $path -Filter '*.psm1' -Recurse -File)
+        {
+            if ($file.Name -eq (Split-Path -Path $OutputModulePath -Leaf))
             {
                 continue
             }
 
-            $hiddenReferences[$name] = $file.Name
+            $ast = [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref] $null, [ref] $null)
+            $commandAsts = $ast.FindAll(
+                {
+                    param($Item)
+                    return ($Item -is [System.Management.Automation.Language.CommandAst])
+                }, $true)
+
+            foreach ($commandAst in $commandAsts)
+            {
+                $name = $commandAst.GetCommandName()
+                if ([System.String]::IsNullOrEmpty($name) -or $name -notmatch '^[A-Za-z]+-Mg[A-Za-z0-9]+$')
+                {
+                    continue
+                }
+                if ($map.Contains($name) -or $hiddenReferences.Contains($name))
+                {
+                    continue
+                }
+
+                $hiddenReferences[$name] = $file.Name
+            }
         }
     }
-}
 
-foreach ($reference in $hiddenReferences.GetEnumerator())
-{
-    $resolved = @(Get-Command -Name $reference.Key -ErrorAction SilentlyContinue |
-            Where-Object -FilterScript { $_.ModuleName -like 'Microsoft.Graph*' })
-    $fromSdk = @($resolved | Where-Object -FilterScript { $_.ModuleName -ne 'Microsoft.Graph.Authentication' })
-    if ($fromSdk.Count -eq 0)
+    foreach ($reference in $hiddenReferences.GetEnumerator())
     {
-        if ($resolved.Count -eq 0)
+        $resolved = @(Get-Command -Name $reference.Key -ErrorAction SilentlyContinue |
+                Where-Object -FilterScript { $_.ModuleName -like 'Microsoft.Graph*' })
+        $fromSdk = @($resolved | Where-Object -FilterScript { $_.ModuleName -ne 'Microsoft.Graph.Authentication' })
+        if ($fromSdk.Count -eq 0)
         {
-            Write-Warning -Message "$($reference.Key) is called in $($reference.Value) but resolves to no Graph module; it is left out of the shim."
+            if ($resolved.Count -eq 0)
+            {
+                Write-Warning -Message "$($reference.Key) is called in $($reference.Value) but resolves to no Graph module; it is left out of the shim."
+            }
+            continue
         }
-        continue
+
+        $map[$reference.Key] = ($fromSdk | Sort-Object -Property Version -Descending | Select-Object -First 1).ModuleName
+        Write-Host "Adding $($reference.Key) from $($reference.Value) ($($map[$reference.Key]))."
     }
 
-    $map[$reference.Key] = ($fromSdk | Sort-Object -Property Version -Descending | Select-Object -First 1).ModuleName
-    Write-Host "Adding $($reference.Key) from $($reference.Value) ($($map[$reference.Key]))."
-}
-
-# Custom cmdlets have no SDK counterpart for the mapping and signature builders to resolve.
-if (Test-Path -Path $CmdletMappingOverridesPath)
-{
-    $customOverrides = (Get-Content $CmdletMappingOverridesPath -Raw | ConvertFrom-Json).PSObject.Properties |
-        Where-Object -FilterScript { $_.Value.Custom -eq $true }
-    foreach ($customOverride in $customOverrides)
+    # Custom cmdlets have no SDK counterpart for the mapping and signature builders to resolve.
+    if (Test-Path -Path $CmdletMappingOverridesPath)
     {
-        $map.Remove($customOverride.Name)
+        $customOverrides = (Get-Content $CmdletMappingOverridesPath -Raw | ConvertFrom-Json).PSObject.Properties |
+            Where-Object -FilterScript { $_.Value.Custom -eq $true }
+        foreach ($customOverride in $customOverrides)
+        {
+            $map.Remove($customOverride.Name)
+        }
     }
-}
 
-$map | ConvertTo-Json -Depth 10 | Out-File -FilePath "$PSScriptRoot\cmdlet-source-modules.json" -Encoding UTF8
+    $map | ConvertTo-Json -Depth 10 | Out-File -FilePath "$PSScriptRoot\cmdlet-source-modules.json" -Encoding UTF8
 
-if (-not $SkipCmdletMappingGeneration) {
-    Write-Host "Build Cmdlet Mapping..."
-    & "$PSScriptRoot\Build-CmdletMapping.ps1" -CmdletSourceModulesPath "$PSScriptRoot\cmdlet-source-modules.json" -OutputPath $CmdletMappingPath
-}
+    if (-not $SkipCmdletMappingGeneration) {
+        Write-Host "Build Cmdlet Mapping..."
+        & "$PSScriptRoot\Build-CmdletMapping.ps1" -CmdletSourceModulesPath "$PSScriptRoot\cmdlet-source-modules.json" -OutputPath $CmdletMappingPath
+    }
 
-if (-not $SkipFunctionSignatureGeneration) {
-    Write-Host "Extract Function Signatures..."
-    & "$PSScriptRoot\Extract-FunctionSignatures.ps1" -CmdletSourceModulesPath "$PSScriptRoot\cmdlet-source-modules.json" -OutputPath $FunctionSignaturesPath
+    if (-not $SkipFunctionSignatureGeneration) {
+        Write-Host "Extract Function Signatures..."
+        & "$PSScriptRoot\Extract-FunctionSignatures.ps1" -CmdletSourceModulesPath "$PSScriptRoot\cmdlet-source-modules.json" -OutputPath $FunctionSignaturesPath
+    }
 }
 
 #region Load data sources
@@ -1470,7 +1483,7 @@ New-ModuleManifest @manifestParams
 
 $manifestContent = [System.IO.File]::ReadAllText($OutputManifestPath)
 $manifestLines = [System.Collections.Generic.List[System.String]]::new()
-$manifestLines.AddRange([System.String[]] ($manifestContent -split "`r`n"))
+$manifestLines.AddRange([System.String[]] ($manifestContent -split "`r?`n"))
 
 for ($index = 0; $index -lt $manifestLines.Count; $index++)
 {

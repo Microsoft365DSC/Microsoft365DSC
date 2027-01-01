@@ -706,22 +706,15 @@ function Set-MgFakePartnerSync
             $functions | Should -Be @('function Get-ContosoGadget', 'function New-ContosoWidget')
         }
 
-        It 'Adds the stub of a custom Graph shim cmdlet to the region of its source module' {
-            $shim = New-Module -Name 'M365DSCGraphShim' -ScriptBlock { function Get-MgBetaFakeSetting { [CmdletBinding()] param([Parameter()] [System.String] $FakeSettingId) } }
-            Mock -CommandName Get-M365DSCCustomShimCmdlet -MockWith {
-                if ($Name -eq 'Get-MgBetaFakeSetting')
-                {
-                    return [PSCustomObject] @{ SourceModule = 'Microsoft.Graph.Beta.Fake' }
-                }
-            }
-            Mock -CommandName Import-M365DSCCustomShimCmdlet -MockWith { Import-Module -ModuleInfo $shim -Global }
+        It 'Adds no stub for a Graph cmdlet' {
+            $graphModule = New-Module -Name 'Microsoft.Graph.Beta.Fake' -ScriptBlock { function Get-MgBetaFakeSetting { [CmdletBinding()] param([Parameter()] [System.String] $FakeSettingId) } }
+            Import-Module -ModuleInfo $graphModule -Global
             Add-Content -Path (Join-Path -Path $script:resourceRoot -ChildPath 'MSFT_FakeResource/MSFT_FakeResource.psm1') -Value 'Get-MgBetaFakeSetting -FakeSettingId "x"'
 
             Update-M365DSCResourceStub -ResourceName 'FakeResource' -Path $script:resourceRoot -StubFilePath $script:stubFile |
-                Should -Contain 'Get-MgBetaFakeSetting'
-            Get-Content -Path $script:stubFile -Raw | Should -Match '(?s)#region Microsoft\.Graph\.Beta\.Fake\r?\nfunction Get-MgBetaFakeSetting'
+                Should -Not -Contain 'Get-MgBetaFakeSetting'
 
-            Remove-Module -ModuleInfo $shim
+            Remove-Module -ModuleInfo $graphModule
         }
 
         It 'Adds nothing on a second run' {
