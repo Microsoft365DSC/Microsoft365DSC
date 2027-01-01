@@ -1051,6 +1051,11 @@
         Update = 'RootCertificate'
         Export = 'RootCertificate'
     }
+    IntuneDeviceConfigurationSCEPCertificatePolicyMacOS = @{
+        Get    = 'RootCertificate'
+        Update = 'RootCertificate'
+        Export = 'RootCertificate'
+    }
     IntuneDeviceConfigurationSCEPCertificatePolicyWindows10 = @{
         Get    = @('RootCertificateDisplayName', 'RootCertificateId')
         Create = 'RootCertificateDisplayName'
