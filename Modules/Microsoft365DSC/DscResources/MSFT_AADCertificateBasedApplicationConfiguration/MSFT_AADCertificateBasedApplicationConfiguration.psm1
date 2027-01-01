@@ -240,11 +240,7 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 # Note: For simplicity, we'll check if the count differs or if any certificate data changed
                 $updateCAs = $false
 
-                if ($null -eq $this.TrustedCertificateAuthorities -and $null -ne $currentInstance.TrustedCertificateAuthorities)
-                {
-                    $updateCAs = $true
-                }
-                elseif ($null -ne $this.TrustedCertificateAuthorities -and $null -eq $currentInstance.TrustedCertificateAuthorities)
+                if ($null -ne $this.TrustedCertificateAuthorities -and $null -eq $currentInstance.TrustedCertificateAuthorities)
                 {
                     $updateCAs = $true
                 }

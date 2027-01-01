@@ -653,6 +653,19 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         TokenEncryptionKeyId              = '2b5d1c0f-6a72-4b19-9e27-8c5a3d94f1ab'
                     }
                 }
+
+                Mock -CommandName Get-MgApplicationOwner -MockWith {
+                    return @{
+                        UserPrincipalName = 'owner@contoso.com'
+                    }
+                }
+
+                Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
+                    return '8f0c5d1e-4b7a-4c3d-9e2f-1a6b7c8d9e0f'
+                }
+
+                Mock -CommandName Remove-MgApplicationOwnerDirectoryObjectByRef -MockWith {
+                }
             }
 
             It 'Should return values from the get method' {
@@ -676,6 +689,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.web.implicitGrantSettings.enableAccessTokenIssuance -eq $true -and
                     $BodyParameter.api.PreAuthorizedApplications.permissionIds -contains '6a5b2c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
                 } -Exactly 1
+                Should -Invoke -CommandName 'Remove-MgApplicationOwnerDirectoryObjectByRef' -Exactly 0
             }
         }
 

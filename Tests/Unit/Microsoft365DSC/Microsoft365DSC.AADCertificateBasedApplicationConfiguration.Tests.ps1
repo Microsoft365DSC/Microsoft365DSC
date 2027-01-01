@@ -247,6 +247,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADCertificateBasedApplicationConfiguration' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -Exactly 1
+                Should -Invoke -CommandName Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 0
             }
         }
 

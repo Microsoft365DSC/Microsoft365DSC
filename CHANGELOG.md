@@ -36,6 +36,8 @@
     `AuthenticationBehaviors` was set to `Null`.
   * Fixed an issue where a pre-authorized application was sent without a valid id if
     several applications had its name.
+  * Fixed an issue where `Owners` that were not specified were removed.
+    FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
 * AADAuthenticationFeatureTogglePolicy
   * Initial release.
 * AADAuthenticationFlowPolicy
@@ -65,6 +67,9 @@
     `TrustedCertificateAuthorities`.
   * Fixed an issue where a failed change of a certificate authority was reported as
     success.
+  * Fixed an issue where `TrustedCertificateAuthorities` that were not specified were
+    removed.
+    FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
 * AADConditionalAccessPolicy
   * Added support for display names in `IncludeServicePrincipals` and
     `ExcludeServicePrincipals`.
