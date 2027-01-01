@@ -27,6 +27,29 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -ModuleName M365DSCUtil -CommandName Confirm-M365DSCDependencies -MockWith {
             }
 
+            Mock -ModuleName M365DSCUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                return @{
+                    value = @(
+                        @{
+                            '@odata.type'        = '#microsoft.graph.crossTenantMailTipsLimited'
+                            name                 = 'crossTenantMailTipsLimited'
+                            lastModifiedDateTime = '2026-01-15T09:57:58.6364196Z'
+                            inboundAccess        = @{
+                                isAllowed      = $false
+                                resourceScopes = @{
+                                    included = @(@{ resourceId = 'All'; resourceType = 'user' })
+                                    excluded = @(@{ resourceId = 'ad4fc698-74dc-4f62-9e71-ba9b591e8e74'; resourceType = 'group' })
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+
+            Mock -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupDisplayNameById -MockWith {
+                return 'My Test Group'
+            }
+
             Mock -CommandName New-MgBetaPolicyCrossTenantAccessPolicyPartner -MockWith {
             }
             Mock -CommandName Update-MgBetaPolicyCrossTenantAccessPolicyPartner -MockWith {
@@ -303,6 +326,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             IsSyncAllowed = $true
                         })
                     })
+                    M365Capabilities                   = @(([MSFT_M365CapabilityBase] @{
+                            Name          = 'crossTenantCalendarAvailabilityBasic'
+                            InboundAccess = ([MSFT_M365CapabilityInboundAccess] @{
+                                IsAllowed      = $true
+                                ResourceScopes = ([MSFT_M365CapabilityResourceScopes] @{
+                                    Included = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'All'
+                                            ResourceType       = 'user'
+                                        }))
+                                    Excluded = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'ad4fc698-74dc-4f62-9e71-ba9b591e8e74'
+                                            ResourceType       = 'group'
+                                        }))
+                                })
+                            })
+                        }))
                     Credential                         = $Credential;
                     Ensure                             = "Present";
                     PartnerTenantId                    = "12345-12345-12345-12345-12345";
@@ -344,6 +383,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -ModuleName M365DSCUtil -CommandName Get-M365DSCGroupIdByDisplayName -Exactly 1 -ParameterFilter { $GroupDisplayName -eq 'My Test Group' }
                 Should -Invoke -CommandName Set-MgBetaPolicyCrossTenantAccessPolicyPartnerIdentitySynchronization -Exactly 2
                 Should -Invoke -CommandName Invoke-M365DSCGraphRequest -ParameterFilter { $Method -eq 'PATCH' -and $Uri -like '*/identitySynchronization' } -Exactly 2
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'POST' -and $Uri -like '*/partners/12345-12345-12345-12345-12345/m365Capabilities' -and
+                    $Body.'@odata.type' -eq '#microsoft.graph.crossTenantCalendarAvailabilityBasic' -and
+                    $Body.inboundAccess.resourceScopes.included[0].resourceId -eq 'All' -and
+                    $Body.inboundAccess.resourceScopes.excluded[0].resourceId -eq 'ad4fc698-74dc-4f62-9e71-ba9b591e8e74'
+                }
             }
         }
         Context -Name "The policy is already in the desired state" -Fixture {
@@ -452,6 +497,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             IsSyncAllowed = $true
                         })
                     })
+                    M365Capabilities                   = @(([MSFT_M365CapabilityBase] @{
+                            Name          = 'crossTenantMailTipsLimited'
+                            InboundAccess = ([MSFT_M365CapabilityInboundAccess] @{
+                                IsAllowed      = $false
+                                ResourceScopes = ([MSFT_M365CapabilityResourceScopes] @{
+                                    Included = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'All'
+                                            ResourceType       = 'user'
+                                        }))
+                                    Excluded = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'My Test Group'
+                                            ResourceType       = 'group'
+                                        }))
+                                })
+                            })
+                        }))
                     Credential                         = $Credential;
                     Ensure                             = "Present";
                     PartnerTenantId                    = "12345-12345-12345-12345-12345";
@@ -571,6 +632,22 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             IsSyncAllowed = $false # Drift
                         })
                     })
+                    M365Capabilities                   = @(([MSFT_M365CapabilityBase] @{
+                            Name          = 'crossTenantMailTipsLimited'
+                            InboundAccess = ([MSFT_M365CapabilityInboundAccess] @{
+                                IsAllowed      = $true
+                                ResourceScopes = ([MSFT_M365CapabilityResourceScopes] @{
+                                    Included = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'All'
+                                            ResourceType       = 'user'
+                                        }))
+                                    Excluded = @(([MSFT_M365CapabilityResourceScope] @{
+                                            ResourceIdentifier = 'My Test Group'
+                                            ResourceType       = 'group'
+                                        }))
+                                })
+                            })
+                        }))
                     Credential                         = $Credential;
                     Ensure                             = "Present";
                     PartnerTenantId                    = "12345-12345-12345-12345-12345";
@@ -590,6 +667,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Should -Invoke -CommandName Update-MgBetaPolicyCrossTenantAccessPolicyPartner -Exactly 1
                 Should -Invoke -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
                     $Method -eq 'PATCH' -and $Uri -like '*/identitySynchronization' -and $Body.roleEnabledGroupSyncInbound.isSyncAllowed -eq $false
+                }
+                Should -Invoke -ModuleName M365DSCUtil -CommandName Invoke-M365DSCGraphRequest -Exactly 1 -ParameterFilter {
+                    $Method -eq 'PATCH' -and $Uri -like '*/m365Capabilities/crossTenantMailTipsLimited' -and $Body.inboundAccess.isAllowed -eq $true -and
+                    $Body.inboundAccess.resourceScopes.excluded[0].resourceId -eq '67890-67890-67890-67890-67890'
                 }
             }
         }
@@ -718,6 +799,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'AADCrossTenantAccessPolicyConfigurationPartner' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
+                $result | Should -Match 'crossTenantMailTipsLimited'
             }
         }
     }
