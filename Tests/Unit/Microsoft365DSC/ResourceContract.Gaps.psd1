@@ -1046,6 +1046,11 @@
         Remove  = '*'
         Export  = '*'
     }
+    IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner = @{
+        Get    = 'RootCertificate'
+        Update = 'RootCertificate'
+        Export = 'RootCertificate'
+    }
     IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork = @{
         Get    = 'RootCertificate'
         Update = 'RootCertificate'
