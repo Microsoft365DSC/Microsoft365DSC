@@ -1031,6 +1031,11 @@
         Remove  = '*'
         Export  = '*'
     }
+    IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork = @{
+        Get    = 'RootCertificate'
+        Update = 'RootCertificate'
+        Export = 'RootCertificate'
+    }
     IntuneDeviceConfigurationPlatformScriptMacOS = @{
         Get     = '*'
         Present = '*'
