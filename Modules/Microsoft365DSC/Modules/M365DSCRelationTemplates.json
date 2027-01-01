@@ -231,7 +231,7 @@
         }
       ],
       "resources": [
-        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject"
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource"
       ]
     },
     "IntuneRootCertificateProfileAndroidWork": {
@@ -453,7 +453,7 @@
         "IntuneDeviceConfigurationPolicyWindows10",
         "IntuneDeviceConfigurationPolicyiOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner",
-        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject",
+        "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource",
         "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork",
         "IntuneDeviceConfigurationSCEPCertificatePolicyIOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyMacOS",

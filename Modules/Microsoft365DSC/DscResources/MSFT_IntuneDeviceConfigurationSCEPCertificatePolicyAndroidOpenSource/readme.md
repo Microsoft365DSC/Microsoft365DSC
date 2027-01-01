@@ -1,4 +1,4 @@
-# IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject
+# IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource
 
 ## Description
 

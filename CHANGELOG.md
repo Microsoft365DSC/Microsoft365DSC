@@ -392,7 +392,7 @@
     was exported incorrectly.
 * IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner
   * Initial release.
-* IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject
+* IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource
   * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork
   * Initial release.

@@ -1,7 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject : M365DSCIntuneResourceBase
+class IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource : M365DSCIntuneResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Represents the assignment to the Intune policy.')]
@@ -133,11 +133,11 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject : M
 
     [System.String] $Filter
 
-    [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject] Get()
+    [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource] Get()
     {
         if ($this.RequiresPowerShellCore())
         {
-            $remote = [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject]::new()
+            $remote = [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource]::new()
             $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
             return $remote
         }

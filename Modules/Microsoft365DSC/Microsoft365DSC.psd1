@@ -443,7 +443,7 @@
     'IntuneDeviceConfigurationPolicyMacOS',
     'IntuneDeviceConfigurationPolicyWindows10',
     'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner',
-    'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject',
+    'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource',
     'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork',
     'IntuneDeviceConfigurationSCEPCertificatePolicyIOS',
     'IntuneDeviceConfigurationSCEPCertificatePolicyMacOS',

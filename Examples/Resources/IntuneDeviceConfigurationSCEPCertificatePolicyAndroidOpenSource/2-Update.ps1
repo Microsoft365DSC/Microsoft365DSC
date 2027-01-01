@@ -24,7 +24,7 @@ Configuration Example
 
     Node localhost
     {
-        IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject-Example'
+        IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource-Example'
         {
             Assignments                    = @(
                 MSFT_DeviceManagementConfigurationPolicyAssignments{
@@ -56,7 +56,7 @@ Configuration Example
             HashAlgorithm                  = @("sha2");
             KeySize                        = "size2048";
             KeyUsage                       = @("digitalSignature", "keyEncipherment");
-            RenewalThresholdPercentage     = 20;
+            RenewalThresholdPercentage     = 30; # Updated Property
             RoleScopeTagIds                = @("0");
             RootCertificate                = "Contoso Root CA (Android AOSP)";
             ScepServerUrls                 = @("https://ndes.contoso.com/certsrv/mscep/mscep.dll");

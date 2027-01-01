@@ -15,7 +15,7 @@ Import-Module -Name (Join-Path -Path $M365DSCTestFolder `
         -Resolve)
 
 $Global:DscHelper = New-M365DscUnitTestHelper -StubModule $CmdletModule `
-    -DscResource 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -GenericStubModule $GenericStubPath
+    -DscResource 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -GenericStubModule $GenericStubPath
 Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
     InModuleScope -ModuleName $Global:DscHelper.ModuleName -ScriptBlock {
         Invoke-Command -ScriptBlock $Global:DscHelper.InitializeScript -NoNewScope
@@ -130,7 +130,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             Mock -CommandName Get-M365DSCExportContentForResource -MockWith {
-                return "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject 'TestInstance' {}`r`n"
+                return "IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource 'TestInstance' {}`r`n"
             }
 
             $Script:exportedInstance = $null
@@ -177,16 +177,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return Absent from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
+                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
             }
 
             It 'Should return false from the Test method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Test() | Should -Be $false
             }
 
             It 'Should create the instance from the Set method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Set()
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Set()
                 Should -Invoke -CommandName 'New-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1 -ParameterFilter {
                     $BodyParameter.hashAlgorithm -eq 'sha1,sha2' -and
                     $BodyParameter.'rootCertificate@odata.bind' -eq 'FakeReference'
@@ -204,16 +204,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return Present from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
             }
 
             It 'Should return false from the Test method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Test() | Should -Be $false
             }
 
             It 'Should remove the instance from the Set method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Set()
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Remove-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
             }
         }
@@ -252,7 +252,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return the expected values from the Get method' {
-                $result = (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Get().ToHashtable()
+                $result = (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Get().ToHashtable()
                 $result.Ensure | Should -Be 'Present'
                 $result.CertificateStore | Should -Be 'user'
                 $result.CertificateValidityPeriodScale | Should -Be 'days'
@@ -275,7 +275,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return true from the Test method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Test() | Should -Be $true
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Test() | Should -Be $true
             }
         }
 
@@ -313,16 +313,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return Present from the Get method' {
-                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+                ((New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
             }
 
             It 'Should return false from the Test method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Test() | Should -Be $false
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Test() | Should -Be $false
             }
 
             It 'Should update the instance from the Set method' {
-                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -Property $testParams).Set()
+                (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Update-MgBetaDeviceManagementDeviceConfiguration' -Exactly 1
                 Should -Invoke -CommandName 'Update-M365DSCIntuneCertificateReference' -Exactly 1
             }
@@ -338,7 +338,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should reverse engineer resource from the Export method' {
-                $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject' -MethodName 'Export' -Parameters $testParams
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName 'Get-MgBetaDeviceManagementDeviceConfiguration'
             }

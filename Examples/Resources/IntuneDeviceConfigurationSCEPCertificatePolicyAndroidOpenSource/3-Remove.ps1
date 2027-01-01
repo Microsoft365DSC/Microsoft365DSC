@@ -24,7 +24,7 @@ Configuration Example
 
     Node localhost
     {
-        IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSourceProject-Example'
+        IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource 'IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource-Example'
         {
             DisplayName           = "User Authentication Certificate (Android AOSP)";
             Ensure                = "Absent";
