@@ -490,6 +490,8 @@
   * Changed `Set()` to stop with an error if `IntValue` is used for a text setting.
   * Fixed an issue where a policy could not be created or updated without `Platforms` and
     `Technologies`, or updated without `Settings`.
+  * Fixed an issue where passwords and other secret values in plain text were always
+    reported as drift.
 * IntuneTrustedRootCertificateAndroidOpenSourceProject
   * Initial release.
 * IntuneTrustedRootCertificateMacOS

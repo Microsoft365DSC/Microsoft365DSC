@@ -503,7 +503,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                 ([MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] @{
                                                     simpleSettingValue  = ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
                                                             valueState  = 'invalid'
-                                                            StringValue = 'fakeValue'
+                                                            StringValue = 'plainText'
                                                             odataType   = '#microsoft.graph.deviceManagementConfigurationSecretSettingValue'
                                                         })
                                                     SettingDefinitionId = 'secretSettingDefinitionId'
@@ -699,7 +699,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                             children  = @(
                                                 ([MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] @{
                                                     simpleSettingValue  = ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                            StringValue = 'fakeValue'
+                                                            StringValue = 'updatedValue' # Updated property
                                                             odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                                         })
                                                     SettingDefinitionId = 'stringSettingDefinitionId'
@@ -708,7 +708,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                 ([MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] @{
                                                     simpleSettingValue  = ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
                                                             valueState  = 'invalid'
-                                                            StringValue = 'updatedValue' # Updated property
+                                                            StringValue = 'plainText'
                                                             odataType   = '#microsoft.graph.deviceManagementConfigurationSecretSettingValue'
                                                         })
                                                     SettingDefinitionId = 'secretSettingDefinitionId'

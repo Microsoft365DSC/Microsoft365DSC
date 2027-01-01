@@ -128,34 +128,37 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneSettingCatalogRes
 
     [System.Collections.Hashtable] GetCompareParameters()
     {
-        return @{
-            ExcludedProperties = @('TemplateReference', 'useTemplateDefault')
-            #TODO: Remove during the next breaking change
-            PostProcessing     = {
-                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+        $compareParameters = ([M365DSCIntuneSettingCatalogResourceBase] $this).GetCompareParameters()
+        $compareParameters.ExcludedProperties += 'TemplateReference'
+        #TODO: Remove during the next breaking change
+        $compareParameters.PostProcessing = {
+            param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
 
-                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
-                {
-                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
-                }
-
-                $definitionIds = @()
-                foreach ($setting in $DesiredValues.Settings)
-                {
-                    if ([IntuneSettingCatalogCustomPolicyWindows10]::GetTextDefinitionIdsWithIntValue($setting.SettingInstance).Count -gt 0)
-                    {
-                        $definitionIds += $setting.SettingInstance.SettingDefinitionId
-                    }
-                }
-
-                if ($definitionIds.Count -gt 0)
-                {
-                    $CurrentValues.Settings = [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($CurrentValues.Settings, $definitionIds)
-                }
-
+            if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+            {
                 return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
             }
+
+            [M365DSCIntuneSettingCatalogResourceBase]::RemovePlainTextSecrets($DesiredValues)
+
+            $definitionIds = @()
+            foreach ($setting in $DesiredValues.Settings)
+            {
+                if ([IntuneSettingCatalogCustomPolicyWindows10]::GetTextDefinitionIdsWithIntValue($setting.SettingInstance).Count -gt 0)
+                {
+                    $definitionIds += $setting.SettingInstance.SettingDefinitionId
+                }
+            }
+
+            if ($definitionIds.Count -gt 0)
+            {
+                $CurrentValues.Settings = [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($CurrentValues.Settings, $definitionIds)
+            }
+
+            return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
         }
+
+        return $compareParameters
     }
 
     hidden [System.Object[]] GetExportInstances()

@@ -280,6 +280,16 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyiOS' -Property $testParams).Test() | Should -Be $true
             }
+
+            It 'Should only compare a secret that is specified as a token' {
+                $secretValue = $testParams.Settings[2].SettingInstance.SimpleSettingValue
+                $secretValue.StringValue = 'OtherToken'
+                (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyiOS' -Property $testParams).Test() | Should -Be $false
+
+                $secretValue.StringValue = 'PlainText'
+                $secretValue.ValueState = 'notEncrypted'
+                (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyiOS' -Property $testParams).Test() | Should -Be $true
+            }
         }
 
         Context -Name 'The policy exists and values are NOT in the desired state' -Fixture {

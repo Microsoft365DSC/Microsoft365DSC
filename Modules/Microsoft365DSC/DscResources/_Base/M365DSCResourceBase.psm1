@@ -2183,6 +2183,54 @@ class M365DSCIntuneSettingCatalogResourceBase : M365DSCIntuneResourceBase
     {
         return @{
             ExcludedProperties = @('useTemplateDefault')
+            PostProcessing     = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                [M365DSCIntuneSettingCatalogResourceBase]::RemovePlainTextSecrets($DesiredValues)
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
+        }
+    }
+
+    # Intune returns a token instead of the secret, and a new token after each write.
+    hidden static [void] RemovePlainTextSecrets([System.Collections.Hashtable] $DesiredValues)
+    {
+        if ($DesiredValues.ContainsKey('Settings'))
+        {
+            $settings = @(Get-M365DSCDRGComplexTypeToHashtable -ComplexObject $DesiredValues.Settings)
+            [M365DSCIntuneSettingCatalogResourceBase]::RemovePlainTextSecret($settings)
+            $DesiredValues.Settings = [System.Management.Automation.LanguagePrimitives]::ConvertTo($settings, $DesiredValues.Settings.GetType())
+        }
+    }
+
+    hidden static [void] RemovePlainTextSecret([System.Object] $Node)
+    {
+        if ($Node -is [System.Collections.IDictionary])
+        {
+            if ($Node['odataType'] -like '*SecretSettingValue' -and $Node['ValueState'] -ne 'encryptedValueToken')
+            {
+                Write-Verbose -Message 'The plain text of a password or another secret value is not compared, because Intune does not return it.'
+                $Node.Remove('StringValue')
+                $Node.Remove('ValueState')
+            }
+
+            foreach ($value in @($Node.Values))
+            {
+                [M365DSCIntuneSettingCatalogResourceBase]::RemovePlainTextSecret($value)
+            }
+        }
+        elseif ($Node -is [System.Array])
+        {
+            foreach ($item in $Node)
+            {
+                [M365DSCIntuneSettingCatalogResourceBase]::RemovePlainTextSecret($item)
+            }
         }
     }
 
