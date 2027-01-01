@@ -144,13 +144,6 @@ class TeamsTeam : M365DSCResourceBase
 
     [TeamsTeam] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsTeam]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Team with DisplayName {$($this.DisplayName)}"
 
         try
@@ -251,12 +244,6 @@ class TeamsTeam : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Team with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -426,11 +413,6 @@ class TeamsTeam : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

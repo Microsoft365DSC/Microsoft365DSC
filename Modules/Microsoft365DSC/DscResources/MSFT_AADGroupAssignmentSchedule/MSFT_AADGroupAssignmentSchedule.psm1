@@ -71,13 +71,6 @@ class AADGroupAssignmentSchedule : M365DSCResourceBase
 
     [AADGroupAssignmentSchedule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADGroupAssignmentSchedule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Group Assignment Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
         try
@@ -166,12 +159,6 @@ class AADGroupAssignmentSchedule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Group Assignment Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"
 
         Confirm-M365DSCDependencies

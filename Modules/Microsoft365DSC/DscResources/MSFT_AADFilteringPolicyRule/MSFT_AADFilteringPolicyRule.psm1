@@ -69,13 +69,6 @@ class AADFilteringPolicyRule : M365DSCResourceBase
     [AADFilteringPolicyRule] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADFilteringPolicyRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         try
@@ -162,12 +155,6 @@ class AADFilteringPolicyRule : M365DSCResourceBase
     [void] Set()
     {
         $instanceParams = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Filtering Policy Rule with Id {$($this.Id)}, Name {$($this.Name)} and Policy {$($this.Policy)}"
 
         Confirm-M365DSCDependencies
@@ -246,11 +233,6 @@ class AADFilteringPolicyRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

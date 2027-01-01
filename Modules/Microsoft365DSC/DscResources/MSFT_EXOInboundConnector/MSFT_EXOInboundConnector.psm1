@@ -116,13 +116,6 @@ class EXOInboundConnector : M365DSCResourceBase
 
     [EXOInboundConnector] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOInboundConnector]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Inbound Connector with Identity {$($this.Identity)}"
 
         try
@@ -192,12 +185,6 @@ class EXOInboundConnector : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

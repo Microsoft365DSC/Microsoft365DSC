@@ -71,13 +71,6 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
     [TeamsMeetingBroadcastPolicy] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMeetingBroadcastPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
 
         try
@@ -127,12 +120,6 @@ class TeamsMeetingBroadcastPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Meeting Broadcast Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified

@@ -836,13 +836,6 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
         $EmailSignatureExclusionSettingsEnabledValue = $null
         $UserAnalyticsSettingsEnabledValue = $null
         $IRASettingsEnabledValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCInsiderRiskPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
 
         try
@@ -1134,12 +1127,6 @@ class SCInsiderRiskPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Insider Risk Policy with Name {$($this.Name)} and InsiderRiskScenario {$($this.InsiderRiskScenario)}"
 
         Confirm-M365DSCDependencies

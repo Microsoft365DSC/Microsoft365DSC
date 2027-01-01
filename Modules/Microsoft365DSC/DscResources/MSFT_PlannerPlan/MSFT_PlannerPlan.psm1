@@ -57,13 +57,6 @@ class PlannerPlan : M365DSCResourceBase
     [PlannerPlan] Get()
     {
         $OwnerGroupValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlannerPlan]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
 
         try
@@ -151,12 +144,6 @@ class PlannerPlan : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Planner Plan with Title {$($this.Title)} and OwnerGroup {$($this.OwnerGroup)}"
 
         Confirm-M365DSCDependencies
@@ -217,11 +204,6 @@ class PlannerPlan : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Export')

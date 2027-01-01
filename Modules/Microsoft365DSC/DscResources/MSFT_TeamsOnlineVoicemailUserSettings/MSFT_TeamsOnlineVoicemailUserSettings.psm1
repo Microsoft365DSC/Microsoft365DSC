@@ -102,13 +102,6 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
     [TeamsOnlineVoicemailUserSettings] Get()
     {
         ${$Identity} = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsOnlineVoicemailUserSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
@@ -173,12 +166,6 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Online Voicemail User Settings with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
@@ -210,11 +197,6 @@ class TeamsOnlineVoicemailUserSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

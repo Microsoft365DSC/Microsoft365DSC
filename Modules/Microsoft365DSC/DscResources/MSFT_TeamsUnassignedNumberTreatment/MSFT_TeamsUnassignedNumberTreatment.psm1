@@ -72,13 +72,6 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
     [TeamsUnassignedNumberTreatment] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsUnassignedNumberTreatment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
 
         try
@@ -129,12 +122,6 @@ class TeamsUnassignedNumberTreatment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Unassigned Number Treatment with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

@@ -60,13 +60,6 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
 
     [EXOTeamsProtectionPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOTeamsProtectionPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Teams Protection Policy'
 
         try
@@ -120,12 +113,6 @@ class EXOTeamsProtectionPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

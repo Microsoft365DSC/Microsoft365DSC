@@ -54,13 +54,6 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
 
     [SPOTenantCdnPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOTenantCdnPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Tenant CDN Policy with CDNType {$($this.CDNType)}"
 
         try
@@ -108,12 +101,6 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Tenant CDN Policy with CDNType {$($this.CDNType)}"
 
         Confirm-M365DSCDependencies
@@ -152,11 +139,6 @@ class SPOTenantCdnPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PNP')

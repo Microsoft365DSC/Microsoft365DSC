@@ -63,13 +63,6 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
     [TeamsNetworkRoamingPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsNetworkRoamingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Network Roaming Policy with Identity {$($this.Identity)}"
 
         try
@@ -118,12 +111,6 @@ class TeamsNetworkRoamingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Network Roaming Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

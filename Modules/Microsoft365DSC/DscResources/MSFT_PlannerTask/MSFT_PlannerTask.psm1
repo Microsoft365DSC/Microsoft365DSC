@@ -111,13 +111,6 @@ class PlannerTask : M365DSCResourceBase
 
     [PlannerTask] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlannerTask]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         try
@@ -257,12 +250,6 @@ class PlannerTask : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Planner Task with PlanId {$($this.PlanId)} and Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies
@@ -469,11 +456,6 @@ class PlannerTask : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Export')

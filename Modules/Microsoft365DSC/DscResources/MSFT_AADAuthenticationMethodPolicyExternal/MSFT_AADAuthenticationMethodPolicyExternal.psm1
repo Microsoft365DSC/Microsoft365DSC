@@ -71,13 +71,6 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
     [AADAuthenticationMethodPolicyExternal] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationMethodPolicyExternal]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         try
@@ -143,12 +136,6 @@ class AADAuthenticationMethodPolicyExternal : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy External with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

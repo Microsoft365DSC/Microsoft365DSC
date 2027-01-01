@@ -490,13 +490,6 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
 
     [EXOOwaMailboxPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOwaMailboxPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
 
         try
@@ -651,12 +644,6 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online OWA Mailbox Policy with Name {$($this.Name)}"
 
         $currentOwaMailboxPolicyConfig = $this.Get().ToHashtable()

@@ -121,13 +121,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyIOS : M365DSCIntuneResourceB
 
     [IntuneDeviceConfigurationPkcsCertificatePolicyIOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPkcsCertificatePolicyIOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Pkcs Certificate Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         try
@@ -207,12 +200,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyIOS : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Pkcs Certificate Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

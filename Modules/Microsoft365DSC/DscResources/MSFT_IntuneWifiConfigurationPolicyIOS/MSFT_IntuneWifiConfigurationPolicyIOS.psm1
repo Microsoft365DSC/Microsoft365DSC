@@ -119,13 +119,6 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCIntuneResourceBase
 
     [IntuneWifiConfigurationPolicyIOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWifiConfigurationPolicyIOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -206,12 +199,6 @@ class IntuneWifiConfigurationPolicyIOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         $this.ValidateBoundParameters()

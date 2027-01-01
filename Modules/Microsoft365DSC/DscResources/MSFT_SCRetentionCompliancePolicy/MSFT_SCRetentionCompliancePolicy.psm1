@@ -126,13 +126,6 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
 
     [SCRetentionCompliancePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCRetentionCompliancePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Retention Compliance Policy with Name {$($this.Name)}"
 
         try
@@ -204,12 +197,6 @@ class SCRetentionCompliancePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $staticLocations = @(
             $this.SharePointLocation, $this.ExchangeLocation, $this.OneDriveLocation, $this.SkypeLocation,
             $this.PublicFolderLocation, $this.ModernGroupLocation, $this.TeamsChannelLocation, $this.TeamsChatLocation

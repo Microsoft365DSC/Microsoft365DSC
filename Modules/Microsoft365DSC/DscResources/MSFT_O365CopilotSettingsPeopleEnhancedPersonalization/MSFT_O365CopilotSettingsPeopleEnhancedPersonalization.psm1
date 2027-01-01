@@ -55,13 +55,6 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
     [O365CopilotSettingsPeopleEnhancedPersonalization] Get()
     {
         $currdisabledForGroup = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365CopilotSettingsPeopleEnhancedPersonalization]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 Copilot Settings People Enhanced Personalization'
 
         try
@@ -112,12 +105,6 @@ class O365CopilotSettingsPeopleEnhancedPersonalization : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 Copilot Settings People Enhanced Personalization'
 
         $null = $this.Connect('MicrosoftGraph')

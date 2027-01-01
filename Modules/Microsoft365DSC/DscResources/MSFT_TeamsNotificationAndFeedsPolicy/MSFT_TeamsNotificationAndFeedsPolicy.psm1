@@ -58,13 +58,6 @@ class TeamsNotificationAndFeedsPolicy : M365DSCResourceBase
 
     [TeamsNotificationAndFeedsPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsNotificationAndFeedsPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Notification and Feeds Policy'
 
         try
@@ -111,12 +104,6 @@ class TeamsNotificationAndFeedsPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $null = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

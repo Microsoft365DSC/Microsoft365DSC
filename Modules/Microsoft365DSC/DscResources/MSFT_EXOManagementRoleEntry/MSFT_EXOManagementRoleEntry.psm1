@@ -57,13 +57,6 @@ class EXOManagementRoleEntry : M365DSCResourceBase
 
     [EXOManagementRoleEntry] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOManagementRoleEntry]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
 
         $boundParameters = $this.GetBoundParameters()
@@ -113,12 +106,6 @@ class EXOManagementRoleEntry : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Management Role Entry with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

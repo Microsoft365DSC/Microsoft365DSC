@@ -155,13 +155,6 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCI
     [IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -264,12 +257,6 @@ class IntuneAccountProtectionLocalAdministratorPasswordSolutionPolicy : M365DSCI
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Account Protection Local Administrator Password Solution Policy with DisplayName {$($this.DisplayName)}"
 
         #Ensure the proper dependencies are installed in the current environment.

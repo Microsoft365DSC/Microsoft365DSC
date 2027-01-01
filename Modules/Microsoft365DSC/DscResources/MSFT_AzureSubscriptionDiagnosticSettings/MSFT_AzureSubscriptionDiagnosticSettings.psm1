@@ -79,13 +79,6 @@ class AzureSubscriptionDiagnosticSettings : M365DSCResourceBase
 
     [AzureSubscriptionDiagnosticSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureSubscriptionDiagnosticSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Subscription Diagnostic Settings with Name {$($this.Name)} and SubscriptionId {$($this.SubscriptionId)}"
 
         try
@@ -161,12 +154,6 @@ class AzureSubscriptionDiagnosticSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Subscription Diagnostic Settings with Name {$($this.Name)} and SubscriptionId {$($this.SubscriptionId)}"
 
         Confirm-M365DSCDependencies

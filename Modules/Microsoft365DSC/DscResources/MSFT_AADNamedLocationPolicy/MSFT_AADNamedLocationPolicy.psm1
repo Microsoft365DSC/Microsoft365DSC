@@ -86,13 +86,6 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
     [AADNamedLocationPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNamedLocationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -158,12 +151,6 @@ class AADNamedLocationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Named Location Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

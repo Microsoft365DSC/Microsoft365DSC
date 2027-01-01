@@ -50,13 +50,6 @@ class AADIdentityProtectionPolicySettings : M365DSCResourceBase
 
     [AADIdentityProtectionPolicySettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADIdentityProtectionPolicySettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Identity Protection Policy Settings'
 
         try
@@ -101,12 +94,6 @@ class AADIdentityProtectionPolicySettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Identity Protection Policy Settings'
 
         $null = $this.Connect('MicrosoftGraph')

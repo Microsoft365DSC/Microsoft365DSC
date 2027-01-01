@@ -245,13 +245,6 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 
     [IntuneDeviceFeaturesConfigurationPolicyMacOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceFeaturesConfigurationPolicyMacOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -368,12 +361,6 @@ class IntuneDeviceFeaturesConfigurationPolicyMacOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Features Configuration Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

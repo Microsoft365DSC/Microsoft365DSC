@@ -71,13 +71,6 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
 
     [AADAuthenticationMethodPolicyAuthenticator] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationMethodPolicyAuthenticator]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
 
         try
@@ -165,12 +158,6 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy Authenticator with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

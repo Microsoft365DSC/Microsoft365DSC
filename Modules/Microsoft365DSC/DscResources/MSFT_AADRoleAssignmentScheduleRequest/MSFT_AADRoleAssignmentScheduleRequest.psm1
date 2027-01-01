@@ -84,13 +84,6 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
         $nullResult = $null
         $request = $null
         $schedule = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRoleAssignmentScheduleRequest]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
@@ -277,12 +270,6 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
     [void] Set()
     {
         $PrincipalIdValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Role Assignment Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
@@ -421,11 +408,6 @@ class AADRoleAssignmentScheduleRequest : M365DSCResourceBase
     [string] Export()
     {
         $Params = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

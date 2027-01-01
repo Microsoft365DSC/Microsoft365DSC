@@ -93,13 +93,6 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
     [TeamsUpdateManagementPolicy] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsUpdateManagementPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Update Management Policy with Identity {$($this.Identity)}"
 
         try
@@ -161,12 +154,6 @@ class TeamsUpdateManagementPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Update Management Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

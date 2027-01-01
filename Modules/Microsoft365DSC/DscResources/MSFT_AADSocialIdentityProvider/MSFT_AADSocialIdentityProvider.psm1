@@ -65,13 +65,6 @@ class AADSocialIdentityProvider : M365DSCResourceBase
 
     [AADSocialIdentityProvider] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADSocialIdentityProvider]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Social Identity Provider with Id {$($this.ClientId)} and ClientId {$($this.ClientId)}"
 
         try
@@ -126,12 +119,6 @@ class AADSocialIdentityProvider : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Social Identity Provider with ClientId {$($this.ClientId)}"
 
         Confirm-M365DSCDependencies

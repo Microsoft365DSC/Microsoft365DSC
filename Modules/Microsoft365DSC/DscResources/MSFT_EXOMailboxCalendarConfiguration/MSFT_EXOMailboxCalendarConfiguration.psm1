@@ -217,13 +217,6 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
 
     [EXOMailboxCalendarConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMailboxCalendarConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
 
         try
@@ -312,12 +305,6 @@ class EXOMailboxCalendarConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Calendar Configuration with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')

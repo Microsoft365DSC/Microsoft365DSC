@@ -86,13 +86,6 @@ class AzurePolicyDefinition : M365DSCResourceBase
 
     [AzurePolicyDefinition] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzurePolicyDefinition]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Policy Definition with Name {$($this.Name)} and ScopeId {$($this.ScopeId)}"
 
         try
@@ -152,12 +145,6 @@ class AzurePolicyDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Policy Definition with Name {$($this.Name)} and ScopeId {$($this.ScopeId)}"
 
         Confirm-M365DSCDependencies

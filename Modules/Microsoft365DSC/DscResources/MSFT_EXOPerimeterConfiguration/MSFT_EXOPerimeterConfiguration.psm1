@@ -46,13 +46,6 @@ class EXOPerimeterConfiguration : M365DSCResourceBase
 
     [EXOPerimeterConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOPerimeterConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Perimeter Configuration'
 
         try
@@ -91,12 +84,6 @@ class EXOPerimeterConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

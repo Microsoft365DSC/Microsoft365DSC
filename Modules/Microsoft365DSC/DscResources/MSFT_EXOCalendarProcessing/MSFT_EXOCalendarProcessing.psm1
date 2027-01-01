@@ -204,13 +204,6 @@ class EXOCalendarProcessing : M365DSCResourceBase
     [EXOCalendarProcessing] Get()
     {
         $OrgWideAccount = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOCalendarProcessing]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Calendar Processing with Identity {$($this.Identity)}"
 
         try
@@ -334,12 +327,6 @@ class EXOCalendarProcessing : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -384,11 +371,6 @@ class EXOCalendarProcessing : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

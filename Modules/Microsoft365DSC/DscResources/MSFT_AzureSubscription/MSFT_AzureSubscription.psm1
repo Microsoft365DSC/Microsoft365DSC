@@ -61,13 +61,6 @@ class AzureSubscription : M365DSCResourceBase
     [AzureSubscription] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureSubscription]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Subscription with DisplayName {$($this.DisplayName)}"
 
         try
@@ -130,12 +123,6 @@ class AzureSubscription : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Subscription with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -195,11 +182,6 @@ class AzureSubscription : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

@@ -84,13 +84,6 @@ class AzureRoleDefinition : M365DSCResourceBase
 
     [AzureRoleDefinition] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureRoleDefinition]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
         try
@@ -172,12 +165,6 @@ class AzureRoleDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Role Definition with CustomRoleName {$($this.CustomRoleName)}"
 
         Confirm-M365DSCDependencies
@@ -214,11 +201,6 @@ class AzureRoleDefinition : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

@@ -114,13 +114,6 @@ class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCIn
 
     [IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Imported PFX Certificate Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -208,12 +201,6 @@ class IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10 : M365DSCIn
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Imported PFX Certificate Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

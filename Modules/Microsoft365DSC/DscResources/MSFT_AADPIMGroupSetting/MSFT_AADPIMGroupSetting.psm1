@@ -228,13 +228,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
         $AuthenticationContextNameValue = $null
         $GroupId = $null
         $AuthenticationContextIdValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADPIMGroupSetting]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID PIM Group Setting with Id {$($this.Id)}, DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
 
         $nullReturn = @{
@@ -445,12 +438,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
     [void] Set()
     {
         $GroupId = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID PIM Group Setting with DisplayName {$($this.DisplayName)} and RoleDefinitionId {$($this.RoleDefinitionId)}"
 
         $null = $this.Connect('MicrosoftGraph')
@@ -687,11 +674,6 @@ class AADPIMGroupSetting : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

@@ -59,13 +59,6 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
 
     [EXORoleAssignmentPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXORoleAssignmentPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
 
         try
@@ -114,12 +107,6 @@ class EXORoleAssignmentPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Role Assignment Policy with Name {$($this.Name)}"
 
         $currentRoleAssignmentPolicyConfig = $this.Get().ToHashtable()

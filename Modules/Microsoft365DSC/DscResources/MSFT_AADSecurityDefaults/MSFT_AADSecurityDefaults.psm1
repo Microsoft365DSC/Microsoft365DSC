@@ -58,13 +58,6 @@ class AADSecurityDefaults : M365DSCResourceBase
 
     [AADSecurityDefaults] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADSecurityDefaults]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Security Defaults'
 
         try
@@ -100,12 +93,6 @@ class AADSecurityDefaults : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Security Defaults'
         $CurrentValues = $this.Get().ToHashtable()
 

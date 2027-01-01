@@ -63,13 +63,6 @@ class SPOSiteScript : M365DSCResourceBase
     [SPOSiteScript] Get()
     {
         $SiteScript = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSiteScript]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Site Script with Title {$($this.Title)}"
 
         try
@@ -136,12 +129,6 @@ class SPOSiteScript : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Site Script with Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies

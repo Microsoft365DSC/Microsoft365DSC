@@ -59,13 +59,6 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
     [TeamsCallHoldPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsCallHoldPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Call Hold Policy with Identity {$($this.Identity)}"
 
         try
@@ -113,12 +106,6 @@ class TeamsCallHoldPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Call Hold Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

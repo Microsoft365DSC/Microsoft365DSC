@@ -89,13 +89,6 @@ class PlacesSection : M365DSCResourceBase
 
     [PlacesSection] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlacesSection]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
         try
@@ -173,12 +166,6 @@ class PlacesSection : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Microsoft Places Section with Building {$($this.Building)}, DisplayName {$($this.DisplayName)} and Floor {$($this.Floor)}"
 
         Confirm-M365DSCDependencies

@@ -57,13 +57,6 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
     [PPPowerAppPolicyUrlPatterns] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PPPowerAppPolicyUrlPatterns]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         try
@@ -146,12 +139,6 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
     {
         $body = $null
         $PolicyNameValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Power Platform PowerApp Policy URL Patterns with PolicyName {$($this.PolicyName)} and PPTenantId {$($this.PPTenantId)}"
 
         $null = $this.Connect('PowerPlatformREST')
@@ -216,11 +203,6 @@ class PPPowerAppPolicyUrlPatterns : M365DSCResourceBase
     [string] Export()
     {
         $k = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('PowerPlatformREST')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

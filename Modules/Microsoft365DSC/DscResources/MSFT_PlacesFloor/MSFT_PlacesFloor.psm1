@@ -88,13 +88,6 @@ class PlacesFloor : M365DSCResourceBase
 
     [PlacesFloor] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlacesFloor]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -169,12 +162,6 @@ class PlacesFloor : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Microsoft Places Floor with Building {$($this.Building)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

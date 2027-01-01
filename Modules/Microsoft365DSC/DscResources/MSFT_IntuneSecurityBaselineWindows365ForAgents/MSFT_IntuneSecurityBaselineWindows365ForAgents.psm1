@@ -2478,13 +2478,6 @@ class IntuneSecurityBaselineWindows365ForAgents : M365DSCIntuneResourceBase
 
     [IntuneSecurityBaselineWindows365ForAgents] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSecurityBaselineWindows365ForAgents]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Security Baseline Windows 365 for Agents with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -2585,12 +2578,6 @@ class IntuneSecurityBaselineWindows365ForAgents : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Security Baseline Windows 365 for Agents with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

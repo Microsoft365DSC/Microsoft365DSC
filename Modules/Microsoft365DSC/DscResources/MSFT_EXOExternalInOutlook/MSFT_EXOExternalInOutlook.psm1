@@ -58,13 +58,6 @@ class EXOExternalInOutlook : M365DSCResourceBase
 
     [EXOExternalInOutlook] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOExternalInOutlook]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
         try
@@ -113,12 +106,6 @@ class EXOExternalInOutlook : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online External in Outlook with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')

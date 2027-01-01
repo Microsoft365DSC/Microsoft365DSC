@@ -65,13 +65,6 @@ class AADIdentityAPIConnector : M365DSCResourceBase
     [AADIdentityAPIConnector] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADIdentityAPIConnector]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Identity API Connector with Id {$($this.Id)}"
 
         try
@@ -168,12 +161,6 @@ class AADIdentityAPIConnector : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Identity API Connector with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
@@ -339,11 +326,6 @@ class AADIdentityAPIConnector : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

@@ -140,13 +140,6 @@ class IntuneDeviceConfigurationIdentityProtectionPolicyWindows10 : M365DSCIntune
 
     [IntuneDeviceConfigurationIdentityProtectionPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationIdentityProtectionPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Identity Protection Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -241,12 +234,6 @@ class IntuneDeviceConfigurationIdentityProtectionPolicyWindows10 : M365DSCIntune
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Identity Protection Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         $this.WarnResourceDeprecated("'IntuneAccountProtectionPolicyWindows10'", 'https://learn.microsoft.com/en-us/mem/intune/fundamentals/whats-new#consolidation-of-intune-profiles-for-identity-protection-and-account-protection-')

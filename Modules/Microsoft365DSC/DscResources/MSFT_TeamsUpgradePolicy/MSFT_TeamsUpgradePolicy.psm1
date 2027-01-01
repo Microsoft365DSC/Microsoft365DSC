@@ -50,13 +50,6 @@ class TeamsUpgradePolicy : M365DSCResourceBase
 
     [TeamsUpgradePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsUpgradePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Upgrade Policy with Identity {$($this.Identity)}"
 
         try
@@ -103,12 +96,6 @@ class TeamsUpgradePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $this.WarnResourceDeprecated("'TeamsUserPolicyAssignment'", '')
 
         Write-Verbose -Message "Setting configuration of the Teams Upgrade Policy with Identity {$($this.Identity)}"

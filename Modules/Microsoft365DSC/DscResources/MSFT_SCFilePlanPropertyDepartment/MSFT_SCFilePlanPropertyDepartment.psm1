@@ -46,13 +46,6 @@ class SCFilePlanPropertyDepartment : M365DSCResourceBase
 
     [SCFilePlanPropertyDepartment] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCFilePlanPropertyDepartment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview File Plan Property Department with Name {$($this.Name)}"
 
         try
@@ -100,12 +93,6 @@ class SCFilePlanPropertyDepartment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview File Plan Property Department with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

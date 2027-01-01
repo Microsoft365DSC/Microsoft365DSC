@@ -73,13 +73,6 @@ class IntuneSettingCatalogCustomPolicyiOS : M365DSCIntuneSettingCatalogResourceB
 
     [IntuneSettingCatalogCustomPolicyiOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSettingCatalogCustomPolicyiOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
         return $this.GetPolicy()
@@ -87,12 +80,6 @@ class IntuneSettingCatalogCustomPolicyiOS : M365DSCIntuneSettingCatalogResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
         $this.SetPolicy()

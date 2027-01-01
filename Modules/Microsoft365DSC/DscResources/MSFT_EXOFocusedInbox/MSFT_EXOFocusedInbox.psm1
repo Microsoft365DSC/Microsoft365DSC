@@ -55,13 +55,6 @@ class EXOFocusedInbox : M365DSCResourceBase
     [EXOFocusedInbox] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOFocusedInbox]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
 
         try
@@ -114,12 +107,6 @@ class EXOFocusedInbox : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Focused Inbox with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

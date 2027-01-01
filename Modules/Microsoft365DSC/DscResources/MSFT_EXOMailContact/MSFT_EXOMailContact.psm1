@@ -336,13 +336,6 @@ class EXOMailContact : M365DSCResourceBase
 
     [EXOMailContact] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMailContact]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mail Contact with Name {$($this.Name)}"
 
         try
@@ -474,12 +467,6 @@ class EXOMailContact : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mail Contact with Name {$($this.Name)}"
 
         $currentContact = $this.Get().ToHashtable()
@@ -561,11 +548,6 @@ class EXOMailContact : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

@@ -63,13 +63,6 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
 
     [TeamsAcsFederationConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsAcsFederationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams ACS Federation Configuration'
 
         try
@@ -104,12 +97,6 @@ class TeamsAcsFederationConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams ACS Federation Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

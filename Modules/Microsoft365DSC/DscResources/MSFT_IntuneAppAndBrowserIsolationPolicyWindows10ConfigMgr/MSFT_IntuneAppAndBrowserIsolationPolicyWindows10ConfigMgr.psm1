@@ -157,13 +157,6 @@ class IntuneAppAndBrowserIsolationPolicyWindows10ConfigMgr : M365DSCIntuneResour
 
     [IntuneAppAndBrowserIsolationPolicyWindows10ConfigMgr] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAppAndBrowserIsolationPolicyWindows10ConfigMgr]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune App and Browser Isolation Policy for Windows 10 ConfigMgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -256,12 +249,6 @@ class IntuneAppAndBrowserIsolationPolicyWindows10ConfigMgr : M365DSCIntuneResour
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune App and Browser Isolation Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

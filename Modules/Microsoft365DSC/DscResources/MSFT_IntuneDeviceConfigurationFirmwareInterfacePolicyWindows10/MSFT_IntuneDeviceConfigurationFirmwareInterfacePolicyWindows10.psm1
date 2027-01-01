@@ -186,13 +186,6 @@ class IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10 : M365DSCIntuneR
 
     [IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Firmware Interface Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -294,12 +287,6 @@ class IntuneDeviceConfigurationFirmwareInterfacePolicyWindows10 : M365DSCIntuneR
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Firmware Interface Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -66,13 +66,6 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
 
     [EXOHostedConnectionFilterPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOHostedConnectionFilterPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
 
         try
@@ -129,12 +122,6 @@ class EXOHostedConnectionFilterPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Connection Filter Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

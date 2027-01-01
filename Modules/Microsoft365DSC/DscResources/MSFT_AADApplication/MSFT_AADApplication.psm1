@@ -230,13 +230,6 @@ class AADApplication : M365DSCResourceBase
     {
         $logoResponse = $null
         $lifetimePolicy = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADApplication]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         try
@@ -671,12 +664,6 @@ class AADApplication : M365DSCResourceBase
         $tries = $null
         $deletedApp = $null
         $appEntity = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Application with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -1448,11 +1435,6 @@ class AADApplication : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Export')

@@ -906,13 +906,6 @@ class FabricAdminTenantSettings : M365DSCResourceBase
 
     [FabricAdminTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [FabricAdminTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Fabric Admin Tenant Settings'
 
         try
@@ -1185,12 +1178,6 @@ class FabricAdminTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Fabric Admin Tenant Settings'
 
         Write-Warning -Message 'This resource is read-only and does not support changing the settings. It is used for monitoring purposes only.'
@@ -1204,11 +1191,6 @@ class FabricAdminTenantSettings : M365DSCResourceBase
     [string] Export()
     {
         $Credential = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Fabric')
 
         Confirm-M365DSCDependencies

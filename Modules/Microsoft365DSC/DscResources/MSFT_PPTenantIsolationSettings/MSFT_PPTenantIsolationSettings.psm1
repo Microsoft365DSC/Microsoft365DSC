@@ -67,13 +67,6 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
     [PPTenantIsolationSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PPTenantIsolationSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Power Platform Tenant Isolation Settings'
 
         try
@@ -152,12 +145,6 @@ class PPTenantIsolationSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Power Platform Tenant Isolation Settings'
 
         if ($this.GetBoundParameters().ContainsKey('Rules') -and `

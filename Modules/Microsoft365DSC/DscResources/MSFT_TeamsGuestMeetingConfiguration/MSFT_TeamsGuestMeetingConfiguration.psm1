@@ -68,13 +68,6 @@ class TeamsGuestMeetingConfiguration : M365DSCResourceBase
 
     [TeamsGuestMeetingConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsGuestMeetingConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Guest Meeting Configuration'
 
         try
@@ -112,12 +105,6 @@ class TeamsGuestMeetingConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Guest Meeting Configuration'
 
         Confirm-M365DSCDependencies

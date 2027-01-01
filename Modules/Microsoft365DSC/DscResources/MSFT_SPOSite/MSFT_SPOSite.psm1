@@ -303,13 +303,6 @@ class SPOSite : M365DSCResourceBase
 
     [SPOSite] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSite]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Site with Url {$($this.Url)}"
 
         try
@@ -499,12 +492,6 @@ class SPOSite : M365DSCResourceBase
     [void] Set()
     {
         $deny = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Site with Url {$($this.Url)}"
 
         Confirm-M365DSCDependencies
@@ -827,11 +814,6 @@ class SPOSite : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')

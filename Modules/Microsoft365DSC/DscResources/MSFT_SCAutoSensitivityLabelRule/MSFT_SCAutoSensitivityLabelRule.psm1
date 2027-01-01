@@ -258,13 +258,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
         $anyOfRecipientAddressMatchesPatternsValue = $null
         $contentExtensionMatchesWordsValue = $null
         $exceptIfContentExtensionMatchesWordsValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCAutoSensitivityLabelRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         try
@@ -390,12 +383,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Rule with Name {$($this.Name)} and Workload {$($this.Workload)}"
 
         #region Telemetry
@@ -489,11 +476,6 @@ class SCAutoSensitivityLabelRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         #region Telemetry

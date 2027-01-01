@@ -68,13 +68,6 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
 
     [AADNetworkAccessCloudFirewallPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNetworkAccessCloudFirewallPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
         try
@@ -189,12 +182,6 @@ class AADNetworkAccessCloudFirewallPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Network Access Cloud Firewall Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

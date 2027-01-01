@@ -51,13 +51,6 @@ class AADB2BManagementPolicy : M365DSCResourceBase
     [AADB2BManagementPolicy] Get()
     {
         $DisplayName = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADB2BManagementPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID B2B Management Policy'
 
         try
@@ -105,12 +98,6 @@ class AADB2BManagementPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID B2B Management Policy'
 
         Confirm-M365DSCDependencies

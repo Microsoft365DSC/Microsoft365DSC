@@ -72,13 +72,6 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
     {
         $authority = $null
         $contracts = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADVerifiedIdAuthorityContract]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         try
@@ -153,12 +146,6 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
     [void] Set()
     {
         $authority = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Verified ID Authority Contract with linkedDomainUrl {$($this.linkedDomainUrl)} and name {$($this.name)}"
 
         Confirm-M365DSCDependencies
@@ -223,11 +210,6 @@ class AADVerifiedIdAuthorityContract : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('AdminAPI')
 
         Confirm-M365DSCDependencies

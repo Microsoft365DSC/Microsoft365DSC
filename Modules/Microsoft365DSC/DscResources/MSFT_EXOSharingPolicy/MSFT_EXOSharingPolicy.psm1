@@ -59,13 +59,6 @@ class EXOSharingPolicy : M365DSCResourceBase
 
     [EXOSharingPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSharingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Sharing Policy with Name {$($this.Name)}"
 
         try
@@ -115,12 +108,6 @@ class EXOSharingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Sharing Policy with Name {$($this.Name)}"
 
         $currentSharingPolicyConfig = $this.Get().ToHashtable()

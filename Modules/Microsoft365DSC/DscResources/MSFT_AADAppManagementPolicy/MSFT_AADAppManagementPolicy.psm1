@@ -68,13 +68,6 @@ class AADAppManagementPolicy : M365DSCResourceBase
     [AADAppManagementPolicy] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAppManagementPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -142,12 +135,6 @@ class AADAppManagementPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

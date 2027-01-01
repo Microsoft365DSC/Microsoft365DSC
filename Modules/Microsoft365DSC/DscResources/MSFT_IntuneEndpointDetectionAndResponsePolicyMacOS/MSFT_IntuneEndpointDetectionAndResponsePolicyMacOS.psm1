@@ -78,13 +78,6 @@ class IntuneEndpointDetectionAndResponsePolicyMacOS : M365DSCIntuneResourceBase
 
     [IntuneEndpointDetectionAndResponsePolicyMacOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneEndpointDetectionAndResponsePolicyMacOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Endpoint Detection and Response Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -182,12 +175,6 @@ class IntuneEndpointDetectionAndResponsePolicyMacOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Endpoint Detection and Response Policy for macOS with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

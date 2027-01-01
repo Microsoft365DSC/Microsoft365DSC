@@ -105,13 +105,6 @@ class IntuneMobileAppsMicrosoft365SuiteMacOS : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsMicrosoft365SuiteMacOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsMicrosoft365SuiteMacOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Microsoft 365 Suite for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -199,12 +192,6 @@ class IntuneMobileAppsMicrosoft365SuiteMacOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Microsoft 365 Suite for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

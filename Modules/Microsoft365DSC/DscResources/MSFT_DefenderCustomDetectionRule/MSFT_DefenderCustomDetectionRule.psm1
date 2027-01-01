@@ -73,13 +73,6 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
 
     [DefenderCustomDetectionRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [DefenderCustomDetectionRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
 
         try
@@ -142,12 +135,6 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Defender Custom Detection Rule with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -230,11 +217,6 @@ class DefenderCustomDetectionRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

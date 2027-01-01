@@ -47,13 +47,6 @@ class VivaEngagementRoleMember : M365DSCResourceBase
 
     [VivaEngagementRoleMember] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [VivaEngagementRoleMember]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Viva Engagement Role Member with Role {$($this.Role)}"
 
         try
@@ -110,12 +103,6 @@ class VivaEngagementRoleMember : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Viva Engagement Role Member with Role {$($this.Role)}"
 
         Confirm-M365DSCDependencies

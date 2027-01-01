@@ -55,13 +55,6 @@ class SCComplianceCase : M365DSCResourceBase
 
     [SCComplianceCase] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCComplianceCase]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Compliance Case with Name {$($this.Name)}"
 
         try
@@ -115,12 +108,6 @@ class SCComplianceCase : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Compliance Case with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
@@ -180,11 +167,6 @@ class SCComplianceCase : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         Confirm-M365DSCDependencies

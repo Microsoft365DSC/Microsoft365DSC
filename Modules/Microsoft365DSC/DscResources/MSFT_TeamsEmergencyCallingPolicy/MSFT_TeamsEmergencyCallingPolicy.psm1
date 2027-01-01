@@ -80,13 +80,6 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
     [TeamsEmergencyCallingPolicy] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsEmergencyCallingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
 
         try
@@ -172,12 +165,6 @@ class TeamsEmergencyCallingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Emergency Calling Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified

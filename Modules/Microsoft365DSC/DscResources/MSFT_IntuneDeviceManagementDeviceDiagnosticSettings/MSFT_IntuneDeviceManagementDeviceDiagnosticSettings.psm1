@@ -60,13 +60,6 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCIntuneResourceBase
 
     [IntuneDeviceManagementDeviceDiagnosticSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceManagementDeviceDiagnosticSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Device Management Device Diagnostic Settings'
 
         try
@@ -103,12 +96,6 @@ class IntuneDeviceManagementDeviceDiagnosticSettings : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Intune Device Management Device Diagnostic Settings'
 
         $null = $this.Connect('MicrosoftGraph')

@@ -61,13 +61,6 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
 
     [AADConnectorGroupApplicationProxy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADConnectorGroupApplicationProxy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
 
         try
@@ -136,12 +129,6 @@ class AADConnectorGroupApplicationProxy : M365DSCResourceBase
     [void] Set()
     {
         $DisplayName = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Connector Group Application Proxy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

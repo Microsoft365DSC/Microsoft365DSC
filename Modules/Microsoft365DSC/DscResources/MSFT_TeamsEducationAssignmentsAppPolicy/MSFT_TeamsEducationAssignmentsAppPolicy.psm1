@@ -52,13 +52,6 @@ class TeamsEducationAssignmentsAppPolicy : M365DSCResourceBase
 
     [TeamsEducationAssignmentsAppPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsEducationAssignmentsAppPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Education Assignments App Policy'
 
         try
@@ -90,12 +83,6 @@ class TeamsEducationAssignmentsAppPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Education Assignments App Policy'
 
         $null = $this.Connect('MicrosoftTeams')

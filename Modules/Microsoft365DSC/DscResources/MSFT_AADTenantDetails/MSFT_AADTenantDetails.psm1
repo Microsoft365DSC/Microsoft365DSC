@@ -98,13 +98,6 @@ class AADTenantDetails : M365DSCResourceBase
 
     [AADTenantDetails] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADTenantDetails]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Tenant Details'
 
         try
@@ -152,12 +145,6 @@ class AADTenantDetails : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Tenant Details'
 
         $null = $this.Connect('MicrosoftGraph')

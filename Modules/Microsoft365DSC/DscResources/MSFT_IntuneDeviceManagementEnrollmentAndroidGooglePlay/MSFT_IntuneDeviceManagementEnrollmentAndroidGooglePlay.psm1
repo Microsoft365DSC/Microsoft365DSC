@@ -85,13 +85,6 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
     [IntuneDeviceManagementEnrollmentAndroidGooglePlay] Get()
     {
         $specificSetting = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceManagementEnrollmentAndroidGooglePlay]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
 
         try
@@ -161,12 +154,6 @@ class IntuneDeviceManagementEnrollmentAndroidGooglePlay : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Management Enrollment Android Google Play with Id {$($this.Id)}"
 
         Write-Verbose -Message "WARNING: This resource is currently read-only. This means you can use it to monitor for drifts, but it can't automate any configuration changes. The APIs associated with the binding process are owned by Google."

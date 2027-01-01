@@ -134,13 +134,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource : M365DSCI
 
     [IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Pkcs Certificate Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         try
@@ -223,12 +216,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyAndroidOpenSource : M365DSCI
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Pkcs Certificate Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

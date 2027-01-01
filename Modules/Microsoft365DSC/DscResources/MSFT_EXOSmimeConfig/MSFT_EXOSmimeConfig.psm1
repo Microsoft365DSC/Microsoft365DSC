@@ -138,13 +138,6 @@ class EXOSmimeConfig : M365DSCResourceBase
 
     [EXOSmimeConfig] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSmimeConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online S/MIME Config'
 
         try
@@ -205,12 +198,6 @@ class EXOSmimeConfig : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Exchange Online S/MIME Config'
 
         Confirm-M365DSCDependencies

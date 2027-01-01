@@ -80,13 +80,6 @@ class SPOSiteDesign : M365DSCResourceBase
     [SPOSiteDesign] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSiteDesign]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Site Design with Title {$($this.Title)}"
 
         try
@@ -168,12 +161,6 @@ class SPOSiteDesign : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Site Design with Title {$($this.Title)}"
 
         Confirm-M365DSCDependencies

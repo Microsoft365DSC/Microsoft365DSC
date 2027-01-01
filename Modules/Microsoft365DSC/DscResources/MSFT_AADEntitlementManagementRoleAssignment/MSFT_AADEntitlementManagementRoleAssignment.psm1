@@ -72,13 +72,6 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
         $principalName = $null
         $nullResult = $null
         $resolvedAppScopeId = ''
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADEntitlementManagementRoleAssignment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         try
@@ -217,12 +210,6 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Role Assignment with Principal {$($this.Principal)} and RoleDefinition {$($this.RoleDefinition)}"
 
         Confirm-M365DSCDependencies
@@ -319,11 +306,6 @@ class AADEntitlementManagementRoleAssignment : M365DSCResourceBase
     [string] Export()
     {
         $principalName = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

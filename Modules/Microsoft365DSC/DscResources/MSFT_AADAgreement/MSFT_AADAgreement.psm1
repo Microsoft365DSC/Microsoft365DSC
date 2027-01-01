@@ -85,13 +85,6 @@ class AADAgreement : M365DSCResourceBase
     [AADAgreement] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAgreement]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
 
         try
@@ -187,12 +180,6 @@ class AADAgreement : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Agreement with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

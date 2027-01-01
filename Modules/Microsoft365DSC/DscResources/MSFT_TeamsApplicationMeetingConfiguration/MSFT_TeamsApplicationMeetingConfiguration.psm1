@@ -46,13 +46,6 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
 
     [TeamsApplicationMeetingConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsApplicationMeetingConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Application Meeting Configuration'
 
         try
@@ -83,12 +76,6 @@ class TeamsApplicationMeetingConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Application Meeting Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

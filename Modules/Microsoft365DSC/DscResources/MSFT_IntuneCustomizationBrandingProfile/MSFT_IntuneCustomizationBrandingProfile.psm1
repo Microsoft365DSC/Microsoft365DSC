@@ -159,13 +159,6 @@ class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
     [IntuneCustomizationBrandingProfile] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneCustomizationBrandingProfile]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
 
         try
@@ -338,12 +331,6 @@ class IntuneCustomizationBrandingProfile : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Customization Branding Profile with Id {$($this.Id)} and ProfileName {$($this.ProfileName)}"
 
         Confirm-M365DSCDependencies

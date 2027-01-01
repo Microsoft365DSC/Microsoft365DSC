@@ -286,13 +286,6 @@ class SPOSharingSettings : M365DSCResourceBase
         $blockDomains = $null
         $SPOSharingSettings = $null
         $allowDomains = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSharingSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the SharePoint Online Sharing Settings'
 
         try
@@ -457,12 +450,6 @@ class SPOSharingSettings : M365DSCResourceBase
     {
         $allowed = $null
         $blocked = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the SharePoint Online Sharing Settings'
 
         Confirm-M365DSCDependencies
@@ -610,11 +597,6 @@ class SPOSharingSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PNP')

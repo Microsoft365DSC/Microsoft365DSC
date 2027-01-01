@@ -68,13 +68,6 @@ class SCSecurityFilter : M365DSCResourceBase
 
     [SCSecurityFilter] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCSecurityFilter]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         try
@@ -134,12 +127,6 @@ class SCSecurityFilter : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Security Filter with FilterName {$($this.FilterName)}"
 
         Confirm-M365DSCDependencies
@@ -180,11 +167,6 @@ class SCSecurityFilter : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.ConnectEDiscovery()
 
         Confirm-M365DSCDependencies

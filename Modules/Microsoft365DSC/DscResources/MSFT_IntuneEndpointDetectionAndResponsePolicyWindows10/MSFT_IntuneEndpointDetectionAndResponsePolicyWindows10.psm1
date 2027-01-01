@@ -83,13 +83,6 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCIntuneResourceB
 
     [IntuneEndpointDetectionAndResponsePolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneEndpointDetectionAndResponsePolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         try
@@ -193,12 +186,6 @@ class IntuneEndpointDetectionAndResponsePolicyWindows10 : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Endpoint Detection and Response Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

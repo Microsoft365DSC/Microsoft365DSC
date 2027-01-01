@@ -80,13 +80,6 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
 
     [AADApplicationFederatedIdentityCredential] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADApplicationFederatedIdentityCredential]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
 
         try
@@ -195,12 +188,6 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Application Federated Identity Credential with ApplicationDisplayName {$($this.ApplicationDisplayName)} and Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
@@ -267,11 +254,6 @@ class AADApplicationFederatedIdentityCredential : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

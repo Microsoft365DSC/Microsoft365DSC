@@ -252,13 +252,6 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCIntuneRe
 
     [IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Update for Business Ring Update Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -444,12 +437,6 @@ class IntuneWindowsUpdateForBusinessRingUpdateProfileWindows10 : M365DSCIntuneRe
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Update for Business Ring Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

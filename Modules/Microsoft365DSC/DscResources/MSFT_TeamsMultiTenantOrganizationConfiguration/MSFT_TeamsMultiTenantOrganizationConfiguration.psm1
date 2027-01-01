@@ -47,13 +47,6 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
 
     [TeamsMultiTenantOrganizationConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMultiTenantOrganizationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Multi Tenant Organization Configuration'
 
         try
@@ -84,12 +77,6 @@ class TeamsMultiTenantOrganizationConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Multi Tenant Organization Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

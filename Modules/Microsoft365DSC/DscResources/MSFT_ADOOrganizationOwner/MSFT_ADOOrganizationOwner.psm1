@@ -47,13 +47,6 @@ class ADOOrganizationOwner : M365DSCResourceBase
 
     [ADOOrganizationOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [ADOOrganizationOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure DevOps Organization Owner with OrganizationName {$($this.OrganizationName)}"
 
         try
@@ -92,12 +85,6 @@ class ADOOrganizationOwner : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure DevOps Organization Owner with OrganizationName {$($this.OrganizationName)}"
 
         $null = $this.Connect('AzureDevOPS')
@@ -132,11 +119,6 @@ class ADOOrganizationOwner : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('AzureDevOPS')

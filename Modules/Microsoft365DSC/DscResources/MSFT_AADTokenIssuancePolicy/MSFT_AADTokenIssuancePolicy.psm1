@@ -63,13 +63,6 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
     [AADTokenIssuancePolicy] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADTokenIssuancePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Token Issuance Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -134,12 +127,6 @@ class AADTokenIssuancePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Token Issuance Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

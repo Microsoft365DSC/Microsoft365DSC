@@ -97,13 +97,6 @@ class SentinelWatchlist : M365DSCResourceBase
     [SentinelWatchlist] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SentinelWatchlist]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         try
@@ -200,12 +193,6 @@ class SentinelWatchlist : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Sentinel Watchlist with Name {$($this.Name)}"
 
         $null = $this.Connect('Azure')
@@ -281,11 +268,6 @@ class SentinelWatchlist : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

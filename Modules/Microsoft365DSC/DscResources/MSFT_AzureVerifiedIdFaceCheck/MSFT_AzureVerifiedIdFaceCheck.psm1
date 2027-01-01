@@ -64,13 +64,6 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
     [AzureVerifiedIdFaceCheck] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureVerifiedIdFaceCheck]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         try
@@ -135,12 +128,6 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Verified ID Face Check with SubscriptionId {$($this.SubscriptionId)}, ResourceGroupName {$($this.ResourceGroupName)} and VerifiedIdAuthorityId {$($this.VerifiedIdAuthorityId)}"
 
         Confirm-M365DSCDependencies
@@ -173,11 +160,6 @@ class AzureVerifiedIdFaceCheck : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('AdminAPI')
         $ConnectionMode = $this.Connect('Azure')
 

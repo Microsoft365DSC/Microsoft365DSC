@@ -67,13 +67,6 @@ class SentinelSetting : M365DSCResourceBase
 
     [SentinelSetting] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SentinelSetting]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Sentinel Setting with ResourceGroupName {$($this.ResourceGroupName)}"
 
         try
@@ -167,12 +160,6 @@ class SentinelSetting : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Sentinel Setting with ResourceGroupName {$($this.ResourceGroupName)}"
 
         $null = $this.Connect('Azure')
@@ -222,11 +209,6 @@ class SentinelSetting : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

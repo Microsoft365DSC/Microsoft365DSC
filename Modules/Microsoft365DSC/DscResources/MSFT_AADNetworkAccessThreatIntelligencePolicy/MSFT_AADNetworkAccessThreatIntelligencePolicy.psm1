@@ -64,13 +64,6 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
 
     [AADNetworkAccessThreatIntelligencePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNetworkAccessThreatIntelligencePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
         try
@@ -161,12 +154,6 @@ class AADNetworkAccessThreatIntelligencePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Network Access Threat Intelligence Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

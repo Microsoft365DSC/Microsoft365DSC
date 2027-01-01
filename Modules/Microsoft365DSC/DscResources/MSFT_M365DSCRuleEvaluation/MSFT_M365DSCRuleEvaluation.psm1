@@ -61,24 +61,11 @@ class M365DSCRuleEvaluation : M365DSCResourceBase
 
     [M365DSCRuleEvaluation] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [M365DSCRuleEvaluation]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         return $this.AsResult($null)
     }
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         # Not Implemented
     }
 
@@ -294,11 +281,6 @@ class M365DSCRuleEvaluation : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Write-M365DSCHost -Message "`r`n" -DeferWrite
         return $null
     }

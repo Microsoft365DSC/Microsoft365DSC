@@ -63,13 +63,6 @@ class EXOOfflineAddressBook : M365DSCResourceBase
 
     [EXOOfflineAddressBook] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOfflineAddressBook]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Offline Address Book with Name {$($this.Name)}"
 
         try
@@ -120,12 +113,6 @@ class EXOOfflineAddressBook : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Offline Address Book with Name {$($this.Name)}"
 
         $currentOfflineAddressBookConfig = $this.Get().ToHashtable()

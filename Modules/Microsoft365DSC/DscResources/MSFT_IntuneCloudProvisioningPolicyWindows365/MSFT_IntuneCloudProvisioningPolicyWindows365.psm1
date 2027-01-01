@@ -124,13 +124,6 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCIntuneResourceBase
 
     [IntuneCloudProvisioningPolicyWindows365] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneCloudProvisioningPolicyWindows365]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Cloud Provisioning Policy for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -233,12 +226,6 @@ class IntuneCloudProvisioningPolicyWindows365 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Cloud Provisioning Policy for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if (-not $this.GetBoundParameters().ContainsKey('Credential') -and -not [System.String]::IsNullOrEmpty($this.Autopatch.AutopatchGroupId))

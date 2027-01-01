@@ -77,13 +77,6 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
     [AzureDiagnosticSettingsCustomSecurityAttribute] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureDiagnosticSettingsCustomSecurityAttribute]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         try
@@ -149,12 +142,6 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Diagnostic Settings Custom Security Attribute with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
@@ -234,11 +221,6 @@ class AzureDiagnosticSettingsCustomSecurityAttribute : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

@@ -71,13 +71,6 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
 
     [EXOSafeAttachmentPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSafeAttachmentPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Safe Attachment Policy with Identity {$($this.Identity)}"
 
         try
@@ -130,12 +123,6 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Safe Attachment Policy with Identity {$($this.Identity)}"
         Confirm-M365DSCDependencies
 

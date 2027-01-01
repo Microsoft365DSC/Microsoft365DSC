@@ -79,13 +79,6 @@ class EXOMessageClassification : M365DSCResourceBase
 
     [EXOMessageClassification] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMessageClassification]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Message Classification with Identity {$($this.Identity)}"
 
         try
@@ -148,12 +141,6 @@ class EXOMessageClassification : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $null = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

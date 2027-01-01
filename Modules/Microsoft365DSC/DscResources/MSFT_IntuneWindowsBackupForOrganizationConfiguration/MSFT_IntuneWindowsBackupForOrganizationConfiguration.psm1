@@ -51,13 +51,6 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCIntuneResourceBas
 
     [IntuneWindowsBackupForOrganizationConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsBackupForOrganizationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Windows Backup for Organization Configuration'
 
         try
@@ -101,12 +94,6 @@ class IntuneWindowsBackupForOrganizationConfiguration : M365DSCIntuneResourceBas
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $null = $this.Connect('MicrosoftGraph')
 
         Write-Verbose -Message 'Setting configuration of the Intune Windows Backup for Organization Configuration'

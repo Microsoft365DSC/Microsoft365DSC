@@ -139,13 +139,6 @@ class IntuneDeviceConfigurationEmailProfilePolicyWindows10 : M365DSCIntuneResour
 
     [IntuneDeviceConfigurationEmailProfilePolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationEmailProfilePolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Email Profile Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -244,12 +237,6 @@ class IntuneDeviceConfigurationEmailProfilePolicyWindows10 : M365DSCIntuneResour
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Email Profile Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

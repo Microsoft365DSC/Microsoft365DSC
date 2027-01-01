@@ -78,13 +78,6 @@ class ADOPermissionGroup : M365DSCResourceBase
     [ADOPermissionGroup] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [ADOPermissionGroup]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
 
         try
@@ -172,12 +165,6 @@ class ADOPermissionGroup : M365DSCResourceBase
     [void] Set()
     {
         ${$PrincipalName} = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure DevOps Permission Group with OrganizationName {$($this.OrganizationName)} and PrincipalName {$($this.PrincipalName)}"
 
         Confirm-M365DSCDependencies
@@ -277,11 +264,6 @@ class ADOPermissionGroup : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('AzureDevOPS')
 
         Confirm-M365DSCDependencies

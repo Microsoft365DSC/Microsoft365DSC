@@ -58,13 +58,6 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCIntuneResourceBase
 
     [IntuneAppleMDMPushNotificationCertificate] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAppleMDMPushNotificationCertificate]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
 
         try
@@ -129,12 +122,6 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Apple MDM Push Notification Certificate with AppleIdentifier {$($this.AppleIdentifier)}"
 
         Confirm-M365DSCDependencies

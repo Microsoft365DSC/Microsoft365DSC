@@ -163,13 +163,6 @@ class SentinelAlertRule : M365DSCResourceBase
         $IncidentConfigurationValue = $null
         $instance = $null
         $AlertDetailsOverrideValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SentinelAlertRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         try
@@ -358,12 +351,6 @@ class SentinelAlertRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Sentinel Alert Rule with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -559,11 +546,6 @@ class SentinelAlertRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

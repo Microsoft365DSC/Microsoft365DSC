@@ -100,13 +100,6 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
 
     [TeamsMessagingConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMessagingConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Messaging Configuration'
 
         try
@@ -162,12 +155,6 @@ class TeamsMessagingConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $null = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

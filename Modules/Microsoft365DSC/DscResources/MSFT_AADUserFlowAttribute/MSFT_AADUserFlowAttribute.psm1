@@ -66,13 +66,6 @@ class AADUserFlowAttribute : M365DSCResourceBase
     {
         $UserFlowAttribute = $null
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADUserFlowAttribute]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID User Flow Attribute with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -130,12 +123,6 @@ class AADUserFlowAttribute : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID User Flow Attribute with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

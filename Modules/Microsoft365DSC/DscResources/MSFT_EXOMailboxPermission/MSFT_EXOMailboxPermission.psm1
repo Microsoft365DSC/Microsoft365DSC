@@ -69,13 +69,6 @@ class EXOMailboxPermission : M365DSCResourceBase
 
     [EXOMailboxPermission] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMailboxPermission]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
 
         try
@@ -138,12 +131,6 @@ class EXOMailboxPermission : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Permission with Identity {$($this.Identity)}, User {$($this.User)} and InheritanceType {$($this.InheritanceType)}"
 
         Confirm-M365DSCDependencies
@@ -172,11 +159,6 @@ class EXOMailboxPermission : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

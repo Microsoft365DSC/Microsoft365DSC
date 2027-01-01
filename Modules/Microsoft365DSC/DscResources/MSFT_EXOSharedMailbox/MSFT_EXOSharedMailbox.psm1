@@ -78,13 +78,6 @@ class EXOSharedMailbox : M365DSCResourceBase
     {
         $mailbox = $null
         $Id = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSharedMailbox]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
 
         try
@@ -168,12 +161,6 @@ class EXOSharedMailbox : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Shared Mailbox with DisplayName {$($this.DisplayName)}"
         Confirm-M365DSCDependencies
 

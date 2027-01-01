@@ -64,13 +64,6 @@ class AADClaimsMappingPolicy : M365DSCResourceBase
 
     [AADClaimsMappingPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADClaimsMappingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Claims Mapping Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -190,12 +183,6 @@ class AADClaimsMappingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Claims Mapping Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

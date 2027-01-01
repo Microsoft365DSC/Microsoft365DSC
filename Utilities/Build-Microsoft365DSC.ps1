@@ -374,12 +374,65 @@ function Get-M365DSCSourceMapBlock
 
 <#
 .SYNOPSIS
+    Returns the hand-off to PowerShell 7 for Get(), Set() and an own Export() of a resource.
+
+.DESCRIPTION
+    A method with an own hand-off is left out. The code has no line breaks, which keeps the line
+    numbers of the source file.
+
+.PARAMETER ResourceClass
+    Specifies the syntax tree of the resource class.
+
+.OUTPUTS
+    One object per method with the Offset in the source file and the Text to insert there.
+#>
+function Get-M365DSCHandOffCode
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.Language.TypeDefinitionAst]
+        $ResourceClass
+    )
+
+    $handOffs = @{
+        Get    = "`$remote = [$($ResourceClass.Name)]::new(); `$remote.FromHashtable(`$this.InvokeInPowerShellCore('Get')); return `$remote"
+        Set    = "`$null = `$this.InvokeInPowerShellCore('Set'); return"
+        Export = "return [System.String] `$this.InvokeInPowerShellCore('Export')"
+    }
+
+    $methods = $ResourceClass.Members | Where-Object -FilterScript {
+        $_ -is [System.Management.Automation.Language.FunctionMemberAst] -and
+        $_.Parameters.Count -eq 0 -and
+        $handOffs.ContainsKey($_.Name) -and
+        -not $_.Extent.Text.Contains("InvokeInPowerShellCore('$($_.Name)')")
+    }
+
+    $additions = @()
+    foreach ($method in $methods)
+    {
+        $additions += [PSCustomObject] @{
+            Offset = $method.Body.Extent.StartOffset + 1
+            Text   = " if (`$this.RequiresPowerShellCore()) { $($handOffs[$method.Name]) }"
+        }
+    }
+
+    return , $additions
+}
+
+<#
+.SYNOPSIS
     Returns the class text as it should be emitted.
 
 .DESCRIPTION
     Strips [System.ComponentModel.Description()] unless -KeepDescriptions is set. Nothing reads it
     at runtime and DscClassCache parses it on every Get-DscResourceV2. Its line breaks are kept,
     for SourceMap.json to be able to map each block with one line offset.
+
+.PARAMETER Addition
+    Code to insert, from Get-M365DSCHandOffCode.
 #>
 function Get-M365DSCEmittedText
 {
@@ -389,17 +442,25 @@ function Get-M365DSCEmittedText
     (
         [Parameter(Mandatory = $true)]
         [System.Management.Automation.Language.Ast]
-        $Ast
+        $Ast,
+
+        [Parameter()]
+        [System.Object[]]
+        $Addition = @()
     )
 
     $text = $Ast.Extent.Text
+    $origin = $Ast.Extent.StartOffset
+
+    foreach ($entry in ($Addition | Sort-Object -Property Offset -Descending))
+    {
+        $text = $text.Insert($entry.Offset - $origin, $entry.Text)
+    }
 
     if ($KeepDescriptions)
     {
         return $text
     }
-
-    $origin = $Ast.Extent.StartOffset
 
     $attributes = @($Ast.FindAll(
             {
@@ -779,7 +840,7 @@ foreach ($file in $sourceFiles)
             SourceDir  = $file.DirectoryName
             Source     = "DscResources/$($file.Directory.Name)/$($file.Name)"
             SourceLine = $resourceClass.Extent.StartLineNumber
-            Text       = Get-M365DSCEmittedText -Ast $resourceClass
+            Text       = Get-M365DSCEmittedText -Ast $resourceClass -Addition (Get-M365DSCHandOffCode -ResourceClass $resourceClass)
             Helpers    = @($definition.HelperFunctions | ForEach-Object {
                     [PSCustomObject]@{
                         Text = $_.Extent.Text

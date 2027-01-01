@@ -106,13 +106,6 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
 
     [EXOMailboxAutoReplyConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMailboxAutoReplyConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox AutoReply Configuration with Identity {$($this.Identity)}"
 
         try
@@ -192,12 +185,6 @@ class EXOMailboxAutoReplyConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox AutoReply Configuration with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

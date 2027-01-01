@@ -90,13 +90,6 @@ class SCFeatureConfiguration : M365DSCResourceBase
 
     [SCFeatureConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCFeatureConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Collection Policy with Name {$($this.Name)}"
 
         try
@@ -164,12 +157,6 @@ class SCFeatureConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Collection Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

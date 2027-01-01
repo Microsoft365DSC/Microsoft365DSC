@@ -105,13 +105,6 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsSystemAppAndroid] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsSystemAppAndroid]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps System App for Android with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -200,12 +193,6 @@ class IntuneMobileAppsSystemAppAndroid : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps System App for Android with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

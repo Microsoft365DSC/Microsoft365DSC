@@ -110,13 +110,6 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCIntuneResourceBase
 
     [IntuneWindowsHelloForBusinessGlobalPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsHelloForBusinessGlobalPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Windows Hello for Business Global Policy'
 
         try
@@ -175,12 +168,6 @@ class IntuneWindowsHelloForBusinessGlobalPolicy : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Intune Windows Hello for Business Global Policy'
 
         Confirm-M365DSCDependencies

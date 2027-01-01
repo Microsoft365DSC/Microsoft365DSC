@@ -189,13 +189,6 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCIntuneResourceBase
 
     [IntuneSecurityBaselineMicrosoftEdge] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSecurityBaselineMicrosoftEdge]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -292,12 +285,6 @@ class IntuneSecurityBaselineMicrosoftEdge : M365DSCIntuneResourceBase
     [void] Set()
     {
         $Name = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Security Baseline Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

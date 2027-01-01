@@ -46,13 +46,6 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
 
     [EXOSmtpDaneInbound] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSmtpDaneInbound]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
 
         try
@@ -98,12 +91,6 @@ class EXOSmtpDaneInbound : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online SMTP DANE Inbound with DomainName {$($this.DomainName)}"
 
         Confirm-M365DSCDependencies

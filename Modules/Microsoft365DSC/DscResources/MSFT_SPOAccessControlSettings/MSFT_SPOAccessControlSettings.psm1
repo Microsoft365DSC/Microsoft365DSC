@@ -120,13 +120,6 @@ class SPOAccessControlSettings : M365DSCResourceBase
 
     [SPOAccessControlSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOAccessControlSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the SharePoint Online Access Control Settings'
 
         try
@@ -184,12 +177,6 @@ class SPOAccessControlSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the SharePoint Online Access Control Settings'
 
         Confirm-M365DSCDependencies

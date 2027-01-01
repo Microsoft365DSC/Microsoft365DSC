@@ -60,13 +60,6 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
 
     [AADPublicKeyInfrastructureCertificateBasedAuthConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADPublicKeyInfrastructureCertificateBasedAuthConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
         try
@@ -148,12 +141,6 @@ class AADPublicKeyInfrastructureCertificateBasedAuthConfiguration : M365DSCResou
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Public Key Infrastructure Certificate Based Auth Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

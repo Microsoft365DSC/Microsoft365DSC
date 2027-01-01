@@ -15,7 +15,7 @@ Generated files (do not edit):
 
 Resource definitions (manually authored):
 
-- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`.
+- Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`. The build adds the hand-off to PowerShell 7, do not write it in the source file.
 - A resource's parameter set is the list of `[DscProperty()]` declarations on that class. Add, remove or change a parameter by editing those declarations directly.
 - Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute. A type used by several resources is declared once in `Modules/Microsoft365DSC/DscResources/_Base/M365DSCComplexTypes.psm1`.
 - The repository ships no MOF schema. `.github/workflows/Validation Checks.yml` fails the build when any `.schema.mof` file is present, when a resource does not declare `[DscResource()]`, or when a resource still declares a `Get-`, `Set-`, `Test-` or `Export-TargetResource` function.

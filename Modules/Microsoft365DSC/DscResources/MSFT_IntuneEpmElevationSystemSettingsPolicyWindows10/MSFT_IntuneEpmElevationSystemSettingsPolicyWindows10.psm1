@@ -84,13 +84,6 @@ class IntuneEpmElevationSystemSettingsPolicyWindows10 : M365DSCIntuneResourceBas
 
     [IntuneEpmElevationSystemSettingsPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneEpmElevationSystemSettingsPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune EPM Elevation System Settings Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -184,12 +177,6 @@ class IntuneEpmElevationSystemSettingsPolicyWindows10 : M365DSCIntuneResourceBas
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune EPM Elevation System Settings Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

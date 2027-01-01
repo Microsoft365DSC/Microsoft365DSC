@@ -77,13 +77,6 @@ class IntuneSecurityBaselineDefenderForEndpoint : M365DSCIntuneResourceBase
 
     [IntuneSecurityBaselineDefenderForEndpoint] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSecurityBaselineDefenderForEndpoint]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Security Baseline Defender for Endpoint with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -188,12 +181,6 @@ class IntuneSecurityBaselineDefenderForEndpoint : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Security Baseline Defender for Endpoint with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

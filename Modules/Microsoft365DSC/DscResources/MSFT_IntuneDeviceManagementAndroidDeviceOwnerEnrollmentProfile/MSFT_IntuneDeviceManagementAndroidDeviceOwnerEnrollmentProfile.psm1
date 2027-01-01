@@ -109,13 +109,6 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCIntuneR
 
     [IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Management Android Device Owner Enrollment Profile with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -202,12 +195,6 @@ class IntuneDeviceManagementAndroidDeviceOwnerEnrollmentProfile : M365DSCIntuneR
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Management Android Device Owner Enrollment Profile with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

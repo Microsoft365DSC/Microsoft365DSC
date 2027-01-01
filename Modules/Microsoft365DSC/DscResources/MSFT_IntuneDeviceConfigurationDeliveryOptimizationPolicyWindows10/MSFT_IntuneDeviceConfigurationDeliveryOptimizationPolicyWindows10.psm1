@@ -242,13 +242,6 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCIntu
 
     [IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -343,12 +336,6 @@ class IntuneDeviceConfigurationDeliveryOptimizationPolicyWindows10 : M365DSCIntu
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Delivery Optimization Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

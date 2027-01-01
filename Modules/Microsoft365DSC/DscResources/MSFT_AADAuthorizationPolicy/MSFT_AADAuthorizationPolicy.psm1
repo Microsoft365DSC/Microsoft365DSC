@@ -101,13 +101,6 @@ class AADAuthorizationPolicy : M365DSCResourceBase
 
     [AADAuthorizationPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthorizationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Authorization Policy'
 
         try
@@ -160,12 +153,6 @@ class AADAuthorizationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Authorization Policy'
 
         Confirm-M365DSCDependencies

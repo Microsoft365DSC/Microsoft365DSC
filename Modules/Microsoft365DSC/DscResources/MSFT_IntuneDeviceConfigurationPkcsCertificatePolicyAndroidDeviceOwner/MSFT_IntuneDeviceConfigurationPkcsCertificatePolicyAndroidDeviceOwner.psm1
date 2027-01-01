@@ -143,13 +143,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner : M365DSC
 
     [IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Pkcs Certificate Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
         try
@@ -234,12 +227,6 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner : M365DSC
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Pkcs Certificate Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

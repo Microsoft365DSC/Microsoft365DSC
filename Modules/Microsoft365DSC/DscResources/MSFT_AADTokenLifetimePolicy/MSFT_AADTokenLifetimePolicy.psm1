@@ -65,13 +65,6 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
     [AADTokenLifetimePolicy] Get()
     {
         $Policy = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADTokenLifetimePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -127,12 +120,6 @@ class AADTokenLifetimePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Token Lifetime Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

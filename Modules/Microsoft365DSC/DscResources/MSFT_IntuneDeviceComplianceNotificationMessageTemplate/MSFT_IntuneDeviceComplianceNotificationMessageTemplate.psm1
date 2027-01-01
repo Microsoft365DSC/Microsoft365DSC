@@ -73,13 +73,6 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceB
 
     [IntuneDeviceComplianceNotificationMessageTemplate] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceComplianceNotificationMessageTemplate]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Compliance Notification Message Template with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -165,12 +158,6 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Compliance Notification Message Template with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

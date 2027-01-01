@@ -61,13 +61,6 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
     [AADCertificateBasedApplicationConfiguration] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADCertificateBasedApplicationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         try
@@ -153,12 +146,6 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Certificate Based Application Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

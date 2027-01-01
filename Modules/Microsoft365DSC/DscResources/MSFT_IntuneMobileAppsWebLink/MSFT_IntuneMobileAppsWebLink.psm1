@@ -134,13 +134,6 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsWebLink] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsWebLink]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Web Link with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -238,12 +231,6 @@ class IntuneMobileAppsWebLink : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Web Link with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         $this.ValidateBoundParameters()

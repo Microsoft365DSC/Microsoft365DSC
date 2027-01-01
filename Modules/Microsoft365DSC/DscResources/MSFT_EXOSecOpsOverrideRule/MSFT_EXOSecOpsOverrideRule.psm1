@@ -57,13 +57,6 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
 
     [EXOSecOpsOverrideRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSecOpsOverrideRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online SecOps Override Rule'
 
         try
@@ -121,12 +114,6 @@ class EXOSecOpsOverrideRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Exchange Online SecOps Override Rule'
 
         Confirm-M365DSCDependencies

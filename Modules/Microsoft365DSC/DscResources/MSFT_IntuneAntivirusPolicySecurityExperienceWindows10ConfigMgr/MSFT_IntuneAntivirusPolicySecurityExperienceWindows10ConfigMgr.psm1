@@ -154,13 +154,6 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCIntuneR
 
     [IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -259,12 +252,6 @@ class IntuneAntivirusPolicySecurityExperienceWindows10ConfigMgr : M365DSCIntuneR
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy Security Experience for Windows 10 ConfigMgr with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

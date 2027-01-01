@@ -56,13 +56,6 @@ class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
     [IntuneCorporateDeviceIdentifier] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneCorporateDeviceIdentifier]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Corporate Device Identifier'
 
         try
@@ -129,12 +122,6 @@ class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Intune Corporate Device Identifier'
 
         $null = $this.Connect('MicrosoftGraph')
@@ -324,11 +311,6 @@ class IntuneCorporateDeviceIdentifier : M365DSCIntuneResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

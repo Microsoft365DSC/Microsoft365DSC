@@ -76,13 +76,6 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
     [AzureBillingAccountScheduledAction] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureBillingAccountScheduledAction]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         try
@@ -185,12 +178,6 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Billing Account Scheduled Action with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -260,11 +247,6 @@ class AzureBillingAccountScheduledAction : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

@@ -254,13 +254,6 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCIntuneResourceBase
     [IntuneSettingCatalogASRRulesPolicyWindows10] Get()
     {
         $Id = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSettingCatalogASRRulesPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Setting Catalog ASR Rules Policy for Windows 10 with Id {$Id} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -354,12 +347,6 @@ class IntuneSettingCatalogASRRulesPolicyWindows10 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Setting Catalog ASR Rules Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -47,13 +47,6 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
 
     [O365AdminAuditLogConfig] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365AdminAuditLogConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 Admin Audit Log Config'
 
         try
@@ -107,12 +100,6 @@ class O365AdminAuditLogConfig : M365DSCResourceBase
     [void] Set()
     {
         $ErrorActionPreference = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 Admin Audit Log Config'
 
         Confirm-M365DSCDependencies

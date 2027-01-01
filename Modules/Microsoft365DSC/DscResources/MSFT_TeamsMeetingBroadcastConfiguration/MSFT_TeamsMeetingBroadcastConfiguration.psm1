@@ -66,13 +66,6 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
 
     [TeamsMeetingBroadcastConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMeetingBroadcastConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Meeting Broadcast Configuration'
 
         try
@@ -112,12 +105,6 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Meeting Broadcast Configuration'
 
         Confirm-M365DSCDependencies
@@ -149,11 +136,6 @@ class TeamsMeetingBroadcastConfiguration : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

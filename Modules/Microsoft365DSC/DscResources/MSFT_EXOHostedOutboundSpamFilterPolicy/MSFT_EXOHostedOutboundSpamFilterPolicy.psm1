@@ -86,13 +86,6 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
 
     [EXOHostedOutboundSpamFilterPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOHostedOutboundSpamFilterPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
 
         try
@@ -149,12 +142,6 @@ class EXOHostedOutboundSpamFilterPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Hosted Outbound Spam Filter Policy with Identity {$($this.Identity)}"
 
         Write-Verbose -Message "Testing configuration of HostedOutboundSpamFilterPolicy for $($this.Identity)"

@@ -99,13 +99,6 @@ class EXOQuarantinePolicy : M365DSCResourceBase
 
     [EXOQuarantinePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOQuarantinePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         try
@@ -267,12 +260,6 @@ class EXOQuarantinePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Quarantine Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
@@ -339,11 +326,6 @@ class EXOQuarantinePolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

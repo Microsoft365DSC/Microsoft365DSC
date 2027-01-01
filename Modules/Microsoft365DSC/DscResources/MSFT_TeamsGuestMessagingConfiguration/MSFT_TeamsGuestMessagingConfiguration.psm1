@@ -79,13 +79,6 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
 
     [TeamsGuestMessagingConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsGuestMessagingConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Guest Messaging Configuration'
 
         try
@@ -128,12 +121,6 @@ class TeamsGuestMessagingConfiguration : M365DSCResourceBase
     [void] Set()
     {
         $Identity = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Guest Messaging Configuration'
 
         $boundParameters = $this.GetBoundParameters()

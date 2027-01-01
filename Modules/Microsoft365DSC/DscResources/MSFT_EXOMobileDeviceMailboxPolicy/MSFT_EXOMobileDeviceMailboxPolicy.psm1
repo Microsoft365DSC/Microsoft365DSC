@@ -268,13 +268,6 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
 
     [EXOMobileDeviceMailboxPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMobileDeviceMailboxPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
 
         try
@@ -375,12 +368,6 @@ class EXOMobileDeviceMailboxPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mobile Device Mailbox Policy with Name {$($this.Name)}"
 
         $currentMobileDeviceMailboxPolicyConfig = $this.Get().ToHashtable()

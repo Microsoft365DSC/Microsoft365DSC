@@ -90,13 +90,6 @@ class TeamsOnlineSchedule : M365DSCResourceBase
     [TeamsOnlineSchedule] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsOnlineSchedule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Online Schedule with Name {$($this.Name)}"
 
         try
@@ -176,12 +169,6 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Online Schedule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
@@ -315,11 +302,6 @@ class TeamsOnlineSchedule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

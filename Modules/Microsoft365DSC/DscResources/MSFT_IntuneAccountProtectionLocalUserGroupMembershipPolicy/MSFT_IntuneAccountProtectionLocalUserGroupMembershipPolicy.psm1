@@ -72,13 +72,6 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCIntuneResou
 
     [IntuneAccountProtectionLocalUserGroupMembershipPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAccountProtectionLocalUserGroupMembershipPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -207,12 +200,6 @@ class IntuneAccountProtectionLocalUserGroupMembershipPolicy : M365DSCIntuneResou
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Account Protection Local User Group Membership Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -54,13 +54,6 @@ class AADOnPremisesPublishingProfilesSettings : M365DSCResourceBase
 
     [AADOnPremisesPublishingProfilesSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADOnPremisesPublishingProfilesSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID On Premises Publishing Profiles Settings'
 
         try
@@ -95,12 +88,6 @@ class AADOnPremisesPublishingProfilesSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID On Premises Publishing Profiles Settings'
 
         $null = $this.Connect('MicrosoftGraph')

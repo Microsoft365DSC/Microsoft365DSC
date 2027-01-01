@@ -55,13 +55,6 @@ class SPOHomeSite : M365DSCResourceBase
 
     [SPOHomeSite] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOHomeSite]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the SharePoint Online Home Site'
 
         try
@@ -107,12 +100,6 @@ class SPOHomeSite : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

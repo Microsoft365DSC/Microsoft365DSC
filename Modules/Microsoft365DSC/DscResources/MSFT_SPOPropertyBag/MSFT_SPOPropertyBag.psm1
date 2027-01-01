@@ -60,13 +60,6 @@ class SPOPropertyBag : M365DSCResourceBase
     {
         $property = $null
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOPropertyBag]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
 
         try
@@ -141,12 +134,6 @@ class SPOPropertyBag : M365DSCResourceBase
     [void] Set()
     {
         $CurrentPolicy = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Property Bag with Url {$($this.Url)}, Key {$($this.Key)} and Value {$($this.Value)}"
 
         Confirm-M365DSCDependencies
@@ -176,11 +163,6 @@ class SPOPropertyBag : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')

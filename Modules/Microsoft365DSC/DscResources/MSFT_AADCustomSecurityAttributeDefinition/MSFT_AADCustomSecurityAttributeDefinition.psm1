@@ -88,13 +88,6 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
     [AADCustomSecurityAttributeDefinition] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADCustomSecurityAttributeDefinition]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
 
         try
@@ -168,12 +161,6 @@ class AADCustomSecurityAttributeDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Custom Security Attribute Definition with Name {$($this.Name)} and AttributeSet {$($this.AttributeSet)}"
 
         Confirm-M365DSCDependencies

@@ -62,13 +62,6 @@ class TeamsTranslationRule : M365DSCResourceBase
 
     [TeamsTranslationRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsTranslationRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Translation Rule with Identity {$($this.Identity)}"
 
         try
@@ -116,12 +109,6 @@ class TeamsTranslationRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Translation Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

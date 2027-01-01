@@ -47,13 +47,6 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
 
     [TeamsSipDevicesConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsSipDevicesConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams SIP Devices Configuration'
 
         try
@@ -84,12 +77,6 @@ class TeamsSipDevicesConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams SIP Devices Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

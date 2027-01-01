@@ -136,13 +136,6 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource : M365DSCI
 
     [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration SCEP Certificate Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         try
@@ -225,12 +218,6 @@ class IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource : M365DSCI
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration SCEP Certificate Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -14,13 +14,6 @@ class <ResourceName> : <BaseClassName>
 
     [<ResourceName>] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [<ResourceName>]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
 <#IF HasEnsure#>
         Write-Verbose -Message "Getting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 <#ELSE#>
@@ -92,12 +85,6 @@ class <ResourceName> : <BaseClassName>
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
 <#IF HasEnsure#>
         Write-Verbose -Message "Setting configuration of the <ResourceDescription> with <PrimaryKey> {$($this.<PrimaryKey>)}"
 <#ELSE#>

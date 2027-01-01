@@ -78,13 +78,6 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
     [AADFeatureRolloutPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADFeatureRolloutPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Feature Rollout Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -173,12 +166,6 @@ class AADFeatureRolloutPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Feature Rollout Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -57,13 +57,6 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
     [AADOrganizationCertificateBasedAuthConfiguration] Get()
     {
         $Id = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADOrganizationCertificateBasedAuthConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Organization Certificate Based Auth Configuration with OrganizationId {$($this.OrganizationId)}"
 
         try
@@ -119,12 +112,6 @@ class AADOrganizationCertificateBasedAuthConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Organization Certificate Based Auth Configuration with OrganizationId {$($this.OrganizationId)}"
 
         Confirm-M365DSCDependencies

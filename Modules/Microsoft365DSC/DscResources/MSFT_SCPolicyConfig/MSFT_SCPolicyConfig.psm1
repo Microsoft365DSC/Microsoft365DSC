@@ -182,13 +182,6 @@ class SCPolicyConfig : M365DSCResourceBase
         $EvidenceStoreSettingsValue = $null
         $Name = $null
         $VPNSettingsValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCPolicyConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Purview Policy Config'
 
         try
@@ -480,12 +473,6 @@ class SCPolicyConfig : M365DSCResourceBase
     [void] Set()
     {
         $Name = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Purview Policy Config'
 
         $null = $this.Connect('SecurityComplianceCenter')

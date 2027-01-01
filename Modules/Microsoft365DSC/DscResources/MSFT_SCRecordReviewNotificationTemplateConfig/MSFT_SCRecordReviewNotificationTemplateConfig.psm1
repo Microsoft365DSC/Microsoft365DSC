@@ -60,13 +60,6 @@ class SCRecordReviewNotificationTemplateConfig : M365DSCResourceBase
 
     [SCRecordReviewNotificationTemplateConfig] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCRecordReviewNotificationTemplateConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Purview Record Review Notification Template Config'
 
         try
@@ -111,12 +104,6 @@ class SCRecordReviewNotificationTemplateConfig : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Purview Record Review Notification Template Config'
 
         $null = $this.Connect('SecurityComplianceCenter')

@@ -84,13 +84,6 @@ class SCComplianceSearchAction : M365DSCResourceBase
         $IncludeCreds = $null
         $ActionName = $null
         $enableDedupeValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCComplianceSearchAction]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
 
         try
@@ -198,12 +191,6 @@ class SCComplianceSearchAction : M365DSCResourceBase
     [void] Set()
     {
         $status = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Compliance Search Action with Action {$($this.Action)} and SearchName {$($this.SearchName)}"
 
         Confirm-M365DSCDependencies
@@ -306,11 +293,6 @@ class SCComplianceSearchAction : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         Confirm-M365DSCDependencies

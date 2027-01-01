@@ -69,13 +69,6 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
     [AzureBillingAccountsAssociatedTenant] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureBillingAccountsAssociatedTenant]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
 
         try
@@ -135,12 +128,6 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Billing Accounts Associated Tenant with AssociatedTenantId {$($this.AssociatedTenantId)}"
 
         Confirm-M365DSCDependencies
@@ -191,11 +178,6 @@ class AzureBillingAccountsAssociatedTenant : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

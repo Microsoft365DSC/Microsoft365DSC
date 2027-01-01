@@ -97,13 +97,6 @@ class AzurePolicyExemption : M365DSCResourceBase
 
     [AzurePolicyExemption] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzurePolicyExemption]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Policy Exemption with Name {$($this.Name)} and ScopeId {$($this.ScopeId)}"
 
         try
@@ -170,12 +163,6 @@ class AzurePolicyExemption : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Policy Exemption with Name {$($this.Name)} and ScopeId {$($this.ScopeId)}"
 
         Confirm-M365DSCDependencies

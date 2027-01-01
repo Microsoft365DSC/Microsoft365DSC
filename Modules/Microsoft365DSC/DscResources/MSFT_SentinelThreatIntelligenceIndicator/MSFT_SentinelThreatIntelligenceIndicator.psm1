@@ -113,13 +113,6 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
     [SentinelThreatIntelligenceIndicator] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SentinelThreatIntelligenceIndicator]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         try
@@ -212,12 +205,6 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Sentinel Threat Intelligence Indicator with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -311,11 +298,6 @@ class SentinelThreatIntelligenceIndicator : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

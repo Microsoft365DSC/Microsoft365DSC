@@ -76,13 +76,6 @@ class O365ExternalConnection : M365DSCResourceBase
     {
         $instance = $null
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365ExternalConnection]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
@@ -188,12 +181,6 @@ class O365ExternalConnection : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Microsoft 365 External Connection with Id {$($this.Id)} and Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

@@ -343,13 +343,6 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
     {
         $nullResult = $null
         $ApplicationSecret = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXODynamicDistributionGroup]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
         try
@@ -549,12 +542,6 @@ class EXODynamicDistributionGroup : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Dynamic Distribution Group with Identity {$($this.Identity)}"
 
         $null = $this.Connect('ExchangeOnline')

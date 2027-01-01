@@ -83,13 +83,6 @@ class SCAdaptiveScope : M365DSCResourceBase
 
     [SCAdaptiveScope] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCAdaptiveScope]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Adaptive Scope with Name {$($this.Name)}"
 
         try
@@ -184,12 +177,6 @@ class SCAdaptiveScope : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Adaptive Scope with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

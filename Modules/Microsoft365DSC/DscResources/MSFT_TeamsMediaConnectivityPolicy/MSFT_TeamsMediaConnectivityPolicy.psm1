@@ -53,13 +53,6 @@ class TeamsMediaConnectivityPolicy : M365DSCResourceBase
 
     [TeamsMediaConnectivityPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMediaConnectivityPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Media Connectivity Policy with Identity {$($this.Identity)}"
 
         try
@@ -107,12 +100,6 @@ class TeamsMediaConnectivityPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Media Connectivity Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

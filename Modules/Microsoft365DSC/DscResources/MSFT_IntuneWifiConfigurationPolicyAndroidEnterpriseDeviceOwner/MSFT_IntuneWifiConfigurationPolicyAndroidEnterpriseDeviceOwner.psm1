@@ -160,13 +160,6 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
 
     [IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -255,12 +248,6 @@ class IntuneWifiConfigurationPolicyAndroidEnterpriseDeviceOwner : M365DSCIntuneR
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Android Enterprise Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -155,13 +155,6 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
     [SCAutoSensitivityLabelPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCAutoSensitivityLabelPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         try
@@ -246,12 +239,6 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Auto Sensitivity Label Policy with Name {$($this.Name)}"
 
         #region Telemetry
@@ -367,11 +354,6 @@ class SCAutoSensitivityLabelPolicy : M365DSCResourceBase
     {
         # Declared up front: assigned conditionally below, which class methods reject.
         $dscContent = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         #region Telemetry

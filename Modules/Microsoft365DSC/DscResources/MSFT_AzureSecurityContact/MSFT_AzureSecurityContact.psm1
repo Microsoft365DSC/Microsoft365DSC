@@ -70,13 +70,6 @@ class AzureSecurityContact : M365DSCResourceBase
 
     [AzureSecurityContact] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureSecurityContact]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Security Contact with SubscriptionId {$($this.SubscriptionId)}"
 
         try
@@ -132,12 +125,6 @@ class AzureSecurityContact : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Security Contact with SubscriptionId {$($this.SubscriptionId)}"
 
         Confirm-M365DSCDependencies
