@@ -1318,6 +1318,7 @@ function Get-M365DSCExportCollectionConsumerMap
             'IntuneDeviceCompliancePolicyiOs'
         )
         deviceEnrollmentConfigurations = @(
+            'IntuneDeviceCoManagementAuthority',
             'IntuneDeviceEnrollmentLimitRestriction',
             'IntuneDeviceEnrollmentPlatformRestriction',
             'IntuneDeviceEnrollmentStatusPageWindows10',

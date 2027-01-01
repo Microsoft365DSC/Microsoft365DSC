@@ -405,6 +405,7 @@
     'IntuneDeviceAndAppManagementAssignmentFilter',
     'IntuneDeviceCategory',
     'IntuneDeviceCleanupRule',
+    'IntuneDeviceCoManagementAuthority',
     'IntuneDeviceComplianceNotificationMessageTemplate',
     'IntuneDeviceCompliancePolicyAndroidDeviceOwner',
     'IntuneDeviceCompliancePolicyAndroidOpenSourceProject',
