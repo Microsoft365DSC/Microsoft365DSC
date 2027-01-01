@@ -1744,8 +1744,8 @@
     }
     SCRetentionComplianceRule = @{
         Get      = 'Policy'
-        Create   = @('Comment', 'ContentMatchQuery', 'ExcludedItemClasses', 'ExpirationDateOption', 'Name', 'RetentionComplianceAction', 'RetentionDuration', 'RetentionDurationDisplayHint')
-        Update   = @('Comment', 'ContentMatchQuery', 'ExcludedItemClasses', 'ExpirationDateOption', 'Name', 'Policy', 'PublishComplianceTag', 'RetentionComplianceAction', 'RetentionDuration', 'RetentionDurationDisplayHint')
+        Create   = @('ApplyComplianceTag', 'Comment', 'ContentMatchQuery', 'ExcludedItemClasses', 'ExpirationDateOption', 'Name', 'RetentionComplianceAction', 'RetentionDuration', 'RetentionDurationDisplayHint')
+        Update   = @('ApplyComplianceTag', 'Comment', 'ContentMatchQuery', 'ExcludedItemClasses', 'ExpirationDateOption', 'Name', 'Policy', 'PublishComplianceTag', 'RetentionComplianceAction', 'RetentionDuration', 'RetentionDurationDisplayHint')
         SetError = '*'
         Export   = @('Comment', 'ContentMatchQuery', 'ExcludedItemClasses', 'Policy', 'RetentionComplianceAction', 'RetentionDuration', 'RetentionDurationDisplayHint')
     }

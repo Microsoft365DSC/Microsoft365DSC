@@ -663,6 +663,8 @@
 * SCCaseHoldPolicy
   * Fixed an issue where locations missing in the configuration were removed from the
     policy. Use an empty list to remove them.
+* SCComplianceTag
+  * Added properties `AutoApprovalPeriod` and `ComplianceTagForNextStage`.
 * SCDeviceConditionalAccessRule
   * Fixed an issue where the groups in `TargetGroups` were not found.
 * SCDLPCompliancePolicy
@@ -753,6 +755,8 @@
   * Fixed an issue where a Teams policy without `Enabled` or `RestrictiveRetention`
     failed with a conversion error.
   * Updated the descriptions of `TeamsChannelLocation` and `TeamsChatLocation`.
+* SCRetentionComplianceRule
+  * Added properties `ApplyComplianceTag` and `ContentContainsSensitiveInformation`.
 * SCRoleGroup
   * Changed the LCM runs to reuse the list of role groups for up to one minute.
 * SCRoleGroupMember

@@ -100,11 +100,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Rule already exists' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Name              = 'TestRule'
-                    Comment           = 'This is a test Rule'
-                    RetentionAction   = 'Keep'
-                    RetentionDuration = '1025'
-                    FilePlanProperty  = ([MSFT_SCFilePlanProperty] @{
+                    Name                      = 'TestRule'
+                    Comment                   = 'This is a test Rule'
+                    RetentionAction           = 'Keep'
+                    RetentionDuration         = '1025'
+                    FilePlanProperty          = ([MSFT_SCFilePlanProperty] @{
                             FilePlanPropertyDepartment  = 'DemoDept'
                             FilePlanPropertyCitation    = 'DemoCit'
                             FilePlanPropertyReferenceId = 'DemoRef'
@@ -112,27 +112,31 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             FilePlanPropertyCategory    = 'DemoCat'
                             FilePlanPropertySubcategory = 'DemoSub'
                         })
-                    Credential        = $Credential
-                    RetentionType     = 'ModificationAgeInDays'
-                    EventType         = 'Employee departure'
-                    Ensure            = 'Present'
+                    Credential                = $Credential
+                    RetentionType             = 'ModificationAgeInDays'
+                    EventType                 = 'Employee departure'
+                    AutoApprovalPeriod        = 14
+                    ComplianceTagForNextStage = 'Archive, Internal'
+                    Ensure                    = 'Present'
                 }
 
                 Mock -CommandName Get-ComplianceTag -MockWith {
                     return @{
-                        Name              = 'TestRule'
-                        Comment           = 'This is a test Rule'
-                        RetentionAction   = 'Keep'
-                        RetentionDuration = '1025'
-                        FilePlanMetadata  = '{"Settings":[
+                        Name                      = 'TestRule'
+                        Comment                   = 'This is a test Rule'
+                        RetentionAction           = 'Keep'
+                        RetentionDuration         = '1025'
+                        FilePlanMetadata          = '{"Settings":[
                             {"Key":"FilePlanPropertyDepartment","Value":"DemoDept"},
                             {"Key":"FilePlanPropertyCitation","Value":"DemoCit"},
                             {"Key":"FilePlanPropertyReferenceId","Value":"DemoRef"},
                             {"Key":"FilePlanPropertyAuthority","Value":"DemoAuth"},
                             {"Key":"FilePlanPropertyCategory","Value":"DemoCat"},
                             {"Key":"FilePlanPropertySubcategory","Value":"DemoSub"}]}'
-                        RetentionType     = 'ModificationAgeInDays'
-                        EventTypeId       = '22222222-2222-2222-2222-222222222222'
+                        RetentionType             = 'ModificationAgeInDays'
+                        EventTypeId               = '22222222-2222-2222-2222-222222222222'
+                        AutoApprovalPeriod        = 14
+                        ComplianceTagForNextStage = '33333333-3333-3333-3333-333333333333,Archive, Internal'
                     }
                 }
 
@@ -155,6 +159,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = (New-M365DSCResourceInstance -ResourceName 'SCComplianceTag' -Property $testParams).Get().ToHashtable()
                 $result.Ensure | Should -Be 'Present'
                 $result.EventType | Should -Be 'Employee departure'
+                $result.AutoApprovalPeriod | Should -Be 14
+                $result.ComplianceTagForNextStage | Should -Be 'Archive, Internal'
                 Should -Invoke -CommandName Get-ComplianceRetentionEventType -ParameterFilter {
                     $Identity -eq '22222222-2222-2222-2222-222222222222'
                 }

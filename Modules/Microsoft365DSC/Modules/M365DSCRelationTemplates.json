@@ -1574,6 +1574,11 @@
     "SCRetentionComplianceRuleRelations": {
       "relations": [
         {
+          "property": "ApplyComplianceTag",
+          "targetResource": "SCComplianceTag",
+          "targetKeyProperty": "Name"
+        },
+        {
           "property": "Policy",
           "targetResource": "SCRetentionCompliancePolicy",
           "targetKeyProperty": "Name"
@@ -1645,6 +1650,11 @@
     },
     "SCComplianceTagRelations": {
       "relations": [
+        {
+          "property": "ComplianceTagForNextStage",
+          "targetResource": "SCComplianceTag",
+          "targetKeyProperty": "Name"
+        },
         {
           "property": "EventType",
           "targetResource": "SCRetentionEventType",

@@ -10,7 +10,18 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "FlowId",
+      "reason": "Deferred",
+      "note": "The feature is in preview and not available in all organizations."
+    },
+    {
+      "name": "IsRecordUnlockedAsDefault",
+      "reason": "NotConfigurable",
+      "note": "The value can only be set when the label is created."
+    }
+  ],
   "description": "This resource configures a Compliance Tag in Purview.",
   "roles": {
     "read": [

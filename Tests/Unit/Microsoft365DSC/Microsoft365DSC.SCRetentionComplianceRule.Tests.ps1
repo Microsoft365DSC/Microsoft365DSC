@@ -320,6 +320,130 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name "The rule applies a retention label and doesn't exist" -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Ensure                              = 'Present'
+                    Credential                          = $Credential
+                    Name                                = 'ctaptr-00000000-0000-0000-0000-000000000000'
+                    Policy                              = 'TestPolicy'
+                    ApplyComplianceTag                  = 'TestLabel'
+                    ContentContainsSensitiveInformation = @(
+                        ([MSFT_SCDLPSensitiveInformation] @{
+                            name     = 'Credit Card Number'
+                            mincount = '2'
+                        })
+                    )
+                }
+
+                Mock -CommandName Get-ComplianceTag -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-RetentionComplianceRule -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-RetentionCompliancePolicy -MockWith {
+                    return @{
+                        Name = 'TestPolicy'
+                    }
+                }
+            }
+
+            It 'Should return false from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should create the rule without a name from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Set()
+                Should -Invoke -CommandName 'New-RetentionComplianceRule' -Exactly 1 -ParameterFilter {
+                    $ApplyComplianceTag -eq 'TestLabel' -and [System.String]::IsNullOrEmpty($Name) -and
+                    $ContentContainsSensitiveInformation[0].name -eq 'Credit Card Number' -and
+                    $ContentContainsSensitiveInformation[0].mincount -eq '2' -and
+                    $ContentContainsSensitiveInformation[0].Keys.Count -eq 2
+                }
+            }
+        }
+
+        Context -Name 'The rule applies a retention label under a different name' -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Ensure                              = 'Present'
+                    Credential                          = $Credential
+                    Name                                = 'ctaptr-00000000-0000-0000-0000-000000000000'
+                    Policy                              = 'TestPolicy'
+                    ApplyComplianceTag                  = 'TestLabel'
+                    ContentContainsSensitiveInformation = @(
+                        ([MSFT_SCDLPSensitiveInformation] @{
+                            name     = 'Credit Card Number'
+                            mincount = '2'
+                        })
+                    )
+                }
+
+                Mock -CommandName Get-ComplianceTag -MockWith {
+                    return @{
+                        Name = 'TestLabel'
+                        Guid = '22222222-2222-2222-2222-222222222222'
+                    }
+                }
+
+                Mock -CommandName Get-RetentionComplianceRule -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Get-RetentionComplianceRule -ParameterFilter { $Policy -eq 'TestPolicy' -or $Identity -eq 'ctaptr-11111111-1111-1111-1111-111111111111' } -MockWith {
+                    return @{
+                        Name                                = 'ctaptr-11111111-1111-1111-1111-111111111111'
+                        Policy                              = 'TestPolicy'
+                        ApplyComplianceTag                  = '22222222-2222-2222-2222-222222222222'
+                        ContentContainsSensitiveInformation = @(
+                            @{
+                                name            = 'Credit Card Number'
+                                mincount        = '2'
+                                maxcount        = '-1'
+                                confidencelevel = 'High'
+                                rulePackId      = '00000000-0000-0000-0000-000000000000'
+                            }
+                        )
+                    }
+                }
+
+                Mock -CommandName Get-RetentionCompliancePolicy -MockWith {
+                    return @{
+                        Name = 'TestPolicy'
+                    }
+                }
+
+                Mock -CommandName Set-RetentionComplianceRule -MockWith {
+                }
+            }
+
+            It 'Should return Present with the label name from the Get method' {
+                $result = (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Get().ToHashtable()
+                $result.Ensure | Should -Be 'Present'
+                $result.ApplyComplianceTag | Should -Be 'TestLabel'
+                $result.ContentContainsSensitiveInformation[0].name | Should -Be 'Credit Card Number'
+            }
+
+            It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should return false from the Test method for a different count' {
+                $testParams.ContentContainsSensitiveInformation[0].mincount = '5'
+                (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Test() | Should -Be $false
+            }
+
+            It 'Should update the existing rule from the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SCRetentionComplianceRule' -Property $testParams).Set()
+                Should -Invoke -CommandName 'Set-RetentionComplianceRule' -Exactly 1 -ParameterFilter {
+                    $Identity -eq 'ctaptr-11111111-1111-1111-1111-111111111111' -and $ApplyComplianceTag -eq 'TestLabel'
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

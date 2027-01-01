@@ -52,6 +52,14 @@ class SCRetentionComplianceRule : M365DSCResourceBase
     [System.String] $PublishComplianceTag
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyComplianceTag parameter specifies the label that''s applied to email messages or documents by the rule (which affects how long the content is retained). A valid value for this parameter is the name of an existing label. You can''t use this parameter with the PublishComplianceTag parameter. You can''t use this parameter for Teams retention rules. The service generates the name of such a rule.')]
+    [System.String] $ApplyComplianceTag
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ContentContainsSensitiveInformation parameter specifies a condition for the rule that''s based on a sensitive information type match in content. The rule is applied to content that contains the specified sensitive information type. You can use this parameter with the ApplyComplianceTag parameter. You can''t use this parameter for Teams retention rules.')]
+    [MSFT_SCDLPSensitiveInformation[]] $ContentContainsSensitiveInformation
+
+    [DscProperty()]
     [System.ComponentModel.Description('Credentials of the account to authenticate with.')]
     [System.Management.Automation.PSCredential] $Credential
 
@@ -115,6 +123,13 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                         Where-Object -FilterScript { $_.Mode -ne 'PendingDeletion' -and ($_.PublishComplianceTag -split ',', 2)[-1] -eq $this.PublishComplianceTag } |
                             Select-Object -First 1
                 }
+                elseif (($null -eq $RuleObject -or $RuleObject.Mode -eq 'PendingDeletion') -and -not [System.String]::IsNullOrEmpty($this.ApplyComplianceTag))
+                {
+                    $applyTag = Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceTag -Identity $this.ApplyComplianceTag -ErrorAction Stop } -SuppressNotFoundError
+                    $RuleObject = Invoke-M365DSCCommand -ScriptBlock { Get-RetentionComplianceRule -Policy $this.Policy -ErrorAction Stop } -SuppressNotFoundError |
+                        Where-Object -FilterScript { $null -ne $applyTag -and $_.Mode -ne 'PendingDeletion' -and $_.ApplyComplianceTag -eq "$($applyTag.Guid)" } |
+                            Select-Object -First 1
+                }
 
                 if ($null -eq $RuleObject -or $RuleObject.Mode -eq 'PendingDeletion')
                 {
@@ -134,6 +149,11 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             {
                 $PublishComplianceTagValue = ($RuleObject.PublishComplianceTag -split ',', 2)[-1]
             }
+            $ApplyComplianceTagValue = $null
+            if (-not [System.String]::IsNullOrEmpty($RuleObject.ApplyComplianceTag))
+            {
+                $ApplyComplianceTagValue = (Invoke-M365DSCCommand -ScriptBlock { Get-ComplianceTag -Identity $RuleObject.ApplyComplianceTag -ErrorAction Stop }).Name
+            }
             $RetentionComplianceActionValue = $null
             if (-not [System.String]::IsNullOrEmpty($ruleObject.RetentionComplianceAction))
             {
@@ -148,12 +168,14 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                 RetentionDurationDisplayHint = $RuleObject.RetentionDurationDisplayHint
                 ExpirationDateOption         = $RuleObject.ExpirationDateOption
                 PublishComplianceTag         = $PublishComplianceTagValue
+                ApplyComplianceTag           = $ApplyComplianceTagValue
                 Ensure                       = 'Present'
             }
             if (-not $associatedPolicy.TeamsPolicy)
             {
                 $result.Add('ExcludedItemClasses', $RuleObject.ExcludedItemClasses)
                 $result.Add('ContentMatchQuery', $RuleObject.ContentMatchQuery)
+                $result.Add('ContentContainsSensitiveInformation', (ConvertTo-M365DSCContainsSensitiveInformation -SensitiveInformation $RuleObject.ContentContainsSensitiveInformation).SensitiveInformation)
             }
 
             return $this.AsResult($result)
@@ -195,6 +217,10 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         {
             Write-Verbose -Message "Creating the Purview Retention Compliance Rule with Name {$($this.Name)}"
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
+            if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
+            {
+                $CreationParams.ContentContainsSensitiveInformation = @(Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.ContentContainsSensitiveInformation)
+            }
 
             Write-Verbose -Message 'Checking to see if the policy is a Teams based one.'
             $RuleObject = Get-RetentionComplianceRule -Identity $this.Name `
@@ -207,6 +233,10 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                     Policy               = $this.Policy
                     PublishComplianceTag = $this.PublishComplianceTag
                 }
+            }
+            elseif (-not [System.String]::IsNullOrEmpty($this.ApplyComplianceTag))
+            {
+                $CreationParams.Remove('Name')
             }
             elseif ($AssociatedPolicy.TeamsPolicy)
             {
@@ -243,15 +273,19 @@ class SCRetentionComplianceRule : M365DSCResourceBase
 
             $CreationParams = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
             $CreationParams.Remove('Name')
-            $CreationParams.Add('Identity', $this.Name)
+            $CreationParams.Add('Identity', $CurrentRule.Name)
             $CreationParams.Remove('Policy')
+            if ($CreationParams.ContainsKey('ContentContainsSensitiveInformation'))
+            {
+                $CreationParams.ContentContainsSensitiveInformation = @(Convert-M365DSCDRGComplexTypeToHashtable -ComplexObject $this.ContentContainsSensitiveInformation)
+            }
             if ([System.String]::IsNullOrEmpty($this.ContentMatchQuery))
             {
                 $CreationParams.Remove('ContentMatchQuery') | Out-Null
             }
 
             Write-Verbose -Message 'Checking to see if the policy is a Teams based one.'
-            $RuleObject = Get-RetentionComplianceRule -Identity $this.Name `
+            $RuleObject = Get-RetentionComplianceRule -Identity $CurrentRule.Name `
                 -ErrorAction SilentlyContinue
             $AssociatedPolicy = Get-RetentionCompliancePolicy $RuleObject.Policy
 
@@ -301,6 +335,7 @@ class SCRetentionComplianceRule : M365DSCResourceBase
         return @{
             CompareRules = @(
                 @{ Type = 'RemoveWhen'; Properties = @('Name'); When = @{ Property = 'PublishComplianceTag'; NotNullOrEmpty = $true } }
+                @{ Type = 'RemoveWhen'; Properties = @('Name'); When = @{ Property = 'ApplyComplianceTag'; NotNullOrEmpty = $true } }
             )
         }
     }
@@ -362,12 +397,25 @@ class SCRetentionComplianceRule : M365DSCResourceBase
                                 $Results.Remove($property) | Out-Null
                             }
                         }
+                        if ([System.String]::IsNullOrEmpty($Results.ApplyComplianceTag))
+                        {
+                            $Results.Remove('ApplyComplianceTag') | Out-Null
+                        }
+                        else
+                        {
+                            foreach ($property in @('Comment', 'ExcludedItemClasses', 'RetentionDuration', 'RetentionDurationDisplayHint'))
+                            {
+                                $Results.Remove($property) | Out-Null
+                            }
+                        }
                     }
+                    $complexProperties = $this.ConvertComplexProperties($Results, @('ContentContainsSensitiveInformation'))
                     $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `
                         -ConnectionMode $ConnectionMode `
                         -ModulePath $this.GetModulePath() `
                         -Results $Results `
                         -Credential $this.Credential `
+                        -NoEscape $complexProperties `
                         -RawResults $this.RawExportResults
                     [void]$dscContent.Append($currentDSCBlock)
                     Save-M365DSCPartialExport -Content $currentDSCBlock `
@@ -386,4 +434,35 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             throw
         }
     }
+}
+
+class MSFT_SCDLPSensitiveInformation
+{
+    [DscProperty(Mandatory)]
+    [System.ComponentModel.Description('Name of the Sensitive Information Content')]
+    [System.String] $name
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Id of the Sensitive Information Content')]
+    [System.String] $id
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Maximum Confidence level value for the Sensitive Information')]
+    [System.String] $maxconfidence
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Minimum Confidence level value for the Sensitive Information')]
+    [System.String] $minconfidence
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Type of Classifier value for the Sensitive Information')]
+    [System.String] $classifiertype
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Minimum Count value for the Sensitive Information')]
+    [System.String] $mincount
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Maximum Count value for the Sensitive Information')]
+    [System.String] $maxcount
 }
