@@ -8,8 +8,12 @@ class SPOApp : M365DSCResourceBase
     [System.String] $Identity
 
     [DscProperty(Key)]
-    [System.ComponentModel.Description('The path the the app package on disk.')]
+    [System.ComponentModel.Description('The path to the app package on disk. Use an empty string for an app from the SharePoint Store.')]
     [System.String] $Path
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The asset id of the app in the SharePoint Store, such as WA200004850. If specified, the app is installed from the SharePoint Store.')]
+    [System.String] $StoreAssetId
 
     [DscProperty()]
     [System.ComponentModel.Description('This will deploy/trust an app into the app catalog.')]
@@ -98,13 +102,22 @@ class SPOApp : M365DSCResourceBase
                 return $this.AsResult($nullReturn)
             }
 
+            $storeAssetIdValue = $null
+            $catalogApp = Invoke-PnPSPRestMethod -Url "/_api/web/tenantappcatalog/AvailableApps/GetById('$($app.Id)')" -ErrorAction Stop
+            if (-not [System.String]::IsNullOrEmpty($catalogApp.StoreAssetId))
+            {
+                $storeAssetIdValue = $catalogApp.StoreAssetId
+            }
+
             Write-Verbose -Message "Found the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
+
             $result = @{
-                Identity  = $app.Title
-                Path      = $this.Path
-                Publish   = $app.Deployed
-                Overwrite = $this.Overwrite
-                Ensure    = 'Present'
+                Identity     = $app.Title
+                Path         = $this.Path
+                StoreAssetId = $storeAssetIdValue
+                Publish      = $app.Deployed
+                Overwrite    = $this.Overwrite
+                Ensure       = 'Present'
             }
 
             return $this.AsResult($result)
@@ -140,7 +153,31 @@ class SPOApp : M365DSCResourceBase
         elseif ($this.Ensure -eq 'Present')
         {
             Write-Verbose -Message "Adding app instance $($this.Identity)"
-            Add-PnPApp -Path $this.Path -Overwrite:$true -Force
+            if (-not [System.String]::IsNullOrEmpty($this.StoreAssetId))
+            {
+                $tenantAppCatalogUrl = Get-PnPTenantAppCatalogUrl -ErrorAction Stop
+                $storeAppParameters = "storeAssetId='$($this.StoreAssetId)',overwrite=true,cmu='en-US',skipFeatureDeployment=false"
+                try
+                {
+                    # The service requires a request body.
+                    $null = Invoke-PnPSPRestMethod -Method Post `
+                        -Url "$tenantAppCatalogUrl/_api/web/tenantappcatalog/AddAndDeployStoreAppById($storeAppParameters)" `
+                        -Content @{} `
+                        -ErrorAction Stop
+                }
+                catch
+                {
+                    throw "Could not add the SharePoint Online App with Identity {$($this.Identity)} and StoreAssetId {$($this.StoreAssetId)} from the SharePoint Store: $($_.Exception.Message)"
+                }
+            }
+            elseif (-not [System.String]::IsNullOrEmpty($this.Path))
+            {
+                Add-PnPApp -Path $this.Path -Overwrite:$true -Force
+            }
+            else
+            {
+                throw "Could not add the SharePoint Online App with Identity {$($this.Identity)}. Specify Path for an app package or StoreAssetId for an app from the SharePoint Store."
+            }
         }
         elseif ($this.Ensure -eq 'Absent' -and $currentApp.Ensure -eq 'Present')
         {

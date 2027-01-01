@@ -36,6 +36,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return 'https://contoso-admin.sharepoint.com'
             }
 
+            Mock -CommandName Invoke-PnPSPRestMethod -MockWith {
+                return @{
+                    StoreAssetId = ''
+                }
+            }
+
             # Mock Write-M365DSCHost to hide output during the tests
             Mock -CommandName Write-M365DSCHost -MockWith {
             }
@@ -74,13 +80,52 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name "When the app from the SharePoint Store doesn't already exist in the catalog" -Fixture {
+            BeforeAll {
+                $testParams = @{
+                    Identity     = 'MyStoreApp'
+                    Path         = ''
+                    StoreAssetId = 'WA200001111'
+                    Credential   = $Credential
+                    Ensure       = 'Present'
+                }
+
+                Mock -CommandName Get-PnPApp -MockWith {
+                    return $null
+                }
+
+                Mock -CommandName Add-PnPApp -MockWith {
+                }
+            }
+
+            It 'Should install the app from the SharePoint Store in the Set method' {
+                (New-M365DSCResourceInstance -ResourceName 'SPOApp' -Property $testParams).Set()
+                Should -Invoke -CommandName Invoke-PnPSPRestMethod -Exactly 1 -ParameterFilter {
+                    $Method -eq 'Post' -and $Url -like "https://contoso-admin.sharepoint.com/_api/web/tenantappcatalog/AddAndDeployStoreAppById(storeAssetId='WA200001111',*"
+                }
+                Should -Invoke -CommandName Add-PnPApp -Exactly 0
+            }
+
+            It 'Should throw in the Set method without StoreAssetId and Path' {
+                $testParams.Remove('StoreAssetId')
+                { (New-M365DSCResourceInstance -ResourceName 'SPOApp' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*Specify Path*'
+            }
+        }
+
         Context -Name 'The app already exists and it should' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Identity   = 'MyTestApp'
-                    Path       = 'C:\Test\MyTestApp.sppkg'
-                    Credential = $Credential
-                    Ensure     = 'Present'
+                    Identity     = 'MyTestApp'
+                    Path         = 'C:\Test\MyTestApp.sppkg'
+                    StoreAssetId = 'WA200001111'
+                    Credential   = $Credential
+                    Ensure       = 'Present'
+                }
+
+                Mock -CommandName Invoke-PnPSPRestMethod -MockWith {
+                    return @{
+                        StoreAssetId = 'WA200001111'
+                    }
                 }
 
                 Mock -CommandName Get-PnPApp -MockWith {
@@ -169,8 +214,20 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         $title = 'Test App'
                     }
                     return @{
+                        Id       = $title.ToLower().Replace(' ', '-') + '-id'
                         Title    = $title
                         Deployed = $true
+                    }
+                }
+
+                Mock -CommandName Invoke-PnPSPRestMethod -MockWith {
+                    $storeAssetId = ''
+                    if ($PesterBoundParameters.Url -like '*store-app-id*')
+                    {
+                        $storeAssetId = 'WA200001111'
+                    }
+                    return @{
+                        StoreAssetId = $storeAssetId
                     }
                 }
 
@@ -197,6 +254,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Match 'Store App'
                 $result | Should -Match 'Path\s*=\s*""'
+                ([regex]::Matches($result, 'StoreAssetId\s*=\s*"WA200001111"')).Count | Should -Be 1
                 Should -Invoke -CommandName Get-PnPFile -Times 2 -Exactly
             }
 

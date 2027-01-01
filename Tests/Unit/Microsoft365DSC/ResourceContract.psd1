@@ -80,6 +80,7 @@
         Value   = @{ SensitiveTypeIds = '7c1d2f7e-0000-4000-8000-000000000007'; ExcludedSensitiveTypeIds = '7c1d2f7e-0000-4000-8000-000000000008'; PolicyRBACScopes = '7c1d2f7e-0000-4000-8000-000000000007' }
     }
     SCRetentionComplianceRule = @{ Value = @{ ApplyComplianceTag = 'ContractName' } }
+    SPOApp = @{ Skip = 'StoreAssetId' }
     TeamsOnlineVoicemailPolicy = @{ Skip = 'MaximumRecordingLength' }
     TeamsVoiceRoute = @{ Service = @{ Usage = 'ContractOnlinePstnUsages'; Identity = 'ContractOnlinePstnGatewayList' }; Value = @{ Identity = 'ContractOnlinePstnGatewayList' }; Always = 'Get-CsOnlinePstnUsage', 'Get-CsOnlinePSTNGateway' }
     TeamsVoiceRoutingPolicy = @{ Service = @{ Usage = 'ContractOnlinePstnUsages' }; Always = 'Get-CsOnlinePstnUsage' }
