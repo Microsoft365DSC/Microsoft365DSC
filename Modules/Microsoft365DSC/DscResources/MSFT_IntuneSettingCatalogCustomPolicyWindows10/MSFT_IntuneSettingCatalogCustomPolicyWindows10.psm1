@@ -1,7 +1,7 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
 
 [DscResource()]
-class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
+class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneSettingCatalogResourceBase
 {
     [DscProperty()]
     [System.ComponentModel.Description('Policy description')]
@@ -93,124 +93,9 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
             return $remote
         }
 
-        Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)} and Name {$($this.Name)}"
+        Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
-        try
-        {
-            if (-not $this.ExportedInstance -or $this.ExportedInstance.Id -ne $this.Id)
-            {
-                $null = $this.Connect('MicrosoftGraph')
-
-                #Ensure the proper dependencies are installed in the current environment.
-                Confirm-M365DSCDependencies
-
-                #region Telemetry
-                $this.AddTelemetry('Get')
-                #endregion
-
-                $nullResult = $this.GetBoundParameters()
-                $nullResult.Ensure = 'Absent'
-
-                #region resource generator code
-                if (-not [string]::IsNullOrEmpty($this.Id))
-                {
-                    $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $this.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
-                }
-
-                if ($null -eq $getValue)
-                {
-                    Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($this.Id)}"
-
-                    if (-not [string]::IsNullOrEmpty($this.Name))
-                    {
-                        $templateFamily = 'none'
-                        if (-not [string]::IsNullOrEmpty($this.TemplateReference.TemplateFamily))
-                        {
-                            $templateFamily = $this.TemplateReference.TemplateFamily
-                        }
-
-                        [array]$getValue = Get-MgBetaDeviceManagementConfigurationPolicy `
-                            -All `
-                            -Filter "Name eq '$($this.Name -replace "'", "''")' and Platforms eq 'windows10' and Technologies eq 'mdm' and TemplateReference/TemplateFamily eq '$templateFamily'" `
-                            -ErrorAction SilentlyContinue
-
-                        if ($getValue.Count -gt 1)
-                        {
-                            throw "Error: The displayName {$($this.Name)} is not unique in the tenant`r`nEnsure the display Name is unique for this type of resource."
-                        }
-
-                        if (-not [string]::IsNullOrEmpty($getValue.Id))
-                        {
-                            $getValue = Get-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $getValue.Id -ExpandProperty 'settings' -ErrorAction SilentlyContinue
-                        }
-                    }
-                }
-                #endregion
-                if ([string]::IsNullOrEmpty($getValue.Id))
-                {
-                    Write-Verbose -Message "Could not find the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
-                    return $this.AsResult($nullResult)
-                }
-            }
-            else
-            {
-                $getValue = $this.ExportedInstance
-            }
-            $resolvedId = $getValue.Id
-            Write-Verbose -Message "Found the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($resolvedId)} and Name {$($this.Name)}"
-
-            $complexSettings = @()
-            foreach ($currentSettings in $getValue.settings)
-            {
-                $complexSettingInstance = [hashtable]@{}
-                if (-not([string]::IsNullOrEmpty($currentSettings.SettingInstance.'@odata.type')))
-                {
-                    $complexSettingInstance['odataType'] = $currentSettings.SettingInstance.'@odata.type'
-                }
-                if (-not([string]::IsNullOrEmpty($currentSettings.SettingInstance.settingDefinitionId)))
-                {
-                    $complexSettingInstance['SettingDefinitionId'] = $currentSettings.settingInstance.settingDefinitionId
-                }
-                if (-not([string]::IsNullOrEmpty($currentSettings.settingInstance.SettingInstanceTemplateReference.SettingInstanceTemplateId)))
-                {
-                    $complexSettingInstance['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
-                        'SettingInstanceTemplateId' = "$($currentSettings.settingInstance.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
-                    }
-                }
-                $valueName = $currentSettings.settingInstance.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
-                $rawValue = $currentSettings.settingInstance.$valueName
-                $complexValue = $this.GetSettingValue($rawValue, $currentSettings.settingInstance.'@odata.type')
-                $complexSettingInstance[$valueName] = $complexValue
-                $complexSettings += [MSFT_MicrosoftGraphDeviceManagementConfigurationSetting] @{
-                    'SettingInstance' = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $complexSettingInstance
-                }
-            }
-
-            $results = @{
-                #region resource generator code
-                Description     = $getValue.Description
-                Name            = $getValue.Name
-                Platforms       = $getValue.Platforms
-                RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
-                Technologies    = $getValue.Technologies
-                Settings        = $complexSettings
-                Id              = $getValue.Id
-                Ensure          = 'Present'
-                #endregion
-            }
-            $assignmentResult = Get-M365DSCIntuneAssignments -ScriptBlock {
-                Get-MgBetaDeviceManagementConfigurationPolicyAssignment -DeviceManagementConfigurationPolicyId $resolvedId
-            }
-            $results.Add('Assignments', $assignmentResult)
-
-            return $this.AsResult($results)
-        }
-        catch
-        {
-            $this.LogError($_, 'Error retrieving data:')
-
-            throw
-        }
+        return $this.GetPolicy()
     }
 
     [void] Set()
@@ -221,85 +106,19 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
             return
         }
 
-        Write-Verbose -Message "Setting configuration of the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
+        Write-Verbose -Message "Setting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
-        Confirm-M365DSCDependencies
-
-        $this.AddTelemetry('Set')
-
-        $currentInstance = $this.Get().ToHashtable()
-        $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-        $keysToRename = @{
-            'odataType'   = '@odata.type'
-            'StringValue' = 'value'
-            'IntValue'    = 'value'
-        }
-        $boundParameters = Rename-M365DSCCimInstanceParameter -Properties $boundParameters -KeyMapping $keysToRename
-        if ($boundParameters.ContainsKey('RoleScopeTagIds'))
+        #TODO: Remove during the next breaking change
+        if ($this.Ensure -eq 'Present')
         {
-            $boundParameters.RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $this.RoleScopeTagIds
+            $definitionIds = @([IntuneSettingCatalogCustomPolicyWindows10]::GetTextDefinitionIdsWithIntValue($this.Settings.SettingInstance) | Select-Object -Unique)
+            if ($definitionIds.Count -gt 0)
+            {
+                throw "The policy {$($this.Name)} contains IntValue for settings that expect a text. Use StringValue for {$($definitionIds -join ', ')}."
+            }
         }
 
-        if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
-        {
-            Write-Verbose -Message "Creating the Intune Setting Catalog Custom Policy for Windows 10 with Name {$($this.Name)}"
-            $boundParameters.Remove('Assignments') | Out-Null
-
-            $createParameters = ([Hashtable]$boundParameters).Clone()
-            $createParameters.Remove('Id') | Out-Null
-
-            #region resource generator code
-            $createParameters.Add('@odata.type', '#microsoft.graph.DeviceManagementConfigurationPolicy')
-            $policy = New-MgBetaDeviceManagementConfigurationPolicy -BodyParameter $createParameters
-            $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
-
-            if ($policy.Id)
-            {
-                Update-DeviceConfigurationPolicyAssignment -DeviceConfigurationPolicyId $policy.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/configurationPolicies'
-            }
-            #endregion
-        }
-        elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
-        {
-            Write-Verbose -Message "Updating the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
-            $boundParameters.Remove('Assignments') | Out-Null
-
-            $updateParameters = ([Hashtable]$boundParameters).Clone()
-            $updateParameters.Remove('Id') | Out-Null
-            $updateParameters.Remove('TemplateReference') | Out-Null
-            if (-not [string]::IsNullOrEmpty($this.TemplateReference.TemplateId))
-            {
-                $updateParameters.Add('TemplateReferenceId', $this.TemplateReference.TemplateId)
-            }
-            if (-not $updateParameters.ContainsKey('RoleScopeTagIds'))
-            {
-                $updateParameters.Add('RoleScopeTagIds', (Resolve-M365DSCIntuneRoleScopeTagIds -RoleScopeTagIds $currentInstance.RoleScopeTagIds))
-            }
-
-            #region resource generator code
-            Update-IntuneDeviceConfigurationPolicy `
-                -DeviceConfigurationPolicyId $currentInstance.Id `
-                @updateParameters
-
-            if ($this.GetBoundParameters().ContainsKey('Assignments'))
-            {
-                $assignmentsHash = ConvertTo-IntunePolicyAssignment -IncludeDeviceFilter:$true -Assignments $this.Assignments
-                Update-DeviceConfigurationPolicyAssignment `
-                    -DeviceConfigurationPolicyId $currentInstance.Id `
-                    -Targets $assignmentsHash `
-                    -Repository 'deviceManagement/configurationPolicies'
-            }
-            #endregion
-        }
-        elseif ($this.Ensure -eq 'Absent' -and $currentInstance.Ensure -eq 'Present')
-        {
-            Write-Verbose -Message "Removing the Intune Setting Catalog Custom Policy for Windows 10 with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
-            #region resource generator code
-            Remove-MgBetaDeviceManagementConfigurationPolicy -DeviceManagementConfigurationPolicyId $currentInstance.Id
-            #endregion
-        }
+        $this.SetPolicy()
     }
 
     [bool] Test()
@@ -311,162 +130,134 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneResourceBase
     {
         return @{
             ExcludedProperties = @('TemplateReference', 'useTemplateDefault')
+            #TODO: Remove during the next breaking change
+            PostProcessing     = {
+                param($DesiredValues, $CurrentValues, $ValuesToCheck, $PostProcessingArgs)
+
+                if ([M365DSCResourceBase]::IsReportContext($PostProcessingArgs))
+                {
+                    return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+                }
+
+                $definitionIds = @()
+                foreach ($setting in $DesiredValues.Settings)
+                {
+                    if ([IntuneSettingCatalogCustomPolicyWindows10]::GetTextDefinitionIdsWithIntValue($setting.SettingInstance).Count -gt 0)
+                    {
+                        $definitionIds += $setting.SettingInstance.SettingDefinitionId
+                    }
+                }
+
+                if ($definitionIds.Count -gt 0)
+                {
+                    $CurrentValues.Settings = [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($CurrentValues.Settings, $definitionIds)
+                }
+
+                return [System.Tuple[Hashtable, Hashtable, Hashtable]]::new($DesiredValues, $CurrentValues, $ValuesToCheck)
+            }
         }
     }
 
     hidden [System.Object[]] GetExportInstances()
     {
-        $mergedFilter = $this.GetMergedFilter("platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq 'none'")
-        return Get-MgBetaDeviceManagementConfigurationPolicy `
-            -Filter $mergedFilter `
-            -ExpandProperty 'settings' `
-            -All `
-            -ErrorAction Stop
+        return ([M365DSCIntuneSettingCatalogResourceBase] $this).GetExportInstances()
     }
 
-    hidden [System.Collections.Hashtable] GetExportKey([System.Object] $Instance)
+    hidden [System.String] GetPlatform()
     {
-        return @{
-            Id     = $Instance.Id
-            Name   = $Instance.Name
-            Ensure = 'Present'
-        }
+        return 'windows10'
     }
 
-    hidden [System.Object] GetSettingValue([System.Object] $SettingValue, [System.String] $SettingValueType)
+    hidden [System.String] GetTechnologies()
     {
-        switch -Wildcard ($SettingValueType)
+        return 'mdm'
+    }
+
+    hidden [System.String] GetPolicyFilter()
+    {
+        $templateFamily = 'none'
+        if (-not [System.String]::IsNullOrEmpty($this.TemplateReference.TemplateFamily))
         {
-            '*ChoiceSettingInstance'
+            $templateFamily = $this.TemplateReference.TemplateFamily
+        }
+
+        return "platforms eq 'windows10' and technologies eq 'mdm' and templateReference/templateFamily eq '$templateFamily'"
+    }
+
+    #TODO: Remove during the next breaking change
+    # Includes the settings of the children.
+    hidden static [System.String[]] GetTextDefinitionIdsWithIntValue([System.Object[]] $SettingInstances)
+    {
+        $valueNames = @(
+            'ChoiceSettingCollectionValue'
+            'ChoiceSettingValue'
+            'GroupSettingCollectionValue'
+            'GroupSettingValue'
+            'SimpleSettingCollectionValue'
+            'SimpleSettingValue'
+        )
+
+        $definitionIds = @()
+        foreach ($settingInstance in $SettingInstances)
+        {
+            foreach ($valueName in $valueNames)
             {
-                $hash = $this.GetCommonSettingValue($SettingValue)
-                if ($SettingValue.Keys -contains 'value' -and -not [System.String]::IsNullOrEmpty($SettingValue.value))
+                foreach ($settingValue in $settingInstance.$valueName)
                 {
-                    $hash['Value'] = $SettingValue.value
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationChoiceSettingValue] $hash)
-            }
-            '*ChoiceSettingCollectionInstance'
-            {
-                $complexCollection = @()
-                foreach ($item in $SettingValue)
-                {
-                    $complexCollection += $this.GetSettingValue($item, '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance')
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationChoiceSettingValue[]] $complexCollection)
-            }
-            '*SimpleSettingInstance'
-            {
-                $hash = $this.GetCommonSettingValue($SettingValue)
-                if ($SettingValue.Keys -contains 'value' -and $null -ne $SettingValue.value)
-                {
-                    # Handle the case where the value is a string that only consists of whitespace characters
-                    if ([System.String]::IsNullOrWhiteSpace($SettingValue.value))
+                    if ($null -ne $settingValue.IntValue -and $settingValue.odataType -like '*StringSettingValue')
                     {
-                        $hash['StringValue'] = [string]$SettingValue.value
+                        $definitionIds += $settingInstance.SettingDefinitionId
                     }
-                    else
-                    {
-                        try
-                        {
-                            $hash['IntValue'] = [UInt32]($SettingValue.value)
-                        }
-                        catch
-                        {
-                            $hash['StringValue'] = [string]($SettingValue.value)
-                        }
-                    }
+                    $definitionIds += [IntuneSettingCatalogCustomPolicyWindows10]::GetTextDefinitionIdsWithIntValue($settingValue.Children)
                 }
-                if ($SettingValue.Keys -contains 'ValueState' -and -not([string]::IsNullOrEmpty($SettingValue.ValueState)))
-                {
-                    $hash['ValueState'] = $SettingValue.ValueState
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] $hash)
-
-            }
-            '*SimpleSettingCollectionInstance'
-            {
-                $complexCollection = @()
-                foreach ($item in $SettingValue)
-                {
-                    $complexCollection += $this.GetSettingValue($item, '#microsoft.graph.deviceManagementConfigurationSimpleSettingInstance')
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue[]] $complexCollection)
-            }
-            '*GroupSettingInstance'
-            {
-                $hash = $this.GetCommonSettingValue($SettingValue)
-                if ($SettingValue.Keys -contains 'value' -and -not [System.String]::IsNullOrEmpty($SettingValue.value))
-                {
-                    $hash['Value'] = $SettingValue.value
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationGroupSettingValue] $hash)
-
-            }
-            '*GroupSettingCollectionInstance'
-            {
-                $complexCollection = @()
-                foreach ($item in $SettingValue)
-                {
-                    $complexCollection += $this.GetSettingValue($item, '#microsoft.graph.deviceManagementConfigurationGroupSettingInstance')
-                }
-                return ([MSFT_MicrosoftGraphDeviceManagementConfigurationGroupSettingValue[]] $complexCollection)
             }
         }
 
-        return $null
+        return $definitionIds
     }
 
-    # Returns the type, the template reference and the children, which all setting values have in common.
-    hidden [System.Collections.Hashtable] GetCommonSettingValue([System.Object] $SettingValue)
+    #TODO: Remove during the next breaking change
+    # Returns a copy of the settings in which the texts of the given definitions are an IntValue, if they can be read as a number.
+    hidden static [System.Object[]] ConvertTextToIntValue([System.Object[]] $Settings, [System.String[]] $DefinitionIds)
     {
-        $hash = @{}
-        if ($SettingValue.Keys -contains '@odata.type' -and -not ([System.String]::IsNullOrEmpty($SettingValue.'@odata.type')))
+        $result = @()
+        foreach ($setting in $Settings)
         {
-            $hash['odataType'] = $SettingValue.'@odata.type'
-        }
-        if ($SettingValue.Keys -contains 'SettingValueTemplateReference')
-        {
-            # A value has a SettingValueTemplateId, only a setting instance has a SettingInstanceTemplateId
-            if (-not [System.String]::IsNullOrEmpty($SettingValue.SettingValueTemplateReference.SettingValueTemplateId))
+            $copy = Get-M365DSCDRGComplexTypeToHashtable -ComplexObject $setting
+            if ($copy.SettingInstance.SettingDefinitionId -in $DefinitionIds)
             {
-                $hash['SettingValueTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingValueTemplateReference] @{
-                    'settingValueTemplateId' = "$($SettingValue.SettingValueTemplateReference.SettingValueTemplateId)"
-                }
+                [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($copy)
             }
-        }
-        if (-not [System.String]::IsNullOrEmpty($SettingValue.children))
-        {
-            $children = @()
-            foreach ($child in $SettingValue.children)
-            {
-                $childHash = @{}
-                if (-not ([System.String]::IsNullOrEmpty($child.'@odata.type')))
-                {
-                    $childHash['odataType'] = $child.'@odata.type'
-                }
-                if (-not ([System.String]::IsNullOrEmpty($child.settingDefinitionId)))
-                {
-                    $childHash['SettingDefinitionId'] = $child.settingDefinitionId
-                }
-                # A child is a setting instance, not a value
-                if (-not [System.String]::IsNullOrEmpty($child.SettingInstanceTemplateReference.SettingInstanceTemplateId))
-                {
-                    $childHash['SettingInstanceTemplateReference'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstanceTemplateReference] @{
-                        'SettingInstanceTemplateId' = "$($child.SettingInstanceTemplateReference.SettingInstanceTemplateId)"
-                    }
-                }
-                $valueName = $child.keys | Where-Object { @('ChoiceSettingCollectionValue', 'ChoiceSettingValue', 'GroupSettingCollectionValue', 'GroupSettingValue', 'SimpleSettingCollectionValue', 'SimpleSettingValue') -contains $_ }
-                $rawValue = $child.$valueName
-                $childSettingValue = $this.GetSettingValue($rawValue, $child.'@odata.type')
-                $childHash.Add($valueName, $childSettingValue)
-                $complexChild = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] $childHash
-                $children += $complexChild
-            }
-            $hash['Children'] = [MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance[]] $children
+            $result += $copy
         }
 
-        return $hash
+        return $result
+    }
+
+    #TODO: Remove during the next breaking change
+    hidden static [void] ConvertTextToIntValue([System.Object] $Node)
+    {
+        if ($Node -is [System.Collections.IDictionary])
+        {
+            $number = $Node['StringValue'] -as [System.UInt32]
+            if ($Node['odataType'] -like '*StringSettingValue' -and $null -ne $number -and -not [System.String]::IsNullOrWhiteSpace($Node['StringValue']))
+            {
+                $Node['IntValue'] = $number
+                $Node.Remove('StringValue')
+            }
+
+            foreach ($value in @($Node.Values))
+            {
+                [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($value)
+            }
+        }
+        elseif ($Node -is [System.Array])
+        {
+            foreach ($item in $Node)
+            {
+                [IntuneSettingCatalogCustomPolicyWindows10]::ConvertTextToIntValue($item)
+            }
+        }
     }
 }
 

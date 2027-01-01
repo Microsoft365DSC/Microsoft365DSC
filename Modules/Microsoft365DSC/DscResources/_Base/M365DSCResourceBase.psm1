@@ -2034,8 +2034,10 @@ class M365DSCIntuneSettingCatalogResourceBase : M365DSCIntuneResourceBase
                 Description     = $getValue.Description
                 Id              = $getValue.Id
                 Name            = $getValue.Name
+                Platforms       = $getValue.Platforms
                 RoleScopeTagIds = Resolve-M365DSCIntuneRoleScopeTagNames -CurrentValues $getValue.RoleScopeTagIds -DesiredValues $this.RoleScopeTagIds
                 Settings        = [M365DSCResourceBase]::GetComplexTypeItems($policySettings, $settingType, $false)
+                Technologies    = $getValue.Technologies
                 Ensure          = 'Present'
             }
 
@@ -2085,12 +2087,19 @@ class M365DSCIntuneSettingCatalogResourceBase : M365DSCIntuneResourceBase
             $boundParameters.Remove('Id') | Out-Null
             $boundParameters.Remove('Assignments') | Out-Null
 
+            if (-not $boundParameters.ContainsKey('Platforms'))
+            {
+                $boundParameters.Add('Platforms', $this.GetPlatform())
+            }
+
             if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
             {
                 Write-Verbose -Message "Creating the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Name {$($this.Name)}"
 
-                $boundParameters.Add('Platforms', $this.GetPlatform())
-                $boundParameters.Add('Technologies', $this.GetTechnologies())
+                if (-not $boundParameters.ContainsKey('Technologies'))
+                {
+                    $boundParameters.Add('Technologies', $this.GetTechnologies())
+                }
 
                 $createdInstance = New-MgBetaDeviceManagementConfigurationPolicy -BodyParameter $boundParameters
 
@@ -2104,8 +2113,17 @@ class M365DSCIntuneSettingCatalogResourceBase : M365DSCIntuneResourceBase
             {
                 Write-Verbose -Message "Updating the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($currentInstance.Id)} and Name {$($this.Name)}"
 
-                $boundParameters.Add('Platforms', $this.GetPlatform())
-                $boundParameters.Add('Technologies', $this.ResourceCache['CurrentInstance'].Technologies)
+                if (-not $boundParameters.ContainsKey('Technologies'))
+                {
+                    $boundParameters.Add('Technologies', $this.ResourceCache['CurrentInstance'].Technologies)
+                }
+
+                $templateId = $boundParameters.TemplateReference.TemplateId
+                $boundParameters.Remove('TemplateReference') | Out-Null
+                if (-not [System.String]::IsNullOrEmpty($templateId))
+                {
+                    $boundParameters.Add('TemplateReferenceId', $templateId)
+                }
 
                 Update-IntuneDeviceConfigurationPolicy -DeviceConfigurationPolicyId $currentInstance.Id @boundParameters
 
