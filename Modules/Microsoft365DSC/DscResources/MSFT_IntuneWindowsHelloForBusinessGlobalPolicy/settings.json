@@ -14,7 +14,7 @@
     {
       "name": "Description",
       "reason": "NotConfigurable",
-      "note": "The service refuses the write on the default Windows Hello record."
+      "note": "The service doesn't allow this change on the default Windows Hello record."
     },
     {
       "name": "DeviceEnrollmentConfigurationType",
@@ -24,7 +24,7 @@
     {
       "name": "DisplayName",
       "reason": "NotConfigurable",
-      "note": "The service refuses the write on the default Windows Hello record."
+      "note": "The service doesn't allow this change on the default Windows Hello record."
     },
     {
       "name": "Id",

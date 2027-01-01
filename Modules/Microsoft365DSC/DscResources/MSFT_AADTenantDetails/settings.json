@@ -74,7 +74,7 @@
     {
       "name": "PartnerTenantType",
       "reason": "ReadOnly",
-      "note": "Assigned from the partner program and refused by the beta update API"
+      "note": "Assigned from the partner program and can't be changed through the beta API"
     },
     {
       "name": "ProvisionedPlans",
@@ -84,7 +84,7 @@
     {
       "name": "TenantType",
       "reason": "ReadOnly",
-      "note": "Fixed at tenant creation and refused by the beta update API"
+      "note": "Fixed at tenant creation and can't be changed through the beta API"
     },
     {
       "name": "VerifiedDomains",

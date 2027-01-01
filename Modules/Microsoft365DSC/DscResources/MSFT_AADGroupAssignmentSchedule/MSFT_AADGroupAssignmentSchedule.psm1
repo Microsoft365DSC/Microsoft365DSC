@@ -214,7 +214,7 @@ class AADGroupAssignmentSchedule : M365DSCResourceBase
                 }
             }
 
-            # The service refuses a new request for a user while a schedule that starts in the future exists.
+            # The service doesn't allow a new request for a user while a schedule that starts in the future exists.
             foreach ($pendingSchedule in $this.ResourceCache['PendingSchedules'])
             {
                 Write-Verbose -Message "Canceling the pending request of the Entra ID Group Assignment Schedule with Principal {$($this.Principal)}, AccessId {$($this.AccessId)} and GroupDisplayName {$($this.GroupDisplayName)}"

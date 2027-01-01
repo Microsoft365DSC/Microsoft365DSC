@@ -34,7 +34,7 @@
     {
       "name": "AssignedLabels",
       "reason": "OwnedByOtherResource",
-      "note": "EXOGroupSettings assigns the label through SensitivityLabelId. Graph refuses the property in an app only context."
+      "note": "EXOGroupSettings assigns the label through SensitivityLabelId. Graph doesn't allow the property in an app only context."
     },
     {
       "name": "AssignedToRole",
@@ -134,7 +134,7 @@
     {
       "name": "InfoCatalogs",
       "reason": "Deferred",
-      "note": "Refused on permissions the module does not request today."
+      "note": "Requires permissions that the module does not request today."
     },
     {
       "name": "IsArchived",
@@ -154,7 +154,7 @@
     {
       "name": "IsSubscribedByMail",
       "reason": "NotConfigurable",
-      "note": "Graph refuses the write with an app only token."
+      "note": "Graph doesn't allow the update with an app only token."
     },
     {
       "name": "LicenseProcessingState",

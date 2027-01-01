@@ -195,7 +195,7 @@ class AADAppManagementPolicyAssignment : M365DSCResourceBase
             {
                 Write-Verbose -Message "Updating the Entra ID App Management Policy Assignment with Target {$($this.Target)} and TargetType {$($this.TargetType)}"
 
-                # Graph refuses a second policy on the same object.
+                # Graph only allows one policy on the same object.
                 Invoke-M365DSCGraphRequest -Method DELETE -Uri "$assignmentUri/$currentPolicyId/`$ref" -ErrorAction Stop | Out-Null
                 try
                 {

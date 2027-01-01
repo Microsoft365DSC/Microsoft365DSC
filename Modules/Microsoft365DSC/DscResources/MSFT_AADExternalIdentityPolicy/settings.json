@@ -19,7 +19,7 @@
     {
       "name": "DisplayName",
       "reason": "ReadOnly",
-      "note": "Graph refuses the write even when the value is unchanged."
+      "note": "Graph doesn't allow the update, even if the value is unchanged."
     },
     {
       "name": "Id",

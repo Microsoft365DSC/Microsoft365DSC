@@ -666,7 +666,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                             $Results.Remove("Audit$logonType")
                         }
 
-                        # Exchange Online refuses a duration while the hold is off
+                        # A duration can only be set while the hold is on
                         if (-not $Results.LitigationHoldEnabled)
                         {
                             $Results.Remove('LitigationHoldDuration')

@@ -89,7 +89,7 @@
     {
       "name": "PublisherDomain",
       "reason": "ReadOnly",
-      "note": "The service refuses any value other than the one it already holds."
+      "note": "The service only accepts the value that the property already has."
     },
     {
       "name": "ReplyURLs",

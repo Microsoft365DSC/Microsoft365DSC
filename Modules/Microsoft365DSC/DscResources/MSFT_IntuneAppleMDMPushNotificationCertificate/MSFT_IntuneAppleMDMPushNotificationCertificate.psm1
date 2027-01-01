@@ -147,7 +147,7 @@ class IntuneAppleMDMPushNotificationCertificate : M365DSCIntuneResourceBase
         $SetParameters = Rename-M365DSCCimInstanceParameter -Properties $SetParameters
         $SetParameters.Remove('DataSharingConsentGranted') | Out-Null
 
-        # Apple refuses the certificate until the data sharing consent is granted, and Intune offers no way to revoke it afterwards.
+        # Apple only accepts the certificate after the data sharing consent is granted, and Intune offers no way to revoke it afterwards.
         if ($this.Ensure -eq 'Present')
         {
             $consentInstance = Get-MgBetaDeviceManagementDataSharingConsent -DataSharingConsentId 'appleMDMPushCertificate'

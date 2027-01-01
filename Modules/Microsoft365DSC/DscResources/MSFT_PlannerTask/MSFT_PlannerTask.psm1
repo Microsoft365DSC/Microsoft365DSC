@@ -322,7 +322,7 @@ class PlannerTask : M365DSCResourceBase
                 alias         = $attachment.Alias
                 type          = $attachment.Type
             }
-            # Planner refuses these characters in the name of a reference
+            # Planner doesn't allow these characters in the name of a reference
             $encodedUri = $attachment.Uri.Replace('%', '%25').Replace('.', '%2E').Replace(':', '%3A').Replace('@', '%40').Replace('#', '%23')
             $attachmentsValues.Add($encodedUri, $currentValue)
         }

@@ -269,7 +269,7 @@ class IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner : M365DSC
                 $boundParameters.subjectAlternativeNameType = $boundParameters.subjectAlternativeNameType -join ','
             }
 
-            # The service refuses userApproval without the list of apps
+            # The service only accepts userApproval together with the list of apps
             if ($this.CertificateAccessType -eq 'userApproval' -and -not $boundParameters.ContainsKey('silentCertificateAccessDetails'))
             {
                 $boundParameters.silentCertificateAccessDetails = @()
