@@ -161,6 +161,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo         = [MSFT_AzureRoleAssignmentScheduleRequestSchedule] @{
                         startDateTime   = '2023-09-01T02:40:44Z'
                         expiration = [MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration] @{
+                            endDateTime = '2025-10-31T04:40:09.0000000+02:00'
                             type        = 'afterDateTime'
                         }
                     }

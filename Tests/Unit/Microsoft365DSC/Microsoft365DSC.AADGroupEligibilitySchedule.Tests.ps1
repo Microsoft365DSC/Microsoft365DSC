@@ -358,7 +358,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo         = ([MSFT_MicrosoftGraphrequestSchedule] @{
                         startDateTime = '2025-01-23T08:59:00.0000000Z'
                         Expiration = ([MSFT_MicrosoftGraphExpirationPattern] @{
-                                EndDateTime = '2099-12-23T08:59:00.0000000Z'
+                                EndDateTime = '2099-12-23T08:59:00Z'
                                 Type = 'afterDateTime'})
                         })
                     Ensure = "Present"

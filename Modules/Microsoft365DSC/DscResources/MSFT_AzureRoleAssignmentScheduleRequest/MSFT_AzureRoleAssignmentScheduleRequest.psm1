@@ -643,6 +643,8 @@ class AzureRoleAssignmentScheduleRequest : M365DSCResourceBase
             ExcludedProperties = @('Justification', 'recurrence', 'SubscriptionId')
             CompareRules       = @(
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
+                @{ Type = 'SameInstant'; Path = 'ScheduleInfo.StartDateTime' }
+                @{ Type = 'SameInstant'; Path = 'ScheduleInfo.expiration.endDateTime' }
             )
         }
     }

@@ -520,6 +520,8 @@ class AADGroupEligibilitySchedule : M365DSCResourceBase
         return @{
             CompareRules = @(
                 @{ Type = 'IgnoreWhenPast'; Path = 'ScheduleInfo.StartDateTime' }
+                @{ Type = 'SameInstant'; Path = 'ScheduleInfo.StartDateTime' }
+                @{ Type = 'SameInstant'; Path = 'ScheduleInfo.Expiration.EndDateTime' }
                 @{ Type = 'IgnoreWhenOnlyCurrent'; When = @{ Property = 'ScheduleInfo.Expiration.Type'; In = @('afterDateTime', 'afterDuration') } }
                 @{ Type = 'IgnoreEndedWhenOnlyDesired'; Expiration = 'ScheduleInfo.Expiration'; Start = 'ScheduleInfo.StartDateTime' }
             )
