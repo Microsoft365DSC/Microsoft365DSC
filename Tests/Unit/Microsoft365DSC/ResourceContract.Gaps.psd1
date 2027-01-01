@@ -1000,6 +1000,10 @@
     IntuneDeviceAndAppManagementAssignmentFilter = @{
         Update = 'Platform'
     }
+    IntuneDeviceCoManagementAuthority = @{
+        Create = 'Priority'
+        Update = 'Priority'
+    }
     IntuneDeviceComplianceNotificationMessageTemplate = @{
         Update = '*'
     }

@@ -417,6 +417,8 @@
 * IntuneCorporateDeviceIdentifier
   * Fixed an issue where `Id` and `Platform` of the devices were always reported as
     drift.
+* IntuneDeviceCoManagementAuthority
+  * Initial release.
 * IntuneDeviceComplianceNotificationMessageTemplate
   * Fixed an issue where an update without `LocalizedNotificationMessages` failed.
 * IntuneDeviceCompliancePolicyAndroidOpenSourceProject
