@@ -36,17 +36,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Remove-PSSession -MockWith {
             }
 
-            Mock -CommandName New-MgBetaDeviceManagementConfigurationPolicy -MockWith {
+            Mock -CommandName New-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -MockWith {
+                return @{ Id = 'FakeStringValue' }
             }
 
-            Mock -CommandName Remove-MgBetaDeviceManagementConfigurationPolicy -MockWith {
+            Mock -CommandName Remove-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -MockWith {
             }
 
             Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
                 return 'Credentials'
             }
 
-            Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -MockWith {
+            Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -MockWith {
                 return @{
                     Description  = 'FakeStringValue'
                     Id           = 'FakeStringValue'
@@ -126,11 +127,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                 '@odata.type'                = '#microsoft.graph.deviceManagementConfigurationSimpleSettingCollectionInstance'
                                 simpleSettingCollectionValue = @(
                                     @{
-                                        value   = 'firstValue'
+                                        value   = '00123'
                                         '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                     }
                                     @{
-                                        value   = 'secondValue'
+                                        value   = '1.5'
                                         '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                     }
                                 )
@@ -161,7 +162,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                         children = @(
                                             @{
                                                 simpleSettingValue  = @{
-                                                    value   = 'collectionChildValue'
+                                                    value   = '1909'
                                                     '@odata.type' = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                                 }
                                                 SettingDefinitionId = 'stringSettingDefinitionId'
@@ -227,11 +228,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             $Script:exportedInstances =$null
             $Script:ExportMode = $false
 
-            Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicyAssignment -MockWith {
+            Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicyAssignment -ModuleName '_Shared' -MockWith {
             }
-            Mock -CommandName Update-DeviceConfigurationPolicyAssignment -MockWith {
+            Mock -CommandName Update-DeviceConfigurationPolicyAssignment -ModuleName '_Shared' -MockWith {
             }
-            Mock -CommandName Update-IntuneDeviceConfigurationPolicy -MockWith {
+            Mock -CommandName Update-IntuneDeviceConfigurationPolicy -ModuleName '_Shared' -MockWith {
             }
         }
         # Test contexts
@@ -320,13 +321,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     Credential        = $Credential
                 }
 
-                Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -MockWith {
+                Mock -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -MockWith {
                     return $null
                 }
             }
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Absent'
-                Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ParameterFilter {
+                Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -ParameterFilter {
                     $Filter -like "*TemplateReference/TemplateFamily eq 'endpointSecurityFirewall'"
                 } -Exactly 1
             }
@@ -335,7 +336,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName New-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -Exactly 1
             }
         }
 
@@ -431,7 +432,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should Remove the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName Remove-MgBetaDeviceManagementConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName Remove-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -Exactly 1
             }
         }
 
@@ -518,11 +519,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     SettingDefinitionId          = 'simpleCollectionSettingDefinitionId'
                                     simpleSettingCollectionValue = @(
                                         ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                StringValue = 'firstValue'
+                                                StringValue = '00123'
                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                             })
                                         ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                StringValue = 'secondValue'
+                                                StringValue = '1.5'
                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                             })
                                     )
@@ -551,7 +552,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                 children = @(
                                                     ([MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] @{
                                                         simpleSettingValue  = ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                                StringValue = 'collectionChildValue'
+                                                                StringValue = '1909'
                                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                                             })
                                                         SettingDefinitionId = 'stringSettingDefinitionId'
@@ -614,6 +615,29 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams).Test() | Should -Be $true
+            }
+
+            It 'Should accept IntValue for a text in the Test method and refuse it in the Set method' {
+                $setting = $testParams.Settings | Where-Object -FilterScript { $_.SettingInstance.SettingDefinitionId -eq 'simpleCollectionSettingDefinitionId' }
+                $setting.SettingInstance.SimpleSettingCollectionValue = @(
+                    ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
+                            IntValue  = 123
+                            odataType = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                        })
+                    ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
+                            IntValue  = 2
+                            odataType = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                        })
+                )
+                $setting = $testParams.Settings | Where-Object -FilterScript { $_.SettingInstance.SettingDefinitionId -eq 'groupCollectionSettingDefinitionId' }
+                $setting.SettingInstance.GroupSettingCollectionValue[0].Children[0].SimpleSettingValue = [MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
+                    IntValue  = 1909
+                    odataType = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
+                }
+                $instance = New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams
+                $instance.Test() | Should -Be $true
+                { $instance.Set() } | Should -Throw -ExpectedMessage '*Use StringValue for {simpleCollectionSettingDefinitionId, stringSettingDefinitionId}.'
+                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -ModuleName '_Shared' -Exactly 0
             }
         }
 
@@ -700,11 +724,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                     SettingDefinitionId          = 'simpleCollectionSettingDefinitionId'
                                     simpleSettingCollectionValue = @(
                                         ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                StringValue = 'firstValue'
+                                                StringValue = '00123'
                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                             })
                                         ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                StringValue = 'secondValue'
+                                                StringValue = '1.5'
                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                             })
                                     )
@@ -733,7 +757,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                                                 children = @(
                                                     ([MSFT_MicrosoftGraphDeviceManagementConfigurationSettingInstance] @{
                                                         simpleSettingValue  = ([MSFT_MicrosoftGraphDeviceManagementConfigurationSimpleSettingValue] @{
-                                                                StringValue = 'collectionChildValue'
+                                                                StringValue = '1909'
                                                                 odataType   = '#microsoft.graph.deviceManagementConfigurationStringSettingValue'
                                                             })
                                                         SettingDefinitionId = 'stringSettingDefinitionId'
@@ -805,10 +829,10 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -Property $testParams).Set()
-                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -Exactly 1 -ParameterFilter {
-                    $TemplateReferenceId -eq 'fakeTemplateId' -and $null -ne $RoleScopeTagIds
+                Should -Invoke -CommandName Update-IntuneDeviceConfigurationPolicy -ModuleName '_Shared' -Exactly 1 -ParameterFilter {
+                    $TemplateReferenceId -eq 'fakeTemplateId' -and -not $PesterBoundParameters.ContainsKey('RoleScopeTagIds')
                 }
-                Should -Invoke -CommandName Update-DeviceConfigurationPolicyAssignment -Exactly 0
+                Should -Invoke -CommandName Update-DeviceConfigurationPolicyAssignment -ModuleName '_Shared' -Exactly 0
             }
         }
 
@@ -824,7 +848,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should Reverse Engineer resource from the Export method' {
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'IntuneSettingCatalogCustomPolicyWindows10' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Not -BeNullOrEmpty
-                Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -Exactly 1
+                Should -Invoke -CommandName Get-MgBetaDeviceManagementConfigurationPolicy -ModuleName '_Shared' -Exactly 1
             }
         }
     }

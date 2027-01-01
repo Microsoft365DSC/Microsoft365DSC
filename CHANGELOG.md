@@ -482,6 +482,12 @@
   * Initial release.
 * IntuneSettingCatalogCustomPolicyMacOS
   * Initial release.
+* IntuneSettingCatalogCustomPolicyWindows10
+  * Fixed an issue where texts that look like a number were returned and exported as
+    `IntValue`.
+  * Changed `Set()` to stop with an error if `IntValue` is used for a text setting.
+  * Fixed an issue where a policy could not be created or updated without `Platforms` and
+    `Technologies`, or updated without `Settings`.
 * IntuneTrustedRootCertificateAndroidOpenSourceProject
   * Initial release.
 * IntuneTrustedRootCertificateMacOS
