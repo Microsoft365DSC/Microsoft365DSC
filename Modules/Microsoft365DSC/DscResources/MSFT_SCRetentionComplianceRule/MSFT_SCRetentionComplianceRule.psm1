@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class SCRetentionComplianceRule : M365DSCResourceBase
@@ -434,35 +435,4 @@ class SCRetentionComplianceRule : M365DSCResourceBase
             throw
         }
     }
-}
-
-class MSFT_SCDLPSensitiveInformation
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name of the Sensitive Information Content')]
-    [System.String] $name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Id of the Sensitive Information Content')]
-    [System.String] $id
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Maximum Confidence level value for the Sensitive Information')]
-    [System.String] $maxconfidence
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Minimum Confidence level value for the Sensitive Information')]
-    [System.String] $minconfidence
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Type of Classifier value for the Sensitive Information')]
-    [System.String] $classifiertype
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Minimum Count value for the Sensitive Information')]
-    [System.String] $mincount
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Maximum Count value for the Sensitive Information')]
-    [System.String] $maxcount
 }

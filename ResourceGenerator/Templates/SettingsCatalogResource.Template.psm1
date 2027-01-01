@@ -1,4 +1,7 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+<#IF UsesSharedComplexTypes#>
+using module ..\_Base\M365DSCComplexTypes.psm1
+<#ENDIF UsesSharedComplexTypes#>
 
 [DscResource()]
 class <ResourceName> : M365DSCIntuneResourceBase

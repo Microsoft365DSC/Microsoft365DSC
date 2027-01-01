@@ -17,7 +17,7 @@ Resource definitions (manually authored):
 
 - Every resource is a PowerShell class in `Modules/Microsoft365DSC/DscResources/MSFT_<Name>/MSFT_<Name>.psm1`, declared as `[DscResource()] class <Name> : M365DSCResourceBase` and exposing `Get()`, `Set()`, `Test()` and `Export()` methods. Intune resources derive from `M365DSCIntuneResourceBase`. A resource that overrides `GetExportInstances()` inherits `Export()`.
 - A resource's parameter set is the list of `[DscProperty()]` declarations on that class. Add, remove or change a parameter by editing those declarations directly.
-- Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute.
+- Complex types are plain `class MSFT_*` declarations further down the same file. They carry no version attribute. A type used by several resources is declared once in `Modules/Microsoft365DSC/DscResources/_Base/M365DSCComplexTypes.psm1`.
 - The repository ships no MOF schema. `.github/workflows/Validation Checks.yml` fails the build when any `.schema.mof` file is present, when a resource does not declare `[DscResource()]`, or when a resource still declares a `Get-`, `Set-`, `Test-` or `Export-TargetResource` function.
 
 Class-specific rules covering `$Script:` variables, `$this.ResourceCache` and `$this` inside nested script blocks live in [.github/copilot-instructions.md](./.github/copilot-instructions.md). Rules for authoring the files under `Examples/` live in [.github/instructions/m365dsc-examples.instructions.md](./.github/instructions/m365dsc-examples.instructions.md).

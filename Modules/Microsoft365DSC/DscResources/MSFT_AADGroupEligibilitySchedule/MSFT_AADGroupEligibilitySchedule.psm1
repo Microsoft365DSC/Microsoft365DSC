@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADGroupEligibilitySchedule : M365DSCResourceBase
@@ -616,22 +617,6 @@ class MSFT_MicrosoftGraphrequestSchedule
     [System.String] $StartDateTime
 }
 
-class MSFT_MicrosoftGraphExpirationPattern
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The requestor''s desired duration of access represented in ISO 8601 format for durations. For example, PT3H refers to three hours.  If specified in a request, endDateTime should not be present and the type property should be set to afterDuration.')]
-    [System.String] $Duration
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Timestamp of date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.')]
-    [System.String] $EndDateTime
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The requestor''s desired expiration pattern type. The possible values are: notSpecified, noExpiration, afterDateTime, afterDuration.')]
-    [ValidateSet('notSpecified', 'noExpiration', 'afterDateTime', 'afterDuration')]
-    [System.String] $Type
-}
-
 class MSFT_MicrosoftGraphPrivilegedAccessPatternedRecurrence
 {
     [DscProperty()]
@@ -675,29 +660,5 @@ class MSFT_MicrosoftGraphPrivilegedAccessRecurrencePattern
     [DscProperty()]
     [System.ComponentModel.Description('The recurrence pattern type: daily, weekly, absoluteMonthly, relativeMonthly, absoluteYearly, relativeYearly. Required. For more information, see values of type property.')]
     [ValidateSet('daily', 'weekly', 'absoluteMonthly', 'relativeMonthly', 'absoluteYearly', 'relativeYearly')]
-    [System.String] $Type
-}
-
-class MSFT_MicrosoftGraphRecurrenceRange
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The date to stop applying the recurrence pattern. Depending on the recurrence pattern of the event, the last occurrence of the meeting may not be this date. Required if type is endDate.')]
-    [System.String] $EndDate
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The number of times to repeat the event. Required and must be positive if type is numbered.')]
-    [System.Nullable[System.UInt32]] $NumberOfOccurrences
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Time zone for the startDate and endDate properties. Optional. If not specified, the time zone of the event is used.')]
-    [System.String] $RecurrenceTimeZone
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The date to start applying the recurrence pattern. The first occurrence of the meeting may be this date or later, depending on the recurrence pattern of the event. Must be the same value as the start property of the recurring event. Required.')]
-    [System.String] $StartDate
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The recurrence range. Possible values are: endDate, noEnd, numbered. Required.')]
-    [ValidateSet('endDate', 'noEnd', 'numbered')]
     [System.String] $Type
 }

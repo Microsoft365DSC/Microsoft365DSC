@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneDeviceConfigurationPolicyWindows10 : M365DSCIntuneResourceBase
@@ -1779,81 +1780,6 @@ class IntuneDeviceConfigurationPolicyWindows10 : M365DSCIntuneResourceBase
     }
 }
 
-class MSFT_MicrosoftGraphdefenderDetectedMalwareActions
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates a Defender action to take for high severity Malware threat detected. Possible values are: deviceDefault, clean, quarantine, remove, allow, userDefined, block.')]
-    [ValidateSet('deviceDefault', 'clean', 'quarantine', 'remove', 'allow', 'userDefined', 'block')]
-    [System.String] $HighSeverity
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates a Defender action to take for low severity Malware threat detected. Possible values are: deviceDefault, clean, quarantine, remove, allow, userDefined, block.')]
-    [ValidateSet('deviceDefault', 'clean', 'quarantine', 'remove', 'allow', 'userDefined', 'block')]
-    [System.String] $LowSeverity
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates a Defender action to take for moderate severity Malware threat detected. Possible values are: deviceDefault, clean, quarantine, remove, allow, userDefined, block.')]
-    [ValidateSet('deviceDefault', 'clean', 'quarantine', 'remove', 'allow', 'userDefined', 'block')]
-    [System.String] $ModerateSeverity
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates a Defender action to take for severe severity Malware threat detected. Possible values are: deviceDefault, clean, quarantine, remove, allow, userDefined, block.')]
-    [ValidateSet('deviceDefault', 'clean', 'quarantine', 'remove', 'allow', 'userDefined', 'block')]
-    [System.String] $SevereSeverity
-}
-
-class MSFT_DeviceManagementApplicabilityRuleDeviceMode
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability rule for device mode')]
-    [ValidateSet('standardConfiguration', 'sModeConfiguration')]
-    [System.String] $DeviceMode
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
-
-class MSFT_DeviceManagementApplicabilityRuleOsEdition
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability rule OS edition type')]
-    [System.String[]] $OsEditionTypes
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
-
-class MSFT_DeviceManagementApplicabilityRuleOsVersion
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Min OS version for Applicability Rule')]
-    [System.String] $MinOSVersion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Max OS version for Applicability Rule')]
-    [System.String] $MaxOSVersion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
 
 class MSFT_MicrosoftGraphedgeHomeButtonConfiguration
 {
@@ -1913,37 +1839,4 @@ class MSFT_MicrosoftGraphwindows10AppsForceUpdateSchedule
     [DscProperty()]
     [System.ComponentModel.Description('The start time for the force restart.')]
     [System.String] $StartDateTime
-}
-
-class MSFT_DeviceManagementConfigurationPolicyAssignments
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the target assignment.')]
-    [ValidateSet('#microsoft.graph.cloudPcManagementGroupAssignmentTarget', '#microsoft.graph.groupAssignmentTarget', '#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget', '#microsoft.graph.configurationManagerCollectionAssignmentTarget')]
-    [System.String] $dataType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of filter of the target assignment i.e. Exclude or Include. Possible values are:none, include, exclude.')]
-    [ValidateSet('none', 'include', 'exclude')]
-    [System.String] $deviceAndAppManagementAssignmentFilterType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Id of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The display name of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Id that is the target of the assignment.')]
-    [System.String] $groupId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Display Name that is the target of the assignment.')]
-    [System.String] $groupDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
-    [System.String] $collectionId
 }

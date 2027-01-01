@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneDiskEncryptionFileVaultPolicyMacOS : M365DSCIntuneResourceBase
@@ -314,37 +315,4 @@ class IntuneDiskEncryptionFileVaultPolicyMacOS : M365DSCIntuneResourceBase
     {
         return $this.GetSettingsCatalogPolicies('e688156f-6564-4c03-b34f-83b90fe6bb82_1')
     }
-}
-
-class MSFT_DeviceManagementConfigurationPolicyAssignments
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the target assignment.')]
-    [ValidateSet('#microsoft.graph.cloudPcManagementGroupAssignmentTarget', '#microsoft.graph.groupAssignmentTarget', '#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget', '#microsoft.graph.configurationManagerCollectionAssignmentTarget')]
-    [System.String] $dataType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of filter of the target assignment i.e. Exclude or Include. Possible values are:none, include, exclude.')]
-    [ValidateSet('none', 'include', 'exclude')]
-    [System.String] $deviceAndAppManagementAssignmentFilterType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Id of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The display name of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Id that is the target of the assignment.')]
-    [System.String] $groupId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Display Name that is the target of the assignment.')]
-    [System.String] $groupDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
-    [System.String] $collectionId
 }

@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class PlacesBuilding : M365DSCResourceBase
@@ -258,43 +259,6 @@ class PlacesBuilding : M365DSCResourceBase
     }
 }
 
-class MSFT_MicrosoftGraphPhysicalAddress
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The city.')]
-    [System.String] $City
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The country or region as a two-letter ISO 3166-1 country code, for example, ''US''.')]
-    [System.String] $CountryOrRegion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The postal code.')]
-    [System.String] $PostalCode
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The state.')]
-    [System.String] $State
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The street.')]
-    [System.String] $Street
-}
-
-class MSFT_MicrosoftGraphOutlookGeoCoordinates
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The altitude of the location.')]
-    [System.Nullable[System.Double]] $Altitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The latitude of the location.')]
-    [System.Nullable[System.Double]] $Latitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The longitude of the location.')]
-    [System.Nullable[System.Double]] $Longitude
-}
 
 class MSFT_MicrosoftGraphResourceLink
 {

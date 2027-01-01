@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADAuthenticationMethodPolicyVoice : M365DSCResourceBase
@@ -228,23 +229,4 @@ class MSFT_AADAuthenticationMethodPolicyVoiceIncludeTarget
     [System.ComponentModel.Description('The type of the authentication method target. Possible values are: group and unknownFutureValue.')]
     [ValidateSet('group', 'unknownFutureValue')]
     [System.String] $TargetType
-}
-
-class MSFT_MicrosoftGraphTelecomProviderSettings
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The application (client) ID used to authenticate to the telecom provider.')]
-    [System.String] $AppId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('true to run the telecom provider integration in evaluation (nonenforcing) mode; otherwise, false.')]
-    [System.Nullable[System.Boolean]] $IsEvaluationModeEnabled
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The percentage of authentication traffic routed to the telecom provider. Valid values range from 0 through 100.')]
-    [System.Nullable[System.Int32]] $MigrationPercentage
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The endpoint URL of the telecom provider integration.')]
-    [System.String] $Url
 }

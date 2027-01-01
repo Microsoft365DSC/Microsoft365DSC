@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneSecurityBaselineWindows365 : M365DSCIntuneResourceBase
@@ -2739,48 +2740,4 @@ class MSFT_MicrosoftGraphIntuneSettingsCatalogUserSettings_IntuneSecurityBaselin
     [System.ComponentModel.Description('Minimum SSL version enabled (User) - Depends on edge_SSLVersionMin (tls1: TLS 1.0, tls1.1: TLS 1.1, tls1.2: TLS 1.2)')]
     [ValidateSet('tls1', 'tls1.1', 'tls1.2')]
     [System.String] $SSLVersionMin_SSLVersionMin
-}
-
-class MSFT_DeviceManagementConfigurationPolicyAssignments
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the target assignment.')]
-    [ValidateSet('#microsoft.graph.cloudPcManagementGroupAssignmentTarget', '#microsoft.graph.groupAssignmentTarget', '#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget', '#microsoft.graph.configurationManagerCollectionAssignmentTarget')]
-    [System.String] $dataType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of filter of the target assignment i.e. Exclude or Include. Possible values are:none, include, exclude.')]
-    [ValidateSet('none', 'include', 'exclude')]
-    [System.String] $deviceAndAppManagementAssignmentFilterType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Id of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The display name of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Id that is the target of the assignment.')]
-    [System.String] $groupId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Display Name that is the target of the assignment.')]
-    [System.String] $groupDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
-    [System.String] $collectionId
-}
-
-class MSFT_MicrosoftGraphIntuneSettingsCatalogpol_hardenedpaths
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Value')]
-    [System.String] $value
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name')]
-    [System.String] $key
 }

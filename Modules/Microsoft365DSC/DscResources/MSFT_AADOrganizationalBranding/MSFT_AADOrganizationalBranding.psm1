@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADOrganizationalBranding : M365DSCResourceBase
@@ -448,16 +449,6 @@ class AADOrganizationalBranding : M365DSCResourceBase
     }
 }
 
-class MSFT_MicrosoftGraphMimeContent
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates the content mime type.')]
-    [System.String] $Type
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Base64 encoded string content.')]
-    [System.String] $Value
-}
 
 class MSFT_MicrosoftGraphLoginPageLayoutConfiguration
 {

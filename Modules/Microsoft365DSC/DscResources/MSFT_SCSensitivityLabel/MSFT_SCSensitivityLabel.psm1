@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class SCSensitivityLabel : M365DSCResourceBase
@@ -1356,16 +1357,6 @@ class SCSensitivityLabel : M365DSCResourceBase
     }
 }
 
-class MSFT_SCLabelSetting
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Advanced settings key.')]
-    [System.String] $Key
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Advanced settings value.')]
-    [System.String[]] $Value
-}
 
 class MSFT_SCLabelLocaleSettings
 {

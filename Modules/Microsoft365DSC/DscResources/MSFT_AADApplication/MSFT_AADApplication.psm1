@@ -1,4 +1,5 @@
 ﻿using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADApplication : M365DSCResourceBase
@@ -1982,64 +1983,6 @@ class MSFT_MicrosoftGraphauthenticationBehaviors
     [System.ComponentModel.Description('If true, removes the email claim from tokens sent to an application when the email address''s domain can''t be verified. Use ''Null'' to ensure the value is not configured.')]
     [ValidateSet('True', 'False', 'Null')]
     [System.String] $RemoveUnverifiedEmailClaim
-}
-
-class MSFT_MicrosoftGraphpasswordCredential
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Friendly name for the password. Optional.')]
-    [System.String] $DisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The date and time at which the password expires represented using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Optional.')]
-    [System.String] $EndDateTime
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Contains the first three characters of the password. Read-only.')]
-    [System.String] $Hint
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The unique identifier for the password.')]
-    [System.String] $KeyId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The date and time at which the password becomes valid. The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z. Optional.')]
-    [System.String] $StartDateTime
-}
-
-class MSFT_MicrosoftGraphkeyCredential
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('A 40-character binary type that can be used to identify the credential. Optional. When not provided in the payload, defaults to the thumbprint of the certificate.')]
-    [System.String] $CustomKeyIdentifier
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Friendly name for the key. Optional.')]
-    [System.String] $DisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The date and time at which the credential expires. The DateTimeOffset type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.')]
-    [System.String] $EndDateTime
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The unique identifier (GUID) for the key.')]
-    [System.String] $KeyId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The certificate''s raw data in byte array converted to Base64 string.')]
-    [System.String] $Key
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The date and time at which the credential becomes valid.The Timestamp type represents date and time information using ISO 8601 format and is always in UTC time. For example, midnight UTC on Jan 1, 2014 is 2014-01-01T00:00:00Z.')]
-    [System.String] $StartDateTime
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of key credential for example, Symmetric, AsymmetricX509Cert.')]
-    [System.String] $Type
-
-    [DscProperty()]
-    [System.ComponentModel.Description('A string that describes the purpose for which the key can be used for example, Verify.')]
-    [System.String] $Usage
 }
 
 class MSFT_MicrosoftGraphInformationalUrl

@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneMicrosoftTunnelConfiguration : M365DSCIntuneResourceBase
@@ -251,15 +252,4 @@ class IntuneMicrosoftTunnelConfiguration : M365DSCIntuneResourceBase
     {
         return Get-MgBetaDeviceManagementMicrosoftTunnelConfiguration -All -Filter $this.Filter -ErrorAction Stop
     }
-}
-
-class MSFT_MicrosoftGraphKeyValuePair2
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Name for this key-value pair')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Value for this key-value pair')]
-    [System.String] $Value
 }

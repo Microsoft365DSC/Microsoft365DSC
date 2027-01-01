@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCIntuneResourceBase
@@ -316,97 +317,4 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADHybridJoined : M365DSCIntune
         $mergedFilter = $this.GetMergedFilter("isof('microsoft.graph.activeDirectoryWindowsAutopilotDeploymentProfile')")
         return Get-MgBetaDeviceManagementWindowsAutopilotDeploymentProfile -Filter $mergedFilter -All -ErrorAction Stop
     }
-}
-
-class MSFT_MicrosoftGraphwindowsEnrollmentStatusScreenSettings
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Allow or block user to use device before profile and app installation complete')]
-    [System.Nullable[System.Boolean]] $AllowDeviceUseBeforeProfileAndAppInstallComplete
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Allow the user to continue using the device on installation failure')]
-    [System.Nullable[System.Boolean]] $AllowDeviceUseOnInstallFailure
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Allow or block log collection on installation failure')]
-    [System.Nullable[System.Boolean]] $AllowLogCollectionOnInstallFailure
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Allow the user to retry the setup on installation failure')]
-    [System.Nullable[System.Boolean]] $BlockDeviceSetupRetryByUser
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Set custom error message to show upon installation failure')]
-    [System.String] $CustomErrorMessage
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Show or hide installation progress to user')]
-    [System.Nullable[System.Boolean]] $HideInstallationProgress
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Set installation progress timeout in minutes')]
-    [System.Nullable[System.UInt32]] $InstallProgressTimeoutInMinutes
-}
-
-class MSFT_MicrosoftGraphoutOfBoxExperienceSetting
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('AAD join authentication type. Possible values are: shared, singleUser.')]
-    [ValidateSet('shared', 'singleUser')]
-    [System.String] $DeviceUsageType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('If set to true, then the user can''t start over with different account, on company sign-in')]
-    [System.Nullable[System.Boolean]] $EscapeLinkHidden
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Show or hide EULA to user')]
-    [System.Nullable[System.Boolean]] $EulaHidden
-
-    [DscProperty()]
-    [System.ComponentModel.Description('If set, then skip the keyboard selection page if Language and Region are set')]
-    [System.Nullable[System.Boolean]] $KeyboardSelectionPageSkipped
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Show or hide privacy settings to user')]
-    [System.Nullable[System.Boolean]] $PrivacySettingsHidden
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Type of user. Possible values are: administrator, standard.')]
-    [ValidateSet('administrator', 'standard')]
-    [System.String] $UserType
-}
-
-class MSFT_DeviceManagementConfigurationPolicyAssignments
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the target assignment.')]
-    [ValidateSet('#microsoft.graph.cloudPcManagementGroupAssignmentTarget', '#microsoft.graph.groupAssignmentTarget', '#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget', '#microsoft.graph.configurationManagerCollectionAssignmentTarget')]
-    [System.String] $dataType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of filter of the target assignment i.e. Exclude or Include. Possible values are:none, include, exclude.')]
-    [ValidateSet('none', 'include', 'exclude')]
-    [System.String] $deviceAndAppManagementAssignmentFilterType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Id of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The display name of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Id that is the target of the assignment.')]
-    [System.String] $groupId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Display Name that is the target of the assignment.')]
-    [System.String] $groupDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
-    [System.String] $collectionId
 }

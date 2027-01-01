@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class PlacesDesk : M365DSCResourceBase
@@ -317,35 +318,4 @@ class PlacesDesk : M365DSCResourceBase
 
         return $this.ResourceCache['Sections'][$Id]
     }
-}
-
-class MSFT_MicrosoftGraphOutlookGeoCoordinates
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The altitude of the location.')]
-    [System.Nullable[System.Double]] $Altitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The latitude of the location.')]
-    [System.Nullable[System.Double]] $Latitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The longitude of the location.')]
-    [System.Nullable[System.Double]] $Longitude
-}
-
-class MSFT_MicrosoftGraphPlaceMode
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The email address of the user that the place is assigned to. Only applies to desks in the assigned mode.')]
-    [System.String] $AssignedUserEmailAddress
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The reason that marks the place as unavailable. Required for the unavailable mode.')]
-    [System.String] $Reason
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of the mode.')]
-    [ValidateSet('#microsoft.graph.assignedPlaceMode', '#microsoft.graph.reservablePlaceMode', '#microsoft.graph.dropInPlaceMode', '#microsoft.graph.unavailablePlaceMode')]
-    [System.String] $odataType
 }

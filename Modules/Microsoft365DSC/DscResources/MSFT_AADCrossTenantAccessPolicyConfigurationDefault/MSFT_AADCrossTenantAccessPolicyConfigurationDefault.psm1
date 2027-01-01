@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
@@ -372,49 +373,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
     }
 }
 
-class MSFT_AADCrossTenantAccessPolicyAppServiceConnectSetting
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines the target applications that are allowed for inbound app service connect across tenant boundaries.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $Applications
-}
-
-class MSFT_AADCrossTenantAccessPolicyAutomaticUserConsentSettings
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether you want to automatically trust Inbound invitations.')]
-    [System.Nullable[System.Boolean]] $InboundAllowed
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether you want to automatically trust Outbound invitations.')]
-    [System.Nullable[System.Boolean]] $OutboundAllowed
-}
-
-class MSFT_AADCrossTenantAccessPolicyB2BSetting
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of applications targeted with your cross-tenant access policy.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $Applications
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of users and groups targeted with your cross-tenant access policy.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $UsersAndGroups
-}
-
-class MSFT_AADCrossTenantAccessPolicyInboundTrust
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether compliant devices from external Azure AD organizations are trusted.')]
-    [System.Nullable[System.Boolean]] $IsCompliantDeviceAccepted
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether hybrid Azure AD joined devices from external Azure AD organizations are trusted.')]
-    [System.Nullable[System.Boolean]] $IsHybridAzureADJoinedDeviceAccepted
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether MFA from external Azure AD organizations is trusted.')]
-    [System.Nullable[System.Boolean]] $IsMfaAccepted
-}
 
 class MSFT_AADDefaultInvitationRedemptionIdentityProviderConfiguration
 {
@@ -427,115 +385,4 @@ class MSFT_AADDefaultInvitationRedemptionIdentityProviderConfiguration
     [System.ComponentModel.Description('The fallback identity provider to be used in case no primary identity provider can be used for guest invitation redemption. The possible values are: defaultConfiguredIdp, emailOneTimePasscode, or microsoftAccount.')]
     [ValidateSet('defaultConfiguredIdp', 'emailOneTimePasscode', 'microsoftAccount')]
     [System.String] $FallbackIdentityProvider
-}
-
-class MSFT_AADCrossTenantAccessPolicyM365CollaborationInboundSetting
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines the target users from other organizations who are allowed inbound Microsoft 365 collaboration with your organization.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $Users
-}
-
-class MSFT_AADCrossTenantAccessPolicyM365CollaborationOutboundSetting
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines the target users and groups in your organization who are allowed outbound Microsoft 365 collaboration with external organizations.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $UsersAndGroups
-}
-
-class MSFT_M365CapabilityBase
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The name or identifier of the capability. Key.')]
-    [ValidateSet('anonymousCalendarSharingFreeBusyDetail', 'anonymousCalendarSharingFreeBusyReviewer', 'anonymousCalendarSharingFreeBusySimple', 'crossTenantCalendarAvailabilityBasic', 'crossTenantCalendarAvailabilityLimitedDetails', 'crossTenantCalendarSharingFreeBusyDetail', 'crossTenantCalendarSharingFreeBusyReviewer', 'crossTenantCalendarSharingFreeBusySimple', 'crossTenantMailTipsAll', 'crossTenantMailTipsLimited', 'crossTenantMigration', 'crossTenantOpenProfileCard', 'crossTenantPlacesDeskBooking', 'crossTenantPlacesRoomBooking')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The inbound access settings for the capability.')]
-    [MSFT_M365CapabilityInboundAccess] $InboundAccess
-}
-
-class MSFT_M365CapabilityInboundAccess
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Indicates whether this capability should be allowed or blocked for inbound access.')]
-    [System.Nullable[System.Boolean]] $IsAllowed
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies the included and excluded resource scopes for the capability.')]
-    [MSFT_M365CapabilityResourceScopes] $ResourceScopes
-}
-
-class MSFT_M365CapabilityResourceScopes
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Resources to include in the scope.')]
-    [MSFT_M365CapabilityResourceScope[]] $Included
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Resources to exclude from the scope. If a resource appears in both included and excluded, the excluded property takes precedence.')]
-    [MSFT_M365CapabilityResourceScope[]] $Excluded
-}
-
-class MSFT_M365CapabilityResourceScope
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The ID of the resource to modify. The value is either All, to apply the capability to all resources of the type specified by resourceType (all users or all groups), or the name or GUID of a specific user or group.')]
-    [System.String] $ResourceIdentifier
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of resource. The possible values are: none, group, user.')]
-    [ValidateSet('none', 'group', 'user')]
-    [System.String] $ResourceType
-}
-
-class MSFT_AADCrossTenantAccessPolicyTenantRestrictions
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of applications targeted with your cross-tenant access policy.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $Applications
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines the rule for filtering devices and whether devices satisfying the rule should be allowed or blocked. This property isn''t supported on the server side yet.')]
-    [MSFT_AADDevicesFilter] $Devices
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of users and groups targeted with your cross-tenant access policy.')]
-    [MSFT_AADCrossTenantAccessPolicyTargetConfiguration] $UsersAndGroups
-}
-
-class MSFT_AADCrossTenantAccessPolicyTargetConfiguration
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines whether access is allowed or blocked. The possible values are: allowed, blocked, unknownFutureValue.')]
-    [ValidateSet('allowed', 'blocked', 'unknownFutureValue')]
-    [System.String] $AccessType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Specifies whether to target users, groups, or applications with this rule.')]
-    [MSFT_AADCrossTenantAccessPolicyTarget[]] $Targets
-}
-
-class MSFT_AADDevicesFilter
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Determines whether devices that satisfy the rule should be allowed or blocked. The possible values are: allowed, blocked.')]
-    [ValidateSet('allowed', 'blocked')]
-    [System.String] $Mode
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Defines the rule to filter the devices. For example, ''device.deviceAttribute2 -eq ''PrivilegedAccessWorkstation''.')]
-    [System.String] $Rule
-}
-
-class MSFT_AADCrossTenantAccessPolicyTarget
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Defines the target for cross-tenant access policy settings and can have one of the following values: The unique identifier of the user, group, or application, AllUsers, AllApplications - Refers to any Microsoft cloud application, Office365 - Includes the applications mentioned as part of the Office 365 suite.')]
-    [System.String] $Target
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of resource that you want to target. The possible values are: user, group, application, unknownFutureValue.')]
-    [ValidateSet('user', 'group', 'application', 'unknownFutureValue')]
-    [System.String] $TargetType
 }

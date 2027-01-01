@@ -72,9 +72,11 @@ foreach ($directory in (Get-ChildItem -Path $sourceRoot -Directory -Filter 'MSFT
 $descriptionJson = $descriptions | ConvertTo-Json -Depth 5 -Compress
 $propertyDescriptions = @{}
 $propertyBase = @{}
-foreach ($sourceFile in (Get-ChildItem -Path $sourceRoot -Directory -Filter 'MSFT_*' |
-            ForEach-Object { Join-Path -Path $_.FullName -ChildPath "$($_.Name).psm1" } |
-            Where-Object { Test-Path -Path $_ }))
+$sourceFiles = @(Join-Path -Path $sourceRoot -ChildPath '_Base/M365DSCComplexTypes.psm1')
+$sourceFiles += Get-ChildItem -Path $sourceRoot -Directory -Filter 'MSFT_*' |
+    ForEach-Object { Join-Path -Path $_.FullName -ChildPath "$($_.Name).psm1" } |
+    Where-Object { Test-Path -Path $_ }
+foreach ($sourceFile in $sourceFiles)
 {
     $ast = [System.Management.Automation.Language.Parser]::ParseFile($sourceFile, [ref] $null, [ref] $null)
 

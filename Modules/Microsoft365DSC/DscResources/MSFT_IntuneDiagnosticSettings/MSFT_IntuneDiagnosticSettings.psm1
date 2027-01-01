@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
@@ -274,15 +275,4 @@ class IntuneDiagnosticSettings : M365DSCIntuneResourceBase
             Name = $Instance.Name
         }
     }
-}
-
-class MSFT_AzureDiagnosticSettingsCategory
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name of the category.')]
-    [System.String] $Category
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Is the log category enabled or not.')]
-    [System.Nullable[System.Boolean]] $enabled
 }

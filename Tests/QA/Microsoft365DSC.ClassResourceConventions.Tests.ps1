@@ -172,6 +172,9 @@ BeforeDiscovery {
     # The security namespace token of Azure DevOps, not a secret.
     $publicProperties = @('ADOPermission.Token')
 
+    $sharedTypesPath = Join-Path -Path $resourcesPath -ChildPath '_Base/M365DSCComplexTypes.psm1'
+    $declaredClasses = @([System.Management.Automation.Language.Parser]::ParseFile($sharedTypesPath, [ref] $null, [ref] $null).EndBlock.Statements)
+
     foreach ($file in (Get-ChildItem -Path $resourcesPath -Filter 'MSFT_*.psm1' -File -Recurse))
     {
         $resourceName = $file.Directory.Name
@@ -186,22 +189,7 @@ BeforeDiscovery {
         $mainClass = $classes | Where-Object { $_.Name -eq ($resourceName -replace '^MSFT_', '') } | Select-Object -First 1
         if ($null -eq $mainClass) { continue }
 
-        #region text properties with the name of a secret
-        foreach ($class in $classes)
-        {
-            foreach ($property in ($class.Members | Where-Object {
-                        $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
-            {
-                $propertyPath = '{0}.{1}' -f ($class.Name -replace '^MSFT_', ''), $property.Name
-                if ($property.PropertyType.TypeName.Name -in @('System.String', 'String') -and
-                    $property.Name -match '(password|passphrase|secret|sharedkey|workspacekey|communitystring|token)$' -and
-                    $property.Name -notin $secretNames -and $propertyPath -notin $publicProperties)
-                {
-                    $unmaskedSecrets.Add($propertyPath)
-                }
-            }
-        }
-        #endregion
+        $declaredClasses += $classes
 
         #region texts of the authentication properties
         foreach ($property in ($mainClass.Members | Where-Object {
@@ -581,6 +569,23 @@ BeforeDiscovery {
         }
         #endregion
     }
+
+    #region text properties with the name of a secret
+    foreach ($class in $declaredClasses)
+    {
+        foreach ($property in ($class.Members | Where-Object {
+                    $_ -is [System.Management.Automation.Language.PropertyMemberAst] }))
+        {
+            $propertyPath = '{0}.{1}' -f ($class.Name -replace '^MSFT_', ''), $property.Name
+            if ($property.PropertyType.TypeName.Name -in @('System.String', 'String') -and
+                $property.Name -match '(password|passphrase|secret|sharedkey|workspacekey|communitystring|token)$' -and
+                $property.Name -notin $secretNames -and $propertyPath -notin $publicProperties)
+            {
+                $unmaskedSecrets.Add($propertyPath)
+            }
+        }
+    }
+    #endregion
 
     $schemaPath = Join-Path -Path $PSScriptRoot -ChildPath '../../Modules/Microsoft365DSC/SchemaDefinition.json'
     $isSchemaBuilt = Test-Path -Path $schemaPath
