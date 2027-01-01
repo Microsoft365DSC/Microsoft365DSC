@@ -50,6 +50,8 @@
     several applications had its name.
   * Fixed an issue where `Owners` that were not specified were removed.
     FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
+  * Fixed an issue where a service principal could not be removed from `Owners`.
+  * Fixed an issue where `Owners` could not be added to a new application.
 * AADAuthenticationFeatureTogglePolicy
   * Initial release.
 * AADAuthenticationFlowPolicy
@@ -82,6 +84,7 @@
   * Fixed an issue where `TrustedCertificateAuthorities` that were not specified were
     removed.
     FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
+  * Fixed an issue where the root authority could not be replaced.
 * AADConditionalAccessPolicy
   * Added support for display names in `IncludeServicePrincipals` and
     `ExcludeServicePrincipals`.

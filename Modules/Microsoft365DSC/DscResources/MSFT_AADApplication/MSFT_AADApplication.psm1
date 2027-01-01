@@ -468,6 +468,7 @@ class AADApplication : M365DSCResourceBase
             {
                 $appOwners = Get-MgApplicationOwner -ApplicationId $AADApp.Id -All
             }
+            $this.ResourceCache['Owners'] = $appOwners
             foreach ($Owner in $($appOwners | Where-Object { -not $_.DeletedDateTime }))
             {
                 if ($Owner.userPrincipalName)
@@ -1128,7 +1129,9 @@ class AADApplication : M365DSCResourceBase
                     }
                     try
                     {
-                        New-MgApplicationOwnerByRef -ApplicationId $currentAADApp.ObjectId -BodyParameter $ownerObject | Out-Null
+                        Invoke-M365DSCCommand -ScriptBlock {
+                            New-MgApplicationOwnerByRef -ApplicationId $currentAADApp.ObjectId -BodyParameter $ownerObject -ErrorAction Stop
+                        } -RetryOnNotFoundError -MaxRetries 5 | Out-Null
                     }
                     catch
                     {
@@ -1152,7 +1155,9 @@ class AADApplication : M365DSCResourceBase
                         }
                         else
                         {
-                            $ownerObjectId = $diff.InputObject
+                            $ownerObjectId = ($this.ResourceCache['Owners'] |
+                                Where-Object -Property DisplayName -EQ $diff.InputObject |
+                                Select-Object -First 1).Id
                         }
                         Remove-MgApplicationOwnerDirectoryObjectByRef -ApplicationId $currentAADApp.ObjectId -DirectoryObjectId $ownerObjectId -ErrorAction Stop
                     }

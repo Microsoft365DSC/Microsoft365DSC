@@ -275,6 +275,13 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                     $currentCAs = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
                         -CertificateBasedApplicationConfigurationId $currentInstance.Id
 
+                    # Graph allows only one root authority and doesn't allow its removal
+                    $currentRoot = $currentCAs | Where-Object -Property IsRootAuthority -EQ $true
+                    $desiredRoot = $this.TrustedCertificateAuthorities | Where-Object -Property IsRootAuthority -EQ $true
+                    $currentRootCertificate = $this.ConvertToBase64CertificateValue($currentRoot.Certificate)
+                    $desiredRootCertificate = $this.ConvertToBase64CertificateValue($desiredRoot.Certificate)
+                    $replaceRoot = $null -ne $currentRoot -and $null -ne $desiredRoot -and $currentRootCertificate -ne $desiredRootCertificate
+
                     # Remove certificate authorities that are no longer needed
                     foreach ($currentCA in $currentCAs)
                     {
@@ -295,7 +302,8 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                             }
                         }
 
-                        if (-not $found)
+                        $isReplacedRoot = $replaceRoot -and $currentCA.IsRootAuthority
+                        if (-not $found -and -not $isReplacedRoot)
                         {
                             Write-Verbose -Message "Removing certificate authority: $($currentCA.Issuer)"
                             Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
@@ -303,6 +311,25 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                 -CertificateAuthorityAsEntityId $currentCA.Id `
                                 -ErrorAction Stop
                         }
+                    }
+
+                    # The certificates of the other authorities must match the root authority
+                    if ($replaceRoot)
+                    {
+                        Write-Verbose -Message "Replacing root certificate authority: $($currentRoot.Issuer)"
+                        $rootParams = @{
+                            Certificate     = $desiredRootCertificate
+                            IsRootAuthority = $true
+                        }
+
+                        $this.InvokeWithRetry({
+                                Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                    -CertificateAuthorityAsEntityId $currentRoot.Id `
+                                    -BodyParameter $rootParams `
+                                    -ErrorAction Stop
+                            })
+                        $currentRoot.Certificate = $desiredRootCertificate
                     }
 
                     # Add or update certificate authorities
@@ -333,9 +360,12 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                                     IsRootAuthority = $desiredCA.IsRootAuthority
                                 }
 
-                                New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
-                                    -CertificateBasedApplicationConfigurationId $currentInstance.Id `
-                                    -BodyParameter $caParams
+                                $this.InvokeWithRetry({
+                                        New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority `
+                                            -CertificateBasedApplicationConfigurationId $currentInstance.Id `
+                                            -BodyParameter $caParams `
+                                            -ErrorAction Stop
+                                    })
                             }
                             else
                             {
@@ -407,6 +437,28 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
     {
         return @{
             ExcludedProperties = @('Issuer', 'IssuerSubjectKeyIdentifier')
+        }
+    }
+
+    # Graph doesn't accept a certificate for some seconds after the other authorities were changed
+    hidden [void] InvokeWithRetry([System.Management.Automation.ScriptBlock] $Command)
+    {
+        $state = @{ Error = $null }
+        $isAccepted = Wait-M365DSCCondition -Description "the change of the certificate authorities of {$($this.DisplayName)}" -MaxAttempts 12 -ScriptBlock {
+            try
+            {
+                $null = & $Command
+                return $true
+            }
+            catch
+            {
+                $state.Error = $_
+                return $false
+            }
+        }
+        if (-not $isAccepted)
+        {
+            throw $state.Error
         }
     }
 
