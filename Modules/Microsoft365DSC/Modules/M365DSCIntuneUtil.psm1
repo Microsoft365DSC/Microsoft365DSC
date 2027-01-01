@@ -3203,6 +3203,83 @@ function ConvertTo-M365DSCIntuneScheduledAction
     )
 }
 
+<#
+.SYNOPSIS
+    Updates the localized messages of a notification message template.
+
+.DESCRIPTION
+    Adds and updates the desired messages and removes the messages of all other locales.
+
+.PARAMETER NotificationMessageTemplateId
+    Specifies the id of the template.
+
+.PARAMETER CurrentMessages
+    Specifies the messages that the template has.
+
+.PARAMETER DesiredMessages
+    Specifies the messages that the template should have, as hashtables in the format of the Graph API.
+
+.EXAMPLE
+    Update-M365DSCIntuneLocalizedNotificationMessage -NotificationMessageTemplateId $template.Id -CurrentMessages $currentMessages -DesiredMessages $desiredMessages
+#>
+function Update-M365DSCIntuneLocalizedNotificationMessage
+{
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $NotificationMessageTemplateId,
+
+        [Parameter()]
+        [System.Object[]]
+        $CurrentMessages,
+
+        [Parameter()]
+        [System.Object[]]
+        $DesiredMessages
+    )
+
+    # The service only moves the default flag to another message and does not delete the default message.
+    $sortedMessages = $DesiredMessages | Sort-Object -Property isDefault -Descending
+    foreach ($message in $sortedMessages)
+    {
+        $parameters = @{
+            NotificationMessageTemplateId = $NotificationMessageTemplateId
+            BodyParameter                 = $message.Clone()
+        }
+        if (-not $message.isDefault)
+        {
+            $parameters.BodyParameter.Remove('isDefault')
+        }
+
+        if ($message.locale -in $CurrentMessages.locale)
+        {
+            Write-Verbose -Message "Updating the localized message {$($message.locale)} of the template with Id {$NotificationMessageTemplateId}"
+            $parameters.BodyParameter.Remove('locale')
+            $parameters.LocalizedNotificationMessageId = "$($NotificationMessageTemplateId)_$($message.locale)"
+            Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage @parameters | Out-Null
+        }
+        else
+        {
+            Write-Verbose -Message "Adding the localized message {$($message.locale)} to the template with Id {$NotificationMessageTemplateId}"
+            New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage @parameters | Out-Null
+        }
+    }
+
+    foreach ($message in $CurrentMessages)
+    {
+        if ($message.locale -in $DesiredMessages.locale)
+        {
+            continue
+        }
+
+        Write-Verbose -Message "Removing the localized message {$($message.locale)} from the template with Id {$NotificationMessageTemplateId}"
+        Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage `
+            -NotificationMessageTemplateId $NotificationMessageTemplateId `
+            -LocalizedNotificationMessageId "$($NotificationMessageTemplateId)_$($message.locale)"
+    }
+}
+
 Export-ModuleMember -Function @(
     'Clear-M365DSCIntuneAssignmentFilterCache',
     'Confirm-M365DSCIntuneBaselineSetting',
@@ -3238,6 +3315,7 @@ Export-ModuleMember -Function @(
     'Update-DeviceConfigurationPolicyAssignment',
     'Update-IntuneDeviceConfigurationPolicy',
     'Update-M365DSCIntuneCertificateReference',
+    'Update-M365DSCIntuneLocalizedNotificationMessage',
     'Wait-ForFileProcessing',
     'Wait-M365DSCIntuneMobileAppPublished'
 )

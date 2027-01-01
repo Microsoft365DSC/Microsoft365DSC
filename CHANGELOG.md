@@ -417,6 +417,8 @@
 * IntuneCorporateDeviceIdentifier
   * Fixed an issue where `Id` and `Platform` of the devices were always reported as
     drift.
+* IntuneDeviceComplianceNotificationMessageTemplate
+  * Fixed an issue where an update without `LocalizedNotificationMessages` failed.
 * IntuneDeviceCompliancePolicyAndroidOpenSourceProject
   * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner
@@ -467,6 +469,8 @@
   * Fixed an issue where certificates could not be removed from a policy.
 * IntuneDeviceEnrollmentLimitRestriction
   * Fixed an issue where an update without `Priority` sent an empty priority.
+* IntuneDeviceEnrollmentNotification
+  * Initial release.
 * IntuneDeviceEnrollmentPlatformRestriction
   * Fixed an issue where an unblocked `WindowsMobileRestriction` was not reverted to
     blocked.

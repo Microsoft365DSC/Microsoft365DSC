@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceBase
@@ -192,12 +193,8 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceB
             $policy = New-MgBetaDeviceManagementNotificationMessageTemplate -BodyParameter $createParameters
             #endregion
 
-            foreach ($messageTemplate in $localizedNotificationMessagesConverted)
-            {
-                New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage `
-                    -NotificationMessageTemplateId $policy.Id `
-                    -BodyParameter $messageTemplate
-            }
+            Update-M365DSCIntuneLocalizedNotificationMessage -NotificationMessageTemplateId $policy.Id `
+                -DesiredMessages $localizedNotificationMessagesConverted
         }
         elseif ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Present')
         {
@@ -213,38 +210,11 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceB
                 -NotificationMessageTemplateId $currentInstance.Id `
                 -BodyParameter $updateParameters
 
-            $comparison = Compare-Object -ReferenceObject $localizedNotificationMessagesConverted.Locale -DifferenceObject $currentInstance.LocalizedNotificationMessages.Locale -IncludeEqual
-            foreach ($compare in $comparison)
+            if ($null -ne $localizedNotificationMessagesConverted)
             {
-                if ($compare.SideIndicator -eq '=>')
-                {
-                    Write-Verbose -Message "Removing the Localized Notification Message with Locale {$($compare.InputObject)} from the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)}"
-                    Remove-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage `
-                        -NotificationMessageTemplateId $currentInstance.Id `
-                        -LocalizedNotificationMessageId "$($currentInstance.Id)_$($compare.InputObject)"
-                }
-                elseif ($compare.SideIndicator -eq '<=')
-                {
-                    Write-Verbose -Message "Adding the Localized Notification Message with Locale {$($compare.InputObject)} to the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)}"
-                    $messageTemplate = $localizedNotificationMessagesConverted | Where-Object { $_.locale -eq $compare.InputObject }
-                    New-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage `
-                        -NotificationMessageTemplateId $currentInstance.Id `
-                        -BodyParameter $messageTemplate
-                }
-                elseif ($compare.SideIndicator -eq '==')
-                {
-                    Write-Verbose -Message "Updating the Localized Notification Message with Locale {$($compare.InputObject)} in the Intune Device Compliance Notification Message Template with Id {$($currentInstance.Id)}"
-                    $messageTemplate = $localizedNotificationMessagesConverted | Where-Object { $_.locale -eq $compare.InputObject }
-                    $messageTemplate.Remove('locale') | Out-Null
-                    if (-not $messageTemplate.isDefault)
-                    {
-                        $messageTemplate.Remove('isDefault') | Out-Null
-                    }
-                    Update-MgBetaDeviceManagementNotificationMessageTemplateLocalizedNotificationMessage `
-                        -NotificationMessageTemplateId $currentInstance.Id `
-                        -LocalizedNotificationMessageId "$($currentInstance.Id)_$($compare.InputObject)" `
-                        -BodyParameter $messageTemplate
-                }
+                Update-M365DSCIntuneLocalizedNotificationMessage -NotificationMessageTemplateId $currentInstance.Id `
+                    -CurrentMessages $currentInstance.LocalizedNotificationMessages `
+                    -DesiredMessages $localizedNotificationMessagesConverted
             }
             #endregion
         }
@@ -271,24 +241,4 @@ class IntuneDeviceComplianceNotificationMessageTemplate : M365DSCIntuneResourceB
             -All `
             -ErrorAction Stop
     }
-}
-
-class MSFT_DeviceManagementNotificationMessageTemplate
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('If this is the default message template.')]
-    [System.Nullable[System.Boolean]] $IsDefault
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The locale of the message template.')]
-    [ValidateSet('ar-sa', 'bg-bg', 'cs-cz', 'da-dk', 'de-de', 'el-gr', 'en-gb', 'en-us', 'es-es', 'es-mx', 'et-ee', 'fi-fi', 'fr-ca', 'fr-fr', 'he-il', 'hr-hr', 'hu-hu', 'it-it', 'ja-jp', 'ko-kr', 'lt-lt', 'lv-lv', 'nb-no', 'nl-nl', 'pl-pl', 'pt-br', 'pt-pt', 'ro-ro', 'sk-sk', 'sl-si', 'ru-ru', 'sr-Latn-rs', 'sv-se', 'th-th', 'tr-tr', 'uk-ua', 'zh-cn', 'zh-tw')]
-    [System.String] $Locale
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The body of the message template')]
-    [System.String] $MessageTemplate
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The subject of the message template.')]
-    [System.String] $Subject
 }
