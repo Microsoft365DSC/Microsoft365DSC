@@ -1031,6 +1031,11 @@
         Remove  = '*'
         Export  = '*'
     }
+    IntuneDeviceConfigurationPkcsCertificatePolicyAndroidDeviceOwner = @{
+        Get    = 'RootCertificate'
+        Update = 'RootCertificate'
+        Export = 'RootCertificate'
+    }
     IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork = @{
         Get    = 'RootCertificate'
         Update = 'RootCertificate'
