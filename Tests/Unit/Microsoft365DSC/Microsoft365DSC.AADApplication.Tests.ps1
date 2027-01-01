@@ -56,6 +56,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             Mock -CommandName Get-MgBetaPolicyTokenLifetimePolicy -MockWith {
             }
 
+            Mock -CommandName Update-M365DSCAssignedPolicy -MockWith {
+            }
+
             Mock -CommandName New-MgApplicationTokenLifetimePolicyByRef -MockWith {
             }
 
@@ -558,6 +561,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     KnownClientApplications           = ''
                     LogoutURL                         = 'https://app.contoso.com/logout'
                     PublicClient                      = $false
+                    TokenIssuancePolicy               = 'Expense Reporting SAML'
                     ReplyURLs                         = 'https://app.contoso.com'
                     IsDeviceOnlyAuthSupported         = $false
                     IsDisabled                        = $true
@@ -696,6 +700,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.api.PreAuthorizedApplications.permissionIds -contains '6a5b2c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
                 } -Exactly 1
                 Should -Invoke -CommandName 'Remove-MgApplicationOwnerDirectoryObjectByRef' -Exactly 0
+                Should -Invoke -CommandName 'Update-M365DSCAssignedPolicy' -ParameterFilter {
+                    $PolicyType -eq 'tokenIssuancePolicies' -and $Policy -eq 'Expense Reporting SAML'
+                } -Exactly 1
 
                 $ownerParams = $testParams.Clone()
                 $ownerParams.Owners = @('owner@contoso.com')
