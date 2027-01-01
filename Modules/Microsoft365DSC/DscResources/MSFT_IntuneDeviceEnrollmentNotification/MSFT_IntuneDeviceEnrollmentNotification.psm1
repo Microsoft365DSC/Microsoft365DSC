@@ -171,13 +171,12 @@ class IntuneDeviceEnrollmentNotification : M365DSCIntuneResourceBase
         {
             $null = $this.Connect('MicrosoftGraph')
 
-            $currentInstance = $this.Get().ToHashtable()
-
-            if ($this.Assignments.dataType -contains '#microsoft.graph.exclusionGroupAssignmentTarget')
+            if ($this.Ensure -eq 'Present')
             {
-                throw "The notification {$($this.DisplayName)} cannot exclude groups. Intune would assign the notification to them."
+                Assert-M365DSCIntuneNoExcludedGroup -DisplayName $this.DisplayName -Assignments $this.Assignments
             }
 
+            $currentInstance = $this.Get().ToHashtable()
             $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
             if ($boundParameters.ContainsKey('RoleScopeTagIds'))

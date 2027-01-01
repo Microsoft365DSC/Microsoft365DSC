@@ -242,6 +242,11 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCIntuneResourceBase
 
         Write-Verbose -Message "Setting configuration of the Intune Device Enrollment Status Page for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
+        if ($this.Ensure -eq 'Present')
+        {
+            Assert-M365DSCIntuneNoExcludedGroup -DisplayName $this.DisplayName -Assignments $this.Assignments
+        }
+
         $currentInstance = $this.Get().ToHashtable()
         $boundParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 

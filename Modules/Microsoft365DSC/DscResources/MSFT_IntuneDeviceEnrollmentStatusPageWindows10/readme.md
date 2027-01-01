@@ -8,3 +8,5 @@ Intune Device Enrollment Status Page Configuration for Windows10
 it is possible that the priority cannot be set correctly because not enough policies exist in the tenant.
 
 To prevent this issue from happening, either define the resources with their priority increasing or use the `DependsOn` property to define a relation to the one that needs to be processed first.
+
+**Please note:** Intune does not support excluded groups in the assignments of a status page.

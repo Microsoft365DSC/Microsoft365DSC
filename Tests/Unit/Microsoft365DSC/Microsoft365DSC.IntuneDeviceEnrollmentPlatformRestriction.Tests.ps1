@@ -125,6 +125,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $null -ne $BodyParameter.platformRestriction -and
                     $BodyParameter.platformRestriction.isServerEnrollmentBlocked -eq $false
                 }
+
+                $testParams.Assignments = @(
+                    [MSFT_DeviceManagementConfigurationPolicyAssignments] @{
+                        dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                        groupDisplayName = 'Excluded Devices'
+                    }
+                )
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceEnrollmentPlatformRestriction' -Property $testParams).Set() } | Should -Throw '*cannot exclude groups*'
             }
         }
 

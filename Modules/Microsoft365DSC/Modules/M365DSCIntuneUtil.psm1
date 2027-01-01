@@ -483,6 +483,41 @@ function Assert-M365DSCIntuneExclusionGroupResolved
 
 <#
 .SYNOPSIS
+    Throws when the assignments of an enrollment configuration contain an excluded group.
+
+.DESCRIPTION
+    Intune stores an excluded group of an enrollment configuration as an included group.
+
+.PARAMETER DisplayName
+    Specifies the display name of the enrollment configuration.
+
+.PARAMETER Assignments
+    Specifies the assignments of the configuration.
+
+.EXAMPLE
+    Assert-M365DSCIntuneNoExcludedGroup -DisplayName $this.DisplayName -Assignments $this.Assignments
+#>
+function Assert-M365DSCIntuneNoExcludedGroup
+{
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $DisplayName,
+
+        [Parameter()]
+        [System.Object[]]
+        $Assignments
+    )
+
+    if ($Assignments.dataType -contains '#microsoft.graph.exclusionGroupAssignmentTarget')
+    {
+        throw "The enrollment configuration {$DisplayName} cannot exclude groups. Intune would assign the configuration to them."
+    }
+}
+
+<#
+.SYNOPSIS
     Returns the tenant id of the Microsoft Graph connection.
 
 .OUTPUTS
@@ -3281,6 +3316,7 @@ function Update-M365DSCIntuneLocalizedNotificationMessage
 }
 
 Export-ModuleMember -Function @(
+    'Assert-M365DSCIntuneNoExcludedGroup',
     'Clear-M365DSCIntuneAssignmentFilterCache',
     'Confirm-M365DSCIntuneBaselineSetting',
     'ConvertFrom-IntuneMobileAppAssignment',

@@ -12,3 +12,5 @@ After deploying the configuration, updating the policies is no longer possible. 
 
 * The first one contains the key for `AndroidRestriction`
 * The second one contains the key for `AndroidForWorkRestriction`
+
+**Please note:** Intune does not support excluded groups in the assignments of a platform restriction.

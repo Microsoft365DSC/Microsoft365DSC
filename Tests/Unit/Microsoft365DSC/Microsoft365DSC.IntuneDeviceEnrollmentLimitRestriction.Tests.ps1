@@ -131,6 +131,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should update the restriction from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceEnrollmentLimitRestriction' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDeviceManagementDeviceEnrollmentConfiguration -Exactly 1
+
+                $testParams.Assignments = @(
+                    [MSFT_DeviceManagementConfigurationPolicyAssignments] @{
+                        dataType         = '#microsoft.graph.exclusionGroupAssignmentTarget'
+                        groupDisplayName = 'Excluded Devices'
+                    }
+                )
+                { (New-M365DSCResourceInstance -ResourceName 'IntuneDeviceEnrollmentLimitRestriction' -Property $testParams).Set() } | Should -Throw '*cannot exclude groups*'
             }
         }
 
