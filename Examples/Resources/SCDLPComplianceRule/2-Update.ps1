@@ -62,6 +62,7 @@ Configuration Example
                 )
             }
             ContentExtensionMatchesWords                 = @("csv", "xlsx")
+            ContentFileTypeMatches                       = @("Word processing", "Spreadsheet")
             ContentIsNotLabeled                          = $false
             ContentIsShared                              = $false
             ContentPropertyContainsWords                 = @("Department:Finance")
@@ -74,6 +75,12 @@ Configuration Example
             DocumentNameMatchesWords                     = @("cardholder")
             DocumentSizeOver                             = "10MB"
             EncryptRMSTemplate                           = "Encrypt"
+            EndpointDlpRestrictions                      = @(
+                MSFT_SCDLPEndpointDlpRestriction{
+                    Setting = "Print"
+                    Value   = "Audit"
+                }
+            )
             EvaluateRulePerComponent                     = $false
             ExceptIfAccessScope                          = "NotInOrganization"
             ExceptIfAnyOfRecipientAddressContainsWords   = @("archive")
@@ -92,6 +99,7 @@ Configuration Example
                 )
             }
             ExceptIfContentExtensionMatchesWords         = @("pdf")
+            ExceptIfContentFileTypeMatches               = @("Archive")
             ExceptIfContentIsShared                      = $false
             ExceptIfContentPropertyContainsWords         = @("Department:Marketing")
             ExceptIfDocumentContainsWords                = @("public price list")
@@ -163,6 +171,12 @@ Configuration Example
             NotifyPolicyTipUrl                           = "https://intranet.contoso.com/compliance/payment-data"
             NotifyUser                                   = @("LastModifier")
             NotifyUserType                               = "Email,PolicyTip"
+            OnPremisesScannerDlpRestrictions             = @(
+                MSFT_SCDLPOnPremisesScannerDlpRestriction{
+                    Setting = "RestrictAccess"
+                    Value   = "RemoveOversharing"
+                }
+            )
             PrependSubject                               = "[Finance] "
             Priority                                     = 0
             ProcessingLimitExceeded                      = $false
@@ -188,6 +202,13 @@ Configuration Example
             SubjectMatchesPatterns                       = @("card number [0-9]{4}")
             SubjectOrBodyContainsWords                   = @("credit card")
             SubjectOrBodyMatchesPatterns                 = @("account number [0-9]+")
+            ThirdPartyAppDlpRestrictions                 = @(
+                MSFT_SCDLPThirdPartyAppDlpRestriction{
+                    App     = "Box"
+                    Setting = "SendMatch"
+                    Value   = "On"
+                }
+            )
             UnscannableDocumentExtensionIs               = @("dwg")
             WithImportance                               = "High"
             Ensure                                       = "Present"

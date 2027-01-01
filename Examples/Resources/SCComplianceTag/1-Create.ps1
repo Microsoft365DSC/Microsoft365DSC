@@ -26,14 +26,15 @@ Configuration Example
     {
         SCComplianceTag 'SCComplianceTag-Example'
         {
-            Name                  = "Financial Records"
-            Comment               = "Keeps financial records for 1025 days after modification"
-            IsRecordLabel         = $False
-            Notes                 = "Reviewed annually by the records management team"
-            RetentionAction       = "Keep"
-            RetentionDuration     = "1025"
-            RetentionType         = "ModificationAgeInDays"
-            FilePlanProperty      = MSFT_SCFilePlanProperty{
+            Name                      = "Financial Records"
+            Comment                   = "Keeps financial records for 1025 days after modification"
+            ComplianceTagForNextStage = "Archived Financial Records"
+            IsRecordLabel             = $False
+            Notes                     = "Reviewed annually by the records management team"
+            RetentionAction           = "Keep"
+            RetentionDuration         = "1025"
+            RetentionType             = "ModificationAgeInDays"
+            FilePlanProperty          = MSFT_SCFilePlanProperty{
                 FilePlanPropertyDepartment  = "Treasury"
                 FilePlanPropertyCitation    = "Sarbanes-Oxley Act"
                 FilePlanPropertyReferenceId = "FIN-1025"
@@ -41,10 +42,10 @@ Configuration Example
                 FilePlanPropertyCategory    = "Financial Reporting"
                 FilePlanPropertySubCategory = "Annual Statements"
             }
-            Ensure                = "Present"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            Ensure                    = "Present"
+            ApplicationId             = $ApplicationId
+            TenantId                  = $TenantId
+            CertificateThumbprint     = $CertificateThumbprint
         }
     }
 }
