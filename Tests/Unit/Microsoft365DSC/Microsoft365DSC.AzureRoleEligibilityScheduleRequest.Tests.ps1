@@ -160,6 +160,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     RoleDefinition       = "Owner";
                     ScheduleInfo         = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
                         expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
+                            endDateTime = '2025-10-31T04:40:09.0000000+02:00'
                             type        = 'afterDateTime'
                         }
                     }

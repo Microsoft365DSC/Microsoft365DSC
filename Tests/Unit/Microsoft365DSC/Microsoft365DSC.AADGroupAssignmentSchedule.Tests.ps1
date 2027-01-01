@@ -219,7 +219,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     ScheduleInfo     = @{
                         StartDateTime = '2025-01-23T08:00:00.0000000Z'
                         Expiration    = @{
-                            EndDateTime = '2099-12-23T08:00:00.0000000Z'
+                            EndDateTime = '2099-12-23T08:00:00Z'
                             Type        = 'afterDateTime'
                         }
                     }

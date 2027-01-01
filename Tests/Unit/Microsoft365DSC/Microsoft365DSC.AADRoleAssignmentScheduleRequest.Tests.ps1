@@ -233,6 +233,12 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.ScheduleInfo.expiration = [MSFT_AADRoleAssignmentScheduleRequestScheduleExpiration] @{
+                    endDateTime = [System.DateTime]::UtcNow.Date.AddDays(170).ToString('o')
+                    type        = 'afterDateTime'
+                }
+                (New-M365DSCResourceInstance -ResourceName 'AADRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
             }
         }
         Context -Name 'The instance has a duration without a start and the live schedule exists' -Fixture {

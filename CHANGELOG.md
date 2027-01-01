@@ -993,6 +993,8 @@
     recognized in PowerShell 7.6.
   * Fixed an issue where the export of 15 Entra ID and Azure resources reported an error
     instead of a missing license or permission in PowerShell 7.6.
+  * Fixed an issue where several schedule resources reported the same date in another
+    format or time zone as drift.
   * Fixed an issue where the export of `AADRoleAssignmentScheduleRequest`,
     `AzureRoleAssignmentScheduleRequest` and `AzureRoleEligibilityScheduleRequest` reported
     other errors as a missing license.
