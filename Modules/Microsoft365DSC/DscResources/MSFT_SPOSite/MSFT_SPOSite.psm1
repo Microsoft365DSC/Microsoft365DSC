@@ -41,6 +41,11 @@ class SPOSite : M365DSCResourceBase
     [System.String] $DefaultShareLinkRole
 
     [DscProperty()]
+    [System.ComponentModel.Description('To set the default audience of the main sharing link of items at the root of the document libraries of the site. Available values are OnlyPeopleAdded, Organization and Anyone. When not set, the effective value is OnlyPeopleAdded. Anyone is only available when anonymous links are allowed at the tenant level; if the site has Anyone links disabled, the next most restrictive value applies.')]
+    [ValidateSet('OnlyPeopleAdded', 'Organization', 'Anyone')]
+    [System.String] $DefaultMainLinkScope
+
+    [DscProperty()]
     [System.ComponentModel.Description('To set the default sharing link scope. The valid values are: Anyone, Organization, SpecificPeople, Uninitialized')]
     [ValidateSet('Anyone', 'Organization', 'SpecificPeople', 'Uninitialized')]
     [System.String] $DefaultShareLinkScope
@@ -430,6 +435,7 @@ class SPOSite : M365DSCResourceBase
                 Owner                                                          = $siteOwnerEmail
                 CommentsOnSitePagesDisabled                                    = $site.CommentsOnSitePagesDisabled
                 DefaultLinkPermission                                          = $site.DefaultLinkPermission
+                DefaultMainLinkScope                                           = $site.DefaultMainLinkScope
                 DefaultShareLinkRole                                           = $site.DefaultShareLinkRole
                 DefaultShareLinkScope                                          = $site.DefaultShareLinkScope
                 DefaultSharingLinkType                                         = $site.DefaultSharingLinkType
@@ -629,6 +635,7 @@ class SPOSite : M365DSCResourceBase
                 Owners                                      = $this.Owner
                 CommentsOnSitePagesDisabled                 = $this.CommentsOnSitePagesDisabled
                 DefaultLinkPermission                       = $this.DefaultLinkPermission
+                DefaultMainLinkScope                        = $this.DefaultMainLinkScope
                 DefaultShareLinkRole                        = $this.DefaultShareLinkRole
                 DefaultShareLinkScope                       = $this.DefaultShareLinkScope
                 DefaultSharingLinkType                      = $this.DefaultSharingLinkType

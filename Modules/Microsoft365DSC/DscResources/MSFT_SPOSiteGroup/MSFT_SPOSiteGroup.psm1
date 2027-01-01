@@ -20,6 +20,26 @@ class SPOSiteGroup : M365DSCResourceBase
     [System.String[]] $PermissionLevels
 
     [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether group members can modify membership in the group.')]
+    [System.Nullable[System.Boolean]] $AllowMembersEditMembership
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether users are allowed to request membership in the group or to request to leave the group.')]
+    [System.Nullable[System.Boolean]] $AllowRequestToJoinLeave
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether users are automatically added or removed when they make a request.')]
+    [System.Nullable[System.Boolean]] $AutoAcceptRequestToJoinLeave
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Specifies whether only group members are allowed to view the list of members in the group.')]
+    [System.Nullable[System.Boolean]] $OnlyAllowMembersViewMembership
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The e-mail address to which membership requests are sent.')]
+    [System.String] $RequestToJoinEmail
+
+    [DscProperty()]
     [System.ComponentModel.Description('Used to add or remove site design.')]
     [ValidateSet('Present', 'Absent')]
     [System.String] $Ensure
@@ -127,11 +147,16 @@ class SPOSiteGroup : M365DSCResourceBase
             }
             Write-Verbose -Message "Found the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
             $result = @{
-                Url              = $this.Url
-                Identity         = $siteGroup.Title
-                Owner            = ([System.String]$siteGroup.Owner.LoginName).Split('|')[-1]
-                PermissionLevels = [array]$permissions
-                Ensure           = 'Present'
+                Url                            = $this.Url
+                Identity                       = $siteGroup.Title
+                Owner                          = ([System.String]$siteGroup.Owner.LoginName).Split('|')[-1]
+                PermissionLevels               = [array]$permissions
+                AllowMembersEditMembership     = $siteGroup.AllowMembersEditMembership
+                AllowRequestToJoinLeave        = $siteGroup.AllowRequestToJoinLeave
+                AutoAcceptRequestToJoinLeave   = $siteGroup.AutoAcceptRequestToJoinLeave
+                OnlyAllowMembersViewMembership = $siteGroup.OnlyAllowMembersViewMembership
+                RequestToJoinEmail             = $siteGroup.RequestToJoinLeaveEmailSetting
+                Ensure                         = 'Present'
             }
 
             return $this.AsResult($result)
@@ -195,6 +220,23 @@ class SPOSiteGroup : M365DSCResourceBase
             {
                 Write-Verbose -Message "Setting PnP Group with Identity {$($this.Identity)} and Owner {$($this.Owner)}"
                 Set-PnPGroup -Identity $this.Identity -Owner $this.Owner
+            }
+
+            $membershipParameters = @{
+                AllowMembersEditMembership     = $this.AllowMembersEditMembership
+                AllowRequestToJoinLeave        = $this.AllowRequestToJoinLeave
+                AutoAcceptRequestToJoinLeave   = $this.AutoAcceptRequestToJoinLeave
+                OnlyAllowMembersViewMembership = $this.OnlyAllowMembersViewMembership
+            }
+            $membershipParameters = Remove-NullEntriesFromHashtable -Hash $membershipParameters
+            if ($this.GetBoundParameters().ContainsKey('RequestToJoinEmail'))
+            {
+                $membershipParameters.Add('RequestToJoinEmail', $this.RequestToJoinEmail)
+            }
+            if ($membershipParameters.Count -gt 0)
+            {
+                Write-Verbose -Message "Setting the membership settings of the SharePoint Online Site Group with Identity {$($this.Identity)} and Url {$($this.Url)}"
+                Set-PnPGroup -Identity $this.Identity @membershipParameters
             }
 
             if ($GroupPermissionsParameters.Count -gt 1)

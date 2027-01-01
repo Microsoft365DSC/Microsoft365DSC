@@ -848,13 +848,18 @@
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,
-    `DefaultLinkToExistingAccess`, `EnableAutoExpirationVersionTrim`,
-    `ExpireVersionsAfterDays`, `ExternalUserExpirationInDays`, `LimitedAccessFileType`,
-    `LockState`, `MajorVersionLimit`, `OverrideBlockUserInfoVisibility`,
+    `DefaultLinkToExistingAccess`, `DefaultMainLinkScope`,
+    `EnableAutoExpirationVersionTrim`, `ExpireVersionsAfterDays`,
+    `ExternalUserExpirationInDays`, `LimitedAccessFileType`, `LockState`,
+    `MajorVersionLimit`, `OverrideBlockUserInfoVisibility`,
     `OverrideTenantExternalUserExpirationPolicy` and `SensitivityLabel`.
   * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
   * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
     `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+* SPOSiteGroup
+  * Added properties `AllowMembersEditMembership`, `AllowRequestToJoinLeave`,
+    `AutoAcceptRequestToJoinLeave`, `OnlyAllowMembersViewMembership` and
+    `RequestToJoinEmail`.
 * SPOSiteScript
   * Fixed an issue where a site script specified by `Identity` was not updated or removed
     when `Title` was different.

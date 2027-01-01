@@ -26,14 +26,19 @@ Configuration Example
     {
         SPOSiteGroup 'SPOSiteGroup-Example'
         {
-            Url                   = "https://contoso.sharepoint.com/sites/Mark8ProjectTeam"
-            Identity              = "Mark 8 Design Reviewers"
-            Owner                 = "MeganB@$TenantId" # Updated Property
-            PermissionLevels      = @("Edit", "Read")
-            Ensure                = "Present"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            Url                            = "https://contoso.sharepoint.com/sites/Mark8ProjectTeam"
+            Identity                       = "Mark 8 Design Reviewers"
+            Owner                          = "MeganB@$TenantId" # Updated Property
+            PermissionLevels               = @("Edit", "Read")
+            AllowMembersEditMembership     = $false
+            AllowRequestToJoinLeave        = $true
+            AutoAcceptRequestToJoinLeave   = $false
+            OnlyAllowMembersViewMembership = $true
+            RequestToJoinEmail             = "AdeleV@$TenantId"
+            Ensure                         = "Present"
+            ApplicationId                  = $ApplicationId
+            TenantId                       = $TenantId
+            CertificateThumbprint          = $CertificateThumbprint
         }
     }
 }
