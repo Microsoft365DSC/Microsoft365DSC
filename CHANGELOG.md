@@ -78,6 +78,8 @@
   * Added property `X509CertificateDefaultRequiredAffinityLevel` to
     `AuthenticationModeConfiguration` and `X509CertificateRequiredAffinityLevel` to its
     `Rules`.
+  * Fixed an issue where a policy with a rule of type `issuerSubjectAndPolicyOID` could
+    not be configured or exported.
 * AADCertificateBasedApplicationConfiguration
   * Fixed an issue where the configuration could not be created when `Issuer` or
     `IssuerSubjectKeyIdentifier` was specified.
