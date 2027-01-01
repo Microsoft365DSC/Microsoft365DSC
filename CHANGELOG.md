@@ -367,6 +367,8 @@
 * IntuneCorporateDeviceIdentifier
   * Fixed an issue where `Id` and `Platform` of the devices were always reported as
     drift.
+* IntuneDeviceCompliancePolicyAndroidOpenSourceProject
+  * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyIOS
   * Initial release.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner

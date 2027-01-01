@@ -169,6 +169,10 @@ foreach ($file in $resourceFiles)
     {
         $resourceCmdlets += @('Get-MgBetaDeviceManagementTemplateCategory', 'Get-MgBetaDeviceManagementTemplateCategoryRecommendedSetting')
     }
+    if ($content -like '*M365DSCIntuneScheduledAction*')
+    {
+        $resourceCmdlets += 'Get-MgBetaDeviceManagementNotificationMessageTemplate'
+    }
     if ($content -like '*Invoke-M365DSCGraphBatchRequest*')
     {
         $resourceCmdlets += 'Invoke-MgGraphRequest'

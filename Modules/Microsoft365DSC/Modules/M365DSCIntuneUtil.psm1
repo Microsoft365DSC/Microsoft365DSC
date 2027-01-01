@@ -3050,6 +3050,61 @@ function Update-M365DSCIntuneCertificateReference
 
 <#
 .SYNOPSIS
+    Reads the actions for noncompliance of an Intune compliance policy.
+
+.PARAMETER Policy
+    Specifies the policy with its expanded scheduledActionsForRule.
+
+.OUTPUTS
+    System.Object[]
+
+.EXAMPLE
+    PS> Get-M365DSCIntuneScheduledAction -Policy $policy
+#>
+function Get-M365DSCIntuneScheduledAction
+{
+    [CmdletBinding()]
+    [OutputType([System.Object[]])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Policy
+    )
+
+    $scheduledActions = @()
+    foreach ($actionConfiguration in $Policy.scheduledActionsForRule.scheduledActionConfigurations)
+    {
+        $scheduledAction = @{
+            actionType       = $actionConfiguration.actionType
+            gracePeriodHours = $actionConfiguration.gracePeriodHours
+        }
+
+        if ($actionConfiguration.notificationMessageCCList.Count -gt 0)
+        {
+            $groupNames = @()
+            foreach ($groupId in $actionConfiguration.notificationMessageCCList)
+            {
+                $groupNames += (Get-M365DSCIntuneGroup -GroupId $groupId).DisplayName
+            }
+            $scheduledAction.notificationMessageCCList = $groupNames
+        }
+
+        $templateId = $actionConfiguration.notificationTemplateId
+        if (-not [System.String]::IsNullOrEmpty($templateId) -and $templateId -ne [System.Guid]::Empty)
+        {
+            $template = Get-MgBetaDeviceManagementNotificationMessageTemplate -NotificationMessageTemplateId $templateId -ErrorAction SilentlyContinue
+            $scheduledAction.notificationTemplateId = $template.DisplayName
+        }
+
+        $scheduledActions += $scheduledAction
+    }
+
+    return , $scheduledActions
+}
+
+<#
+.SYNOPSIS
     Converts the actions for noncompliance of an Intune compliance policy into the format of Microsoft Graph.
 
 .DESCRIPTION
@@ -3164,6 +3219,7 @@ Export-ModuleMember -Function @(
     'Get-M365DSCIntuneDeviceConfigurationSettings',
     'Get-M365DSCIntuneExpandedAssignments',
     'Get-M365DSCIntuneGroup',
+    'Get-M365DSCIntuneScheduledAction',
     'Get-OmaSettingPlainTextValue',
     'Invoke-M365DSCIntuneMobileAppInitialUpload',
     'Remove-ComplexFunctionsFromFilterQuery',
