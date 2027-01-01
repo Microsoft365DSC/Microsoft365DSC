@@ -40,6 +40,7 @@ Configuration Example
                 IsEnabled           = $true
                 OnPremisesGroupType = "universalDistributionGroup"
             }
+            AdministrativeUnits                 = @()
             AssignedToRole                      = @()
             IsAssignableToRole                  = $false
             ResourceBehaviorOptions             = @("SubscribeNewGroupMembers", "WelcomeEmailDisabled")

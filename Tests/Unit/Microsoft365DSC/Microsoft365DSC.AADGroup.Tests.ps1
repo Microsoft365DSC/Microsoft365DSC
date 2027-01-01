@@ -375,6 +375,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     GroupTypes             = @()
                     MailNickname           = 'M365DSC'
                     MemberOf               = 'DSCMemberOfGroup'
+                    AdministrativeUnits    = @('DSCUnit', 'unit-2')
                     Theme                  = 'Blue'
                     WritebackConfiguration = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
                         IsEnabled           = $true
@@ -409,10 +410,28 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         @{
                             id = 'MemberOf'
                             body = @{
-                                value = @{
-                                    '@odata.type' = '#microsoft.graph.group'
-                                    displayName   = 'DSCMemberOfGroup'
-                                }
+                                value = @(
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.group'
+                                        displayName   = 'DSCMemberOfGroup'
+                                    }
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.administrativeUnit'
+                                        id            = 'unit-1'
+                                        displayName   = 'DSCUnit'
+                                    }
+                                    @{
+                                        '@odata.type' = '#microsoft.graph.administrativeUnit'
+                                        id            = 'unit-2'
+                                        displayName   = 'DSCSecondUnit'
+                                    }
+                                    @{
+                                        '@odata.type'  = '#microsoft.graph.administrativeUnit'
+                                        id             = 'unit-3'
+                                        displayName    = 'DSCDynamicUnit'
+                                        membershipType = 'Dynamic'
+                                    }
+                                )
                             }
                         }
                     )
@@ -591,6 +610,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     GroupTypes             = @()
                     MailNickname           = 'M365DSC'
                     MemberOf               = 'DSCMemberOfGroup'
+                    AdministrativeUnits    = 'DSCUnit'
                     Theme                  = 'Blue'
                     WritebackConfiguration = ([MSFT_MicrosoftGraphGroupWritebackConfiguration] @{
                         IsEnabled           = $true
@@ -633,6 +653,47 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     }
                     return $returnData
                 }
+                Mock -CommandName Invoke-M365DSCGraphBatchRequest -MockWith {
+                    return @(
+                        @{
+                            id   = 'MemberOf'
+                            body = @{
+                                value = @{
+                                    '@odata.type' = '#microsoft.graph.administrativeUnit'
+                                    id            = 'unit-2'
+                                    displayName   = 'DSCOldUnit'
+                                }
+                            }
+                        }
+                    )
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                    return @{
+                        Id          = 'unit-1'
+                        DisplayName = 'DSCUnit'
+                    }
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Invoke-M365DSCGraphRequest -MockWith {
+                    return @{
+                        value = @(
+                            @{
+                                '@odata.type' = '#microsoft.graph.administrativeUnit'
+                                id            = 'unit-2'
+                                displayName   = 'DSCOldUnit'
+                            }
+                            @{
+                                '@odata.type'  = '#microsoft.graph.administrativeUnit'
+                                id             = 'unit-3'
+                                displayName    = 'DSCDynamicUnit'
+                                membershipType = 'Dynamic'
+                            }
+                        )
+                    }
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -MockWith {
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef -MockWith {
+                }
             }
 
             It 'Should return Values from the Get method' {
@@ -647,6 +708,27 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should call the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Set()
                 Should -Invoke -CommandName 'Get-MgBetaGroup' -Exactly 2
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -Exactly 1
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef -Exactly 1
+            }
+
+            It 'Should throw in the Set method for a missing administrative unit' {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*DSCUnit*'
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -Exactly 0
+            }
+
+            It 'Should throw in the Set method for an administrative unit with dynamic membership' {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgDirectoryAdministrativeUnit -MockWith {
+                    return @{
+                        Id             = 'unit-1'
+                        DisplayName    = 'DSCUnit'
+                        MembershipType = 'Dynamic'
+                    }
+                }
+                { (New-M365DSCResourceInstance -ResourceName 'AADGroup' -Property $testParams).Set() } | Should -Throw -ExpectedMessage '*dynamic membership*'
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName New-MgDirectoryAdministrativeUnitMemberByRef -Exactly 0
             }
         }
 

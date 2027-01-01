@@ -36,6 +36,10 @@ class AADGroup : M365DSCResourceBase
     [System.String[]] $MemberOf
 
     [DscProperty()]
+    [System.ComponentModel.Description('DisplayName or Id values for the administrative units that this group is a member of. Administrative units with dynamic membership are not supported.')]
+    [System.String[]] $AdministrativeUnits
+
+    [DscProperty()]
     [System.ComponentModel.Description('Specifies if the current group is part of a selected Group Lifecycle Policy configuration. Only applicable for Microsoft 365 Groups.')]
     [System.Nullable[System.Boolean]] $GroupLifecyclePolicySelectedEnabled
 
@@ -160,6 +164,7 @@ class AADGroup : M365DSCResourceBase
                 $nullReturn.Members = @()
                 $nullReturn.GroupAsMembers = @()
                 $nullReturn.MemberOf = @()
+                $nullReturn.AdministrativeUnits = @()
                 $nullReturn.AssignedToRole = @()
                 $nullReturn.AssignedLicenses = @()
 
@@ -304,6 +309,20 @@ class AADGroup : M365DSCResourceBase
                 }
             }
 
+            # AdministrativeUnits
+            $administrativeUnitValues = @()
+            foreach ($unit in ($memberOfResponse | Where-Object -FilterScript { $_.'@odata.type' -eq '#microsoft.graph.administrativeUnit' -and $_.membershipType -ne 'Dynamic' }))
+            {
+                if ($unit.id -in $this.AdministrativeUnits)
+                {
+                    $administrativeUnitValues += $unit.id
+                }
+                else
+                {
+                    $administrativeUnitValues += $unit.displayName
+                }
+            }
+
             # AssignedToRole
             $AssignedToRoleValues = @()
             if ($Group.IsAssignableToRole -eq $true)
@@ -357,6 +376,7 @@ class AADGroup : M365DSCResourceBase
                 Id                            = $Group.Id
                 Owners                        = $OwnersValues
                 MemberOf                      = $MemberOfValues
+                AdministrativeUnits           = $administrativeUnitValues
                 Description                   = $Group.Description
                 GroupTypes                    = Get-M365DSCArrayFromProperty -PropertyValue $Group.GroupTypes -ElementType ([System.String])
                 MembershipRule                = $Group.MembershipRule
@@ -417,6 +437,7 @@ class AADGroup : M365DSCResourceBase
         $currentParameters.Remove('Members') | Out-Null
         $currentParameters.Remove('GroupAsMembers') | Out-Null
         $currentParameters.Remove('MemberOf') | Out-Null
+        $currentParameters.Remove('AdministrativeUnits') | Out-Null
         $currentParameters.Remove('AssignedToRole') | Out-Null
         $currentParameters.Remove('GroupLifecyclePolicySelectedEnabled') | Out-Null
 
@@ -920,6 +941,12 @@ class AADGroup : M365DSCResourceBase
                         }
                     }
                 }
+            }
+
+            # AdministrativeUnits
+            if ($this.GetBoundParameters().ContainsKey('AdministrativeUnits'))
+            {
+                Update-M365DSCAdministrativeUnitMembership -MemberId $currentGroup.Id -MemberType 'Group' -Values $this.AdministrativeUnits
             }
 
             # GroupLifecyclePolicies

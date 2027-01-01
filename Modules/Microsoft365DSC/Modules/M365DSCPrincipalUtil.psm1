@@ -466,6 +466,81 @@ function Resolve-M365DSCAdministrativeUnitId
 
 <#
 .SYNOPSIS
+    Sets the administrative units of a user or group.
+
+.DESCRIPTION
+    Adds and removes the object until it is only a member of the specified administrative units.
+    Administrative units with dynamic membership are not changed.
+    Throws when a specified administrative unit does not exist or has dynamic membership.
+
+.PARAMETER MemberId
+    Specifies the id of the user or group.
+
+.PARAMETER MemberType
+    Specifies if the object is a user or a group.
+
+.PARAMETER Values
+    Specifies the names or ids of the administrative units in the configuration.
+
+.EXAMPLE
+    PS> Update-M365DSCAdministrativeUnitMembership -MemberId $group.Id -MemberType 'Group' -Values $this.AdministrativeUnits
+
+.FUNCTIONALITY
+    Internal
+#>
+function Update-M365DSCAdministrativeUnitMembership
+{
+    [CmdletBinding()]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $MemberId,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateSet('User', 'Group')]
+        [System.String]
+        $MemberType,
+
+        [Parameter()]
+        [System.String[]]
+        $Values
+    )
+
+    $desiredUnitIds = Resolve-M365DSCAdministrativeUnitId -Values $Values
+    $memberOf = Invoke-M365DSCCommand -ScriptBlock {
+        Invoke-M365DSCGraphRequest -Method GET -Uri "/v1.0/$($MemberType.ToLower())s/$MemberId/memberOf" -All
+    } -RetryOnNotFoundError
+    $assignedUnits = $memberOf.value | Where-Object -FilterScript { $_.'@odata.type' -eq '#microsoft.graph.administrativeUnit' -and $_.membershipType -ne 'Dynamic' }
+
+    $newUnitIds = $desiredUnitIds | Where-Object -FilterScript { $_ -notin $assignedUnits.id }
+    foreach ($unitId in $newUnitIds)
+    {
+        $administrativeUnit = Get-MgDirectoryAdministrativeUnit -AdministrativeUnitId $unitId -ErrorAction Stop
+        if ($administrativeUnit.MembershipType -eq 'Dynamic')
+        {
+            throw "Cannot add an object to the administrative unit {$($administrativeUnit.DisplayName)} because it has dynamic membership."
+        }
+
+        Write-Verbose -Message "Adding the $MemberType with id {$MemberId} to the administrative unit {$($administrativeUnit.DisplayName)}"
+        $memberReference = @{
+            '@odata.id' = (Get-MSCloudLoginConnectionProfile -Workload MicrosoftGraph).ResourceUrl + "v1.0/directoryObjects/$MemberId"
+        }
+        Invoke-M365DSCCommand -ScriptBlock {
+            New-MgDirectoryAdministrativeUnitMemberByRef -AdministrativeUnitId $unitId -BodyParameter $memberReference -ErrorAction Stop
+        } -RetryOnNotFoundError | Out-Null
+    }
+
+    $oldUnits = $assignedUnits | Where-Object -FilterScript { $_.id -notin $desiredUnitIds }
+    foreach ($unit in $oldUnits)
+    {
+        Write-Verbose -Message "Removing the $MemberType with id {$MemberId} from the administrative unit {$($unit.displayName)}"
+        Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef -AdministrativeUnitId $unit.id -DirectoryObjectId $MemberId -ErrorAction Stop | Out-Null
+    }
+}
+
+<#
+.SYNOPSIS
     Resolves a user id from user principal name.
 
 .DESCRIPTION
@@ -764,5 +839,6 @@ Export-ModuleMember -Function @(
     'Get-M365DSCUserPrincipalNameById',
     'Resolve-M365DSCAdministrativeUnitId',
     'Resolve-M365DSCAdministrativeUnitName',
+    'Update-M365DSCAdministrativeUnitMembership',
     'Update-M365DSCAuthenticationTargets'
 )

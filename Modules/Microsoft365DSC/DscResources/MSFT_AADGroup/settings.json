@@ -374,6 +374,9 @@
         ],
         "update": [
           {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
+          {
             "name": "Application.Read.All"
           },
           {
@@ -418,6 +421,9 @@
           }
         ],
         "update": [
+          {
+            "name": "AdministrativeUnit.ReadWrite.All"
+          },
           {
             "name": "Application.Read.All"
           },
@@ -519,7 +525,10 @@
     {
       "module": "Microsoft.Graph.Identity.DirectoryManagement",
       "cmdlets": [
-        "Get-MgDevice"
+        "Get-MgDevice",
+        "Get-MgDirectoryAdministrativeUnit",
+        "New-MgDirectoryAdministrativeUnitMemberByRef",
+        "Remove-MgDirectoryAdministrativeUnitMemberDirectoryObjectByRef"
       ]
     },
     {

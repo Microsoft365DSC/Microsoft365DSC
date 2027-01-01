@@ -167,10 +167,10 @@
         Export  = 'Policy'
     }
     AADGroup = @{
-        Get    = @('AssignedToRole', 'GroupAsMembers', 'GroupLifecyclePolicySelectedEnabled', 'MemberOf', 'Members', 'Owners')
+        Get    = @('AdministrativeUnits', 'AssignedToRole', 'GroupAsMembers', 'GroupLifecyclePolicySelectedEnabled', 'MemberOf', 'Members', 'Owners')
         Create = '*'
         Update = '*'
-        Export = @('AssignedToRole', 'GroupAsMembers', 'GroupLifecyclePolicySelectedEnabled', 'MemberOf', 'Members', 'Owners')
+        Export = @('AdministrativeUnits', 'AssignedToRole', 'GroupAsMembers', 'GroupLifecyclePolicySelectedEnabled', 'MemberOf', 'Members', 'Owners')
     }
     AADGroupAssignmentSchedule = @{
         Create = @('GroupDisplayName', 'Principal', 'PrincipalType')
