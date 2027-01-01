@@ -24,6 +24,14 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String[]] $EndpointDlpLocationException
 
     [DscProperty()]
+    [System.ComponentModel.Description('The EndpointDlpAdaptiveScopes parameter specifies the names of the adaptive scopes whose user accounts for Endpoint DLP are included in the DLP policy.')]
+    [System.String[]] $EndpointDlpAdaptiveScopes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EndpointDlpAdaptiveScopesException parameter specifies the names of the adaptive scopes whose user accounts for Endpoint DLP are excluded from the DLP policy.')]
+    [System.String[]] $EndpointDlpAdaptiveScopesException
+
+    [DscProperty()]
     [System.ComponentModel.Description('The OnPremisesScannerDlpLocation parameter specifies the on-premises file shares and SharePoint document libraries and folders to include in the DLP policy. You can use the value All to include all on-premises file shares and SharePoint document libraries and folders.')]
     [System.String[]] $OnPremisesScannerDlpLocation
 
@@ -60,6 +68,14 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String[]] $ExchangeSenderMemberOfException
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ExchangeAdaptiveScopes parameter specifies the names of the adaptive scopes whose Exchange mailboxes are included in the DLP policy.')]
+    [System.String[]] $ExchangeAdaptiveScopes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExchangeAdaptiveScopesException parameter specifies the names of the adaptive scopes whose Exchange mailboxes are excluded from the DLP policy.')]
+    [System.String[]] $ExchangeAdaptiveScopesException
+
+    [DscProperty()]
     [System.ComponentModel.Description('The Mode parameter specifies the action and notification level of the DLP policy. Valid values are: Enable, TestWithNotifications, TestWithoutNotifications, Disable and PendingDeletion.')]
     [ValidateSet('Enable', 'TestWithNotifications', 'TestWithoutNotifications', 'Disable', 'PendingDeletion')]
     [System.String] $Mode
@@ -89,6 +105,14 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String[]] $ExceptIfOneDriveSharedByMemberOf
 
     [DscProperty()]
+    [System.ComponentModel.Description('The OneDriveAdaptiveScopes parameter specifies the names of the adaptive scopes whose OneDrive sites are included in the DLP policy.')]
+    [System.String[]] $OneDriveAdaptiveScopes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The OneDriveAdaptiveScopesException parameter specifies the names of the adaptive scopes whose OneDrive sites are excluded from the DLP policy.')]
+    [System.String[]] $OneDriveAdaptiveScopesException
+
+    [DscProperty()]
     [System.ComponentModel.Description('Priority for the Policy.')]
     [System.Nullable[System.UInt32]] $Priority
 
@@ -101,12 +125,28 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
     [System.String[]] $SharePointLocationException
 
     [DscProperty()]
+    [System.ComponentModel.Description('The SharePointAdaptiveScopes parameter specifies the names of the adaptive scopes whose SharePoint sites are included in the DLP policy.')]
+    [System.String[]] $SharePointAdaptiveScopes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The SharePointAdaptiveScopesException parameter specifies the names of the adaptive scopes whose SharePoint sites are excluded from the DLP policy.')]
+    [System.String[]] $SharePointAdaptiveScopesException
+
+    [DscProperty()]
     [System.ComponentModel.Description('Teams locations to include')]
     [System.String[]] $TeamsLocation
 
     [DscProperty()]
     [System.ComponentModel.Description('Teams locations to exclude.')]
     [System.String[]] $TeamsLocationException
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsAdaptiveScopes parameter specifies the names of the adaptive scopes whose Teams chat and channel messages are included in the DLP policy.')]
+    [System.String[]] $TeamsAdaptiveScopes
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsAdaptiveScopesException parameter specifies the names of the adaptive scopes whose Teams chat and channel messages are excluded from the DLP policy.')]
+    [System.String[]] $TeamsAdaptiveScopesException
 
     [DscProperty()]
     [System.ComponentModel.Description('The EnforcementPlanes parameter defines the layer where policy actions are run. Browser is for use with policies applied to unmanaged cloud apps in Edge for Business. Application is for use with policies applied to Entra-registered enterprise applications in the organization. Microsoft 365 Copilot only supports CopilotExperiences.')]
@@ -212,9 +252,13 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 DisplayName                           = $PolicyObject.DisplayName
                 EndpointDlpLocation                   = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocation.Name -ElementType ([System.String])
                 EndpointDlpLocationException          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpLocationException.Name -ElementType ([System.String])
+                EndpointDlpAdaptiveScopes             = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpAdaptiveScopes.Name -ElementType ([System.String])
+                EndpointDlpAdaptiveScopesException    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.EndpointDlpAdaptiveScopesException.Name -ElementType ([System.String])
                 ExchangeLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ExchangeLocation.Name -ElementType ([System.String])
                 ExchangeSenderMemberOf                = $this.GetMemberValues($PolicyObject.ExchangeSenderMemberOf, 'PrimarySmtpAddress')
                 ExchangeSenderMemberOfException       = $this.GetMemberValues($PolicyObject.ExchangeSenderMemberOfException, 'PrimarySmtpAddress')
+                ExchangeAdaptiveScopes                = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ExchangeAdaptiveScopes.Name -ElementType ([System.String])
+                ExchangeAdaptiveScopesException       = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ExchangeAdaptiveScopesException.Name -ElementType ([System.String])
                 Mode                                  = $PolicyObject.Mode
                 OneDriveLocation                      = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocation.Name -ElementType ([System.String])
                 OneDriveLocationException             = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveLocationException.Name -ElementType ([System.String])
@@ -222,6 +266,8 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 OneDriveSharedByMemberOf              = $this.GetMemberValues($PolicyObject.OneDriveSharedByMemberOf, 'DisplayName')
                 ExceptIfOneDriveSharedBy              = $this.GetMemberValues($PolicyObject.ExceptIfOneDriveSharedBy, 'PrimarySmtpAddress')
                 ExceptIfOneDriveSharedByMemberOf      = $this.GetMemberValues($PolicyObject.ExceptIfOneDriveSharedByMemberOf, 'DisplayName')
+                OneDriveAdaptiveScopes                = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveAdaptiveScopes.Name -ElementType ([System.String])
+                OneDriveAdaptiveScopesException       = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OneDriveAdaptiveScopesException.Name -ElementType ([System.String])
                 OnPremisesScannerDlpLocation          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocation.Name -ElementType ([System.String])
                 OnPremisesScannerDlpLocationException = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.OnPremisesScannerDlpLocationException.Name -ElementType ([System.String])
                 PowerBIDlpLocation                    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.PowerBIDlpLocation.Name -ElementType ([System.String])
@@ -229,8 +275,12 @@ class SCDLPCompliancePolicy : M365DSCResourceBase
                 Priority                              = $PolicyObject.Priority
                 SharePointLocation                    = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointLocation.Name -ElementType ([System.String])
                 SharePointLocationException           = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointLocationException.Name -ElementType ([System.String])
+                SharePointAdaptiveScopes              = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointAdaptiveScopes.Name -ElementType ([System.String])
+                SharePointAdaptiveScopesException     = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.SharePointAdaptiveScopesException.Name -ElementType ([System.String])
                 TeamsLocation                         = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsLocation.Name -ElementType ([System.String])
                 TeamsLocationException                = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsLocationException.Name -ElementType ([System.String])
+                TeamsAdaptiveScopes                   = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsAdaptiveScopes.Name -ElementType ([System.String])
+                TeamsAdaptiveScopesException          = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.TeamsAdaptiveScopesException.Name -ElementType ([System.String])
                 ThirdPartyAppDlpLocation              = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocation.Name -ElementType ([System.String])
                 ThirdPartyAppDlpLocationException     = Get-M365DSCArrayFromProperty -PropertyValue $PolicyObject.ThirdPartyAppDlpLocationException.Name -ElementType ([System.String])
                 EnforcementPlanes                     = $PolicyObject.EnforcementPlanes

@@ -1489,6 +1489,63 @@
         "SCDLPComplianceRule"
       ]
     },
+    "SCDLPCompliancePolicyRelations": {
+      "relations": [
+        {
+          "property": "EndpointDlpAdaptiveScopes",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "EndpointDlpAdaptiveScopesException",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "ExchangeAdaptiveScopes",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "ExchangeAdaptiveScopesException",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "OneDriveAdaptiveScopes",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "OneDriveAdaptiveScopesException",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "SharePointAdaptiveScopes",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "SharePointAdaptiveScopesException",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "TeamsAdaptiveScopes",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        },
+        {
+          "property": "TeamsAdaptiveScopesException",
+          "targetResource": "SCAdaptiveScope",
+          "targetKeyProperty": "Name"
+        }
+      ],
+      "resources": [
+        "SCDLPCompliancePolicy"
+      ]
+    },
     "SCAdaptiveScopeLocationRelations": {
       "relations": [
         {

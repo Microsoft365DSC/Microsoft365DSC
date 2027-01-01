@@ -63,6 +63,7 @@ Configuration Example
             }
             ContentExtensionMatchesWords                 = @("csv", "xlsx")
             ContentIsNotLabeled                          = $false
+            ContentIsShared                              = $false
             ContentPropertyContainsWords                 = @("Department:Finance")
             Disabled                                     = $false
             DocumentContainsWords                        = @("primary account number")
@@ -91,6 +92,7 @@ Configuration Example
                 )
             }
             ExceptIfContentExtensionMatchesWords         = @("pdf")
+            ExceptIfContentIsShared                      = $false
             ExceptIfContentPropertyContainsWords         = @("Department:Marketing")
             ExceptIfDocumentContainsWords                = @("public price list")
             ExceptIfDocumentIsPasswordProtected          = $false
@@ -131,6 +133,12 @@ Configuration Example
             FromMemberOf                                 = @("SalesandMarketing@$TenantId")
             FromScope                                    = @("InOrganization")
             GenerateAlert                                = @("AdeleV@$TenantId")
+            AlertProperties                              = MSFT_SCDLPAlertProperties{
+                AggregationType = "SimpleAggregation"
+                Threshold       = 15
+                TimeWindow      = 60
+                VolumeThreshold = 20
+            }
             GenerateIncidentReport                       = @("SiteAdmin")
             HasSenderOverride                            = $false
             HeaderContainsWords                          = @("X-Classification:Confidential")
@@ -144,8 +152,11 @@ Configuration Example
                 SubjectText     = "[card number removed]"
             }
             NotifyAllowOverride                          = @("WithJustification")
+            NotifyOverrideRequirements                   = "WithAcknowledgement"
+            NotifyEmailCustomSenderDisplayName           = "Contoso Information Protection"
             NotifyEmailCustomSubject                     = "Payment card data found in your message"
             NotifyEmailCustomText                        = "This message contains payment card data. Remove the card numbers or ask the compliance team to record an exception."
+            NotifyEmailExchangeIncludeAttachment         = $true
             NotifyPolicyTipCustomText                    = "This content contains payment card data and cannot be shared outside the finance department."
             NotifyPolicyTipCustomTextTranslations        = @("de:Dieser Inhalt enthaelt Zahlungskartendaten.")
             NotifyPolicyTipDisplayOption                 = "Tip"
@@ -153,6 +164,7 @@ Configuration Example
             NotifyUser                                   = @("LastModifier")
             NotifyUserType                               = "Email,PolicyTip"
             PrependSubject                               = "[Finance] "
+            Priority                                     = 0
             ProcessingLimitExceeded                      = $false
             Quarantine                                   = $false
             RecipientADAttributeContainsWords            = @("Department:Sales")

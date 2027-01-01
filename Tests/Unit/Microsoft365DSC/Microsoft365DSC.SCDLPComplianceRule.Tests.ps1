@@ -574,46 +574,69 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Rule already exists, and should with mail flow and Copilot actions' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure               = 'Present'
-                    Policy               = 'MyParentPolicy'
-                    Name                 = 'TestPolicy'
-                    AddRecipients        = [MSFT_SCDLPAddRecipients] @{
+                    Ensure                           = 'Present'
+                    Policy                           = 'MyParentPolicy'
+                    Name                             = 'TestPolicy'
+                    AddRecipients                    = [MSFT_SCDLPAddRecipients] @{
                         AddToRecipients = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com')
                         CopyTo          = @()
                     }
-                    ApplyHtmlDisclaimer  = [MSFT_SCDLPHtmlDisclaimer] @{
+                    AlertProperties                  = [MSFT_SCDLPAlertProperties] @{
+                        AggregationType = 'SimpleAggregation'
+                        Threshold       = 10
+                        TimeWindow      = 120
+                    }
+                    ApplyHtmlDisclaimer              = [MSFT_SCDLPHtmlDisclaimer] @{
                         FallbackAction = 'Wrap'
                         Location       = 'Append'
                         Text           = '<p>Internal</p>'
                     }
-                    Moderate             = [MSFT_SCDLPModerate] @{
+                    Moderate                         = [MSFT_SCDLPModerate] @{
                         ModerateMessageByUser = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com')
                     }
-                    ModifySubject        = [MSFT_SCDLPModifySubject] @{
+                    ModifySubject                    = [MSFT_SCDLPModifySubject] @{
                         Patterns        = @('one', 'two')
                         ReplaceStrategy = 'Replace'
                         SubjectText     = '[Internal]'
                     }
-                    RestrictAccess       = @(
+                    RestrictAccess                   = @(
                         [MSFT_SCDLPRestrictAccess] @{
                             Setting = 'UploadText'
                             Value   = 'Block'
                         }
                     )
-                    RestrictWebGrounding = $true
-                    Credential           = $Credential
+                    RestrictWebGrounding             = $true
+                    ContentFileTypeMatches           = @('Archive', 'Mail')
+                    OnPremisesScannerDlpRestrictions = @(
+                        [MSFT_SCDLPOnPremisesScannerDlpRestriction] @{
+                            Setting = 'RestrictAccess'
+                            Value   = 'MakePrivate'
+                        }
+                    )
+                    ThirdPartyAppDlpRestrictions     = @(
+                        [MSFT_SCDLPThirdPartyAppDlpRestriction] @{
+                            App     = 'Box'
+                            Setting = 'RemoveSharedLink'
+                            Value   = 'On'
+                        }
+                    )
+                    Credential                       = $Credential
                 }
 
                 Mock -CommandName Get-DLPComplianceRule -MockWith {
                     return @{
-                        Name                 = 'TestPolicy'
-                        ParentPolicyName     = 'MyParentPolicy'
-                        AddRecipients        = @{ AddToRecipients = 'JohnSmith@contoso.com,JaneDoe@contoso.com' }
-                        ApplyHtmlDisclaimer  = @{ Text = '<p>Internal</p>'; Location = 'Append'; FallbackAction = 'Wrap' }
-                        Moderate             = @{ ModerateMessageByManager = $false; ModerateMessageByUser = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com') }
-                        ModifySubject        = @{ Patterns = @('one', 'two'); SubjectText = '[Internal]'; ReplaceStrategy = 'Replace' }
-                        RestrictAccess       = @(@{ setting = 'UploadText'; value = 'Block' })
-                        RestrictWebGrounding = $true
+                        Name                             = 'TestPolicy'
+                        ParentPolicyName                 = 'MyParentPolicy'
+                        AddRecipients                    = @{ AddToRecipients = 'JohnSmith@contoso.com,JaneDoe@contoso.com' }
+                        AlertProperties                  = @{ AggregationType = 'SimpleAggregation'; Threshold = '10'; TimeWindow = '120' }
+                        ApplyHtmlDisclaimer              = @{ Text = '<p>Internal</p>'; Location = 'Append'; FallbackAction = 'Wrap' }
+                        Moderate                         = @{ ModerateMessageByManager = $false; ModerateMessageByUser = @('JohnSmith@contoso.com', 'JaneDoe@contoso.com') }
+                        ModifySubject                    = @{ Patterns = @('one', 'two'); SubjectText = '[Internal]'; ReplaceStrategy = 'Replace' }
+                        RestrictAccess                   = @(@{ setting = 'UploadText'; value = 'Block' })
+                        RestrictWebGrounding             = $true
+                        ContentFileTypeMatches           = @('d6ea7928-706f-4c8a-9a1f-53926659dd5c', '6256dc0f-9add-4dd2-8798-5139664ed8dc')
+                        OnPremisesScannerDlpRestrictions = @(@{ setting = 'RestrictAccess'; value = 'MakePrivate' })
+                        ThirdPartyAppDlpRestrictions     = @(@{ app = 'Box'; setting = 'RemoveSharedLink'; value = 'On' })
                     }
                 }
             }
@@ -639,7 +662,11 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $Moderate['ModerateMessageByUser'] -eq 'JohnSmith@contoso.com,JaneDoe@contoso.com' -and
                     $ModifySubject['Patterns'].Count -eq 2 -and
                     $RestrictAccess[0].Keys -ccontains 'setting' -and
-                    $RestrictWebGrounding -eq $true
+                    $RestrictWebGrounding -eq $true -and
+                    $AlertProperties['Threshold'] -eq 10 -and
+                    -not $AlertProperties.ContainsKey('VolumeThreshold') -and
+                    $OnPremisesScannerDlpRestrictions[0]['Value'] -eq 'MakePrivate' -and
+                    $ThirdPartyAppDlpRestrictions[0]['App'] -eq 'Box'
                 }
             }
         }

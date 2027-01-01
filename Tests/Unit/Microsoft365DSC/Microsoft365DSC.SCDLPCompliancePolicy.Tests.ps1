@@ -107,24 +107,44 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'Policy already exists' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure             = 'Present'
-                    Credential         = $Credential
-                    Priority           = 1
-                    Mode               = 'Enable'
-                    SharePointLocation = @('https://contoso.sharepoint.com/sites/demo')
-                    PolicyRBACScopes   = @('New York Office')
-                    Name               = 'TestPolicy'
-                    DisplayName        = 'Test Policy'
+                    Ensure                             = 'Present'
+                    Credential                         = $Credential
+                    Priority                           = 1
+                    Mode                               = 'Enable'
+                    SharePointLocation                 = @('https://contoso.sharepoint.com/sites/demo')
+                    PolicyRBACScopes                   = @('New York Office')
+                    EndpointDlpAdaptiveScopes          = @('Finance Users')
+                    EndpointDlpAdaptiveScopesException = @('Contractors')
+                    ExchangeAdaptiveScopes             = @('Finance Users')
+                    ExchangeAdaptiveScopesException    = @('Contractors')
+                    OneDriveAdaptiveScopes             = @('Finance Users')
+                    OneDriveAdaptiveScopesException    = @('Contractors')
+                    SharePointAdaptiveScopes           = @('Finance Sites')
+                    SharePointAdaptiveScopesException  = @('Archived Sites')
+                    TeamsAdaptiveScopes                = @('Finance Users')
+                    TeamsAdaptiveScopesException       = @('Contractors')
+                    Name                               = 'TestPolicy'
+                    DisplayName                        = 'Test Policy'
                 }
 
                 Mock -CommandName Get-DLPCompliancePolicy -MockWith {
                     return @{
-                        PolicyRBACScopes   = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
-                        Name               = 'TestPolicy'
-                        DisplayName        = 'Test Policy'
-                        Priority           = 1
-                        Mode               = 'Enable'
-                        SharePointLocation = @(
+                        PolicyRBACScopes                   = [System.Collections.ArrayList]@('11111111-1111-1111-1111-111111111111')
+                        Name                               = 'TestPolicy'
+                        DisplayName                        = 'Test Policy'
+                        Priority                           = 1
+                        Mode                               = 'Enable'
+                        EndpointDlpAdaptiveScopes          = @(@{ Name = 'Finance Users' })
+                        EndpointDlpAdaptiveScopesException = @(@{ Name = 'Contractors' })
+                        ExchangeAdaptiveScopes             = @(@{ Name = 'Finance Users' })
+                        ExchangeAdaptiveScopesException    = @(@{ Name = 'Contractors' })
+                        OneDriveAdaptiveScopes             = @(@{ Name = 'Finance Users' })
+                        OneDriveAdaptiveScopesException    = @(@{ Name = 'Contractors' })
+                        SharePointAdaptiveScopes           = @(@{ Name = 'Finance Sites' })
+                        SharePointAdaptiveScopesException  = @(@{ Name = 'Archived Sites' })
+                        TeamsAdaptiveScopes                = @(@{ Name = 'Finance Users' })
+                        TeamsAdaptiveScopesException       = @(@{ Name = 'Contractors' })
+                        SharePointLocation                 = @(
                             @{
                                 Name = 'https://contoso.sharepoint.com/sites/demo'
                             }
