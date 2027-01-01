@@ -351,7 +351,9 @@
     `MessageRecallAlertRecipientsEnabled`,
     `MessageRecallAlertRecipientsReadMessagesOnlyEnabled`,
     `MessageRecallMaxRecallableAge`, `PostponeRoamingSignaturesUntilLater`,
-    `RecipientDelimiters` and `TwoClickMailPreviewEnabled`.
+    `PreferredInternetCodePageForShiftJis`, `RecipientDelimiters`,
+    `RequiredCharsetCoverage`, `TwoClickMailPreviewEnabled` and
+    `UnblockUnsafeSenderPromptEnabled`.
   * Fixed an issue where `EwsAllowList` and `EwsBlockList` were missing in the export.
 * EXOOutboundConnector
   * Added properties `MtaStsMode` and `SmtpDaneMode`.

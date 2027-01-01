@@ -442,6 +442,11 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $PostponeRoamingSignaturesUntilLater
 
     [DscProperty()]
+    [System.ComponentModel.Description('The PreferredInternetCodePageForShiftJis parameter specifies the specific code page to use for Shift JIS character encoding in messages that are sent from your organization. Valid values are: 0 (no code page is defined), 50220 (ISO-2022-JP), 50221 (ESC-2022-JP), 50222 (SIO-2022-JP).')]
+    [ValidateSet(0, 50220, 50221, 50222)]
+    [System.Nullable[System.Int32]] $PreferredInternetCodePageForShiftJis
+
+    [DscProperty()]
     [System.ComponentModel.Description('The PublicComputersDetectionEnabled parameter specifies whether Outlook on the web will detect when a user signs from a public or private computer or network, and then enforces the attachment handling settings from public networks. The default is $false. However, if you set this parameter to $true, Outlook on the web will determine if the user is signing in from a public computer, and all public attachment handling rules will be applied and enforced.')]
     [System.Nullable[System.Boolean]] $PublicComputersDetectionEnabled
 
@@ -471,6 +476,11 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [System.String[]] $RemotePublicFolderMailboxes
 
     [DscProperty()]
+    [System.ComponentModel.Description('The RequiredCharsetCoverage parameter specifies a percentage threshold for characters in a message that must match to apply your organization''s preferred character set before switching to automatic character set detection.')]
+    [ValidateRange(0, 100)]
+    [System.Nullable[System.Int32]] $RequiredCharsetCoverage
+
+    [DscProperty()]
     [System.ComponentModel.Description('The SendFromAliasEnabled parameter allows mailbox users to send messages using aliases (proxy addresses). It does this by disabling the rewriting of aliases to their primary SMTP address. This change is implemented in the Exchange Online service')]
     [System.Nullable[System.Boolean]] $SendFromAliasEnabled
 
@@ -497,6 +507,10 @@ class EXOOrganizationConfig : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The TwoClickMailPreviewEnabled parameter specifies whether users must confirm before an encrypted or protected message is displayed.')]
     [System.Nullable[System.Boolean]] $TwoClickMailPreviewEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The UnblockUnsafeSenderPromptEnabled parameter specifies whether to enable or disable the prompt to unblock unsafe senders in Outlook on the web.')]
+    [System.Nullable[System.Boolean]] $UnblockUnsafeSenderPromptEnabled
 
     [DscProperty()]
     [System.ComponentModel.Description('The VisibleMeetingUpdateProperties parameter specifies whether meeting message updates will be auto-processed on behalf of attendees. Auto-processed updates are applied to the attendee''s calendar item, and then the meeting message is moved to the deleted items. The attendee never sees the update in their inbox, but their calendar is updated.')]
@@ -738,6 +752,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 OutlookPayEnabled                                         = $ConfigSettings.OutlookPayEnabled
                 OutlookTextPredictionDisabled                             = $ConfigSettings.OutlookTextPredictionDisabled
                 PostponeRoamingSignaturesUntilLater                       = $ConfigSettings.PostponeRoamingSignaturesUntilLater
+                PreferredInternetCodePageForShiftJis                      = $ConfigSettings.PreferredInternetCodePageForShiftJis
                 PublicComputersDetectionEnabled                           = $ConfigSettings.PublicComputersDetectionEnabled
                 PublicFoldersEnabled                                      = $ConfigSettings.PublicFoldersEnabled
                 PublicFolderShowClientControl                             = $ConfigSettings.PublicFolderShowClientControl
@@ -746,6 +761,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 RecipientDelimiters                                       = $ConfigSettings.RecipientDelimiters
                 RejectDirectSend                                          = $ConfigSettings.RejectDirectSend
                 RemotePublicFolderMailboxes                               = $ConfigSettings.RemotePublicFolderMailboxes
+                RequiredCharsetCoverage                                   = $ConfigSettings.RequiredCharsetCoverage
                 SendFromAliasEnabled                                      = $ConfigSettings.SendFromAliasEnabled
                 SharedDomainEmailAddressFlowEnabled                       = $ConfigSettings.SharedDomainEmailAddressFlowEnabled
                 ShortenEventScopeDefault                                  = $ConfigSettings.ShortenEventScopeDefault
@@ -753,6 +769,7 @@ class EXOOrganizationConfig : M365DSCResourceBase
                 SmtpActionableMessagesEnabled                             = $ConfigSettings.SmtpActionableMessagesEnabled
                 TenantAdminNotificationForDelayedDelicensingEnabled       = $TenantAdminNotificationForDelayedDelicensingEnabledValue
                 TwoClickMailPreviewEnabled                                = $ConfigSettings.TwoClickMailPreviewEnabled
+                UnblockUnsafeSenderPromptEnabled                          = $ConfigSettings.UnblockUnsafeSenderPromptEnabled
                 VisibleMeetingUpdateProperties                            = $ConfigSettings.VisibleMeetingUpdateProperties
                 WebPushNotificationsDisabled                              = $ConfigSettings.WebPushNotificationsDisabled
                 WebSuggestedRepliesDisabled                               = $ConfigSettings.WebSuggestedRepliesDisabled

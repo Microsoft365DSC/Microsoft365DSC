@@ -14,12 +14,12 @@
     {
       "name": "CalendarVersionStoreEnabled",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Exchange Online does not return the value. Reserved for Microsoft internal use."
     },
     {
       "name": "EnableForwardingAddressSyncForMailboxes",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Exchange Online accepts the value but the setting stays unchanged. Reserved for Microsoft internal use."
     },
     {
       "name": "InRegionRoutingEnabled",
@@ -29,32 +29,17 @@
     {
       "name": "IsAgendaMailEnabled",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "The setting has no visible effect in Exchange Online. Reserved for Microsoft internal use."
     },
     {
       "name": "OutlookMobileSingleAccountEnabled",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
-    },
-    {
-      "name": "PreferredInternetCodePageForShiftJis",
-      "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Microsoft does not document the effect of the setting. Reserved for Microsoft internal use."
     },
     {
       "name": "RefreshSessionEnabled",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
-    },
-    {
-      "name": "RequiredCharsetCoverage",
-      "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
-    },
-    {
-      "name": "UnblockUnsafeSenderPromptEnabled",
-      "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Microsoft no longer uses the parameter. Reserved for Microsoft internal use."
     }
   ],
   "description": "",
