@@ -1,5 +1,10 @@
 @{
     AADActivityBasedTimeoutPolicy = @{ Service = @{ Definition = '{"ActivityBasedTimeoutPolicy":{"ApplicationPolicies":[{"ApplicationId":"c44b4083-3bb0-49c1-b47d-974e53cbdf3c","WebSessionIdleTimeout":"ContractAzurePortalTimeOut"},{"ApplicationId":"default","WebSessionIdleTimeout":"ContractDefaultTimeOut"}]}}' } }
+    AADAppManagementPolicyAssignment = @{
+        Always  = 'Get-MgBetaApplication', 'Get-MgBetaPolicyAppManagementPolicy'
+        Service = @{ DisplayName = 'ContractId' }
+        Value   = @{ PolicyDisplayName = 'ContractId'; Target = 'ContractId' }
+    }
     AADAuthenticationMethodPolicyExternal = @{
         Service = @{ '@odata.type' = '#microsoft.graph.externalAuthenticationMethodConfiguration' }
         Wrap    = 'AuthenticationMethodConfigurations'

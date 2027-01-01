@@ -781,6 +781,18 @@
         "AADAppManagementPolicy"
       ]
     },
+    "AADAppManagementPolicyAssignmentRelations": {
+      "relations": [
+        {
+          "property": "PolicyDisplayName",
+          "targetResource": "AADAppManagementPolicy",
+          "targetKeyProperty": "DisplayName"
+        }
+      ],
+      "resources": [
+        "AADAppManagementPolicyAssignment"
+      ]
+    },
     "AADTenantAppManagementPolicyRelations": {
       "relations": [
         {

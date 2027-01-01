@@ -1,0 +1,113 @@
+{
+  "resourceName": "AADAppManagementPolicyAssignment",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "appManagementPolicy",
+    "odataSubtype": null,
+    "cmdletNoun": null,
+    "cmdletVerb": null,
+    "includeNavigationProperties": false,
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Description",
+      "reason": "OwnedByOtherResource",
+      "note": "AADAppManagementPolicy configures the policy"
+    },
+    {
+      "name": "DisplayName",
+      "reason": "OwnedByOtherResource",
+      "note": "PolicyDisplayName selects the policy"
+    },
+    {
+      "name": "Id",
+      "reason": "ReadOnly",
+      "note": "PolicyDisplayName selects the policy"
+    },
+    {
+      "name": "IsEnabled",
+      "reason": "OwnedByOtherResource",
+      "note": "AADAppManagementPolicy configures the policy"
+    },
+    {
+      "name": "Restrictions",
+      "reason": "OwnedByOtherResource",
+      "note": "AADAppManagementPolicy configures the policy"
+    }
+  ],
+  "description": "Assigns an app management policy to an application or service principal in Entra ID.",
+  "roles": {
+    "read": [
+      "Global Reader"
+    ],
+    "update": [
+      "Cloud Application Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ApplicationConfiguration"
+          }
+        ]
+      },
+      "application": {
+        "read": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "Policy.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "Application.Read.All"
+          },
+          {
+            "name": "Policy.ReadWrite.ApplicationConfiguration"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Applications",
+    "Microsoft.Graph.Beta.Identity.SignIns"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Applications",
+      "cmdlets": [
+        "Get-MgBetaApplication",
+        "Get-MgBetaServicePrincipal"
+      ]
+    },
+    {
+      "module": "Microsoft.Graph.Beta.Identity.SignIns",
+      "cmdlets": [
+        "Get-MgBetaPolicyAppManagementPolicy"
+      ]
+    }
+  ]
+}

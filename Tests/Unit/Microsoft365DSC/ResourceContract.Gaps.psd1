@@ -32,6 +32,11 @@
         Update   = @('ApplicationDisplayName', 'Name')
         Export   = '*'
     }
+    AADAppManagementPolicyAssignment = @{
+        Create   = 'TargetType'
+        Update   = '*'
+        SetError = '*'
+    }
     AADAttributeSet = @{
         Remove = '*'
     }
