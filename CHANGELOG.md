@@ -3,6 +3,7 @@
 # UNRELEASED
 
 * AADAccessReviewDefinition
+  * Added properties `FallbackReviewers` and `Reviewers` to `StageSettings`.
   * Fixed an issue where a review was not found by `DisplayName`, which created
     duplicates.
   * Fixed an issue where reviewers of type `Owner` were set to the group members.
