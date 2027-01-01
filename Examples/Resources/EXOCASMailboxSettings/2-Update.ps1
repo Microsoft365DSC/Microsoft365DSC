@@ -33,6 +33,7 @@ Configuration Example
             ActiveSyncMailboxPolicy                 = 'Default'
             ActiveSyncSuppressReadReceipt           = $False
             EwsEnabled                              = $True
+            EXOModuleEnabled                        = $False
             Identity                                = "MeganB@$TenantId"
             ImapEnabled                             = $True # Updated Property
             ImapForceICalForCalendarRetrievalOption = $False

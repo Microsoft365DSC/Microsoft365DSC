@@ -41,6 +41,7 @@
           "View-Only Recipients"
         ],
         "update": [
+          "Mail Recipients",
           "Organization Client Access"
         ]
       },
@@ -65,7 +66,9 @@
       "module": "ExchangeOnlineManagement",
       "cmdlets": [
         "Get-CASMailbox",
-        "Set-CASMailbox"
+        "Get-User",
+        "Set-CASMailbox",
+        "Set-User"
       ]
     }
   ]

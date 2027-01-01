@@ -327,6 +327,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 $myStageSettings.Add('DecisionsThatWillMoveToNextStage', $currentStageSettings.decisionsThatWillMoveToNextStage)
                 $myStageSettings.Add('DependsOnValue', $currentStageSettings.dependsOn)
                 $myStageSettings.Add('DurationInDays', $currentStageSettings.durationInDays)
+                $myStageSettings.Add('FallbackReviewers', $this.GetReviewers($currentStageSettings.fallbackReviewers))
                 $complexRecommendationInsightSettings = @()
                 foreach ($currentRecommendationInsightSettings in $currentStageSettings.recommendationInsightSettings)
                 {
@@ -351,6 +352,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 $myStageSettings.Add('RecommendationInsightSettings', $complexRecommendationInsightSettings)
                 $myStageSettings.Add('RecommendationLookBackDuration', $currentStageSettings.recommendationLookBackDuration)
                 $myStageSettings.Add('RecommendationsEnabled', $currentStageSettings.recommendationsEnabled)
+                $myStageSettings.Add('Reviewers', $this.GetReviewers($currentStageSettings.reviewers))
                 $myStageSettings.Add('StageId', $currentStageSettings.stageId)
                 if ($myStageSettings.values.Where({ $null -ne $_ }).Count -gt 0)
                 {
@@ -439,53 +441,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                 }
             }
 
-            $complexReviewers = @()
-            $reviewerQueries = @($getValue.Reviewers.Query | Where-Object -FilterScript {
-                    $_ -notlike './*' -and -not [System.String]::IsNullOrEmpty($_)
-                })
-            $batchRequests = @()
-            foreach ($query in $reviewerQueries)
-            {
-                $batchRequests += @{
-                    id     = $query
-                    method = 'GET'
-                    url    = $query.Replace('/v1.0', '').Replace('transitiveMembers/microsoft.graph.user', '').Replace('owners', '')
-                }
-            }
-            if ($batchRequests.Count -gt 0)
-            {
-                Write-Verbose -Message "Invoking BATCH request to resolve Reviewers from Get(): $(ConvertTo-Json $batchRequests -Depth 10)"
-                $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
-            }
-
-            foreach ($currentReviewer in $getValue.Reviewers)
-            {
-                $currentQuery = $batchResponses | Where-Object { $_.id -eq $currentReviewer.Query }
-                switch ($currentReviewer.Query)
-                {
-                    { $_ -like '*manager*' }
-                    {
-                        $reviewerType = 'Manager'
-                    }
-                    { $_ -like '*users*' }
-                    {
-                        $reviewerType = 'User'
-                    }
-                    { $_ -like '*groups*' }
-                    {
-                        $reviewerType = 'Group'
-                    }
-                    { $_ -like '*/owners' }
-                    {
-                        $reviewerType = 'Owner'
-                    }
-                }
-                $myReviewer = [ordered]@{}
-                $myReviewer.Add('DisplayName', $currentQuery.body.displayName)
-                $myReviewer.Add('ScopeType', $currentReviewer.scopeType)
-                $myReviewer.Add('Type', $reviewerType)
-                $complexReviewers += $myReviewer
-            }
+            $complexReviewers = $this.GetReviewers($getValue.Reviewers)
             #endregion
 
             $results = @{
@@ -568,40 +524,7 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         if ($boundParameters.ContainsKey('Reviewers'))
         {
-            $directoryObjects = $this.GetDirectoryObjects($this.Reviewers, 'Reviewers')
-            $newReviewers = @()
-            foreach ($reviewer in $this.Reviewers)
-            {
-                Write-Verbose -Message "Checking reviewer $($reviewer.DisplayName) of type $($reviewer.Type) with scope type $($reviewer.ScopeType)"
-                $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
-                if ($null -ne $directoryObject)
-                {
-                    $query = "/v1.0$($this.GetMemberQuery($reviewer, $directoryObject))"
-                    if ($reviewer.Type -eq 'Group')
-                    {
-                        $query += '/microsoft.graph.user'
-                    }
-                    $newReviewers += @{
-                        query     = $query
-                        queryType = 'MicrosoftGraph'
-                    }
-                }
-                elseif ($reviewer.Type -eq 'Manager')
-                {
-                    $newReviewers += @{
-                        queryType = 'MicrosoftGraph'
-                        query     = './manager'
-                        queryRoot = 'decisions'
-                    }
-                }
-                elseif ($reviewer.Type -eq 'Owner')
-                {
-                    $newReviewers += @{
-                        queryType = 'MicrosoftGraph'
-                        query     = './owners'
-                    }
-                }
-            }
+            $newReviewers = $this.GetReviewerQueries($this.Reviewers, 'Reviewers')
             $boundParameters.Remove('Reviewers') | Out-Null
             $boundParameters.Add('reviewers', $newReviewers)
         }
@@ -638,14 +561,6 @@ class AADAccessReviewDefinition : M365DSCResourceBase
         {
             Write-Verbose -Message 'StageSettings cannot be updated after creation of access review definition.'
 
-            if ($currentInstance.Ensure -ne 'Absent')
-            {
-                Write-Verbose -Message "Removing the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
-                Remove-MgBetaIdentityGovernanceAccessReviewDefinition -AccessReviewScheduleDefinitionId $currentInstance.Id
-            }
-
-            Write-Verbose -Message "Creating an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}"
-
             $createParameters = ([Hashtable]$boundParameters).Clone()
             foreach ($hashtable in $createParameters.StageSettings)
             {
@@ -656,6 +571,14 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                     $value = $hashtable[$propertyToRemove]
                     $hashtable[$newProperty] = $value
                     $hashtable.Remove($propertyToRemove)
+                }
+                if ($hashtable.ContainsKey('Reviewers'))
+                {
+                    $hashtable.Reviewers = $this.GetReviewerQueries($hashtable.Reviewers, 'Reviewers')
+                }
+                if ($hashtable.ContainsKey('FallbackReviewers'))
+                {
+                    $hashtable.FallbackReviewers = $this.GetReviewerQueries($hashtable.FallbackReviewers, 'FallbackReviewers')
                 }
             }
 
@@ -669,6 +592,14 @@ class AADAccessReviewDefinition : M365DSCResourceBase
                     $hashtable.Add($key.Substring(0, 1).ToLower() + $key.Substring(1), $value)
                 }
             }
+
+            if ($currentInstance.Ensure -ne 'Absent')
+            {
+                Write-Verbose -Message "Removing the Azure AD Access Review Definition with Id {$($currentInstance.Id)}"
+                Remove-MgBetaIdentityGovernanceAccessReviewDefinition -AccessReviewScheduleDefinitionId $currentInstance.Id
+            }
+
+            Write-Verbose -Message "Creating an Azure AD Access Review Definition with DisplayName {$($this.DisplayName)}"
 
             #$createParameters.Add('@odata.type', '#microsoft.graph.AccessReviewScheduleDefinition')
             Write-Verbose -Message "Creating an Azure AD Access Review Definition with: $(ConvertTo-Json $createParameters -Depth 10)"
@@ -769,6 +700,110 @@ class AADAccessReviewDefinition : M365DSCResourceBase
 
         Write-Verbose -Message "Invoking BATCH request to resolve $($PropertyName): $(ConvertTo-Json $batchRequests -Depth 10)"
         return Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+    }
+
+    # Converts the reviewers from Graph to the display names and types of the configuration.
+    hidden [System.Object[]] GetReviewers([System.Object[]] $ReviewerScopes)
+    {
+        $batchRequests = @()
+        $reviewerQueries = @($ReviewerScopes.query | Where-Object -FilterScript {
+                $_ -notlike './*' -and -not [System.String]::IsNullOrEmpty($_)
+            })
+        foreach ($query in $reviewerQueries)
+        {
+            $batchRequests += @{
+                id     = $query
+                method = 'GET'
+                url    = $query.Replace('/v1.0', '').Replace('transitiveMembers/microsoft.graph.user', '').Replace('owners', '')
+            }
+        }
+
+        $batchResponses = @()
+        if ($batchRequests.Count -gt 0)
+        {
+            Write-Verbose -Message "Invoking BATCH request to resolve Reviewers from Get(): $(ConvertTo-Json $batchRequests -Depth 10)"
+            $batchResponses = Invoke-M365DSCGraphBatchRequest -Requests $batchRequests
+        }
+
+        $complexReviewers = @()
+        foreach ($reviewerScope in $ReviewerScopes)
+        {
+            $reviewerType = $null
+            switch ($reviewerScope.query)
+            {
+                { $_ -like '*manager*' }
+                {
+                    $reviewerType = 'Manager'
+                }
+                { $_ -like '*users*' }
+                {
+                    $reviewerType = 'User'
+                }
+                { $_ -like '*groups*' }
+                {
+                    $reviewerType = 'Group'
+                }
+                { $_ -like '*/owners' }
+                {
+                    $reviewerType = 'Owner'
+                }
+            }
+
+            $batchResponse = $batchResponses | Where-Object -Property id -EQ $reviewerScope.query
+            $complexReviewers += [ordered]@{
+                DisplayName = $batchResponse.body.displayName
+                ScopeType   = $reviewerScope.scopeType
+                Type        = $reviewerType
+            }
+        }
+
+        return $complexReviewers
+    }
+
+    # Converts the reviewers of the configuration to the queries that Graph expects.
+    hidden [System.Object[]] GetReviewerQueries([System.Object[]] $ConfiguredReviewers, [System.String] $PropertyName)
+    {
+        $directoryObjects = $this.GetDirectoryObjects($ConfiguredReviewers, $PropertyName)
+        $reviewerQueries = @()
+        foreach ($reviewer in $ConfiguredReviewers)
+        {
+            Write-Verbose -Message "Checking reviewer $($reviewer.DisplayName) of type $($reviewer.Type) with scope type $($reviewer.ScopeType)"
+            $directoryObject = $directoryObjects | Where-Object -Property id -EQ $reviewer.DisplayName
+            if ($null -ne $directoryObject -and [System.String]::IsNullOrEmpty($directoryObject.body.value.id))
+            {
+                throw "The reviewer {$($reviewer.DisplayName)} of type {$($reviewer.Type)} in $PropertyName was not found."
+            }
+
+            if ($null -ne $directoryObject)
+            {
+                $query = "/v1.0$($this.GetMemberQuery($reviewer, $directoryObject))"
+                if ($reviewer.Type -eq 'Group')
+                {
+                    $query += '/microsoft.graph.user'
+                }
+                $reviewerQueries += @{
+                    query     = $query
+                    queryType = 'MicrosoftGraph'
+                }
+            }
+            elseif ($reviewer.Type -eq 'Manager')
+            {
+                $reviewerQueries += @{
+                    queryType = 'MicrosoftGraph'
+                    query     = './manager'
+                    queryRoot = 'decisions'
+                }
+            }
+            elseif ($reviewer.Type -eq 'Owner')
+            {
+                $reviewerQueries += @{
+                    queryType = 'MicrosoftGraph'
+                    query     = './owners'
+                }
+            }
+        }
+
+        return $reviewerQueries
     }
 
     # Returns the query for a user, the members of a group or its owners.
@@ -914,6 +949,10 @@ class MSFT_MicrosoftGraphaccessReviewStageSettings
     [System.Nullable[System.UInt32]] $DurationInDays
 
     [DscProperty()]
+    [System.ComponentModel.Description('If provided, the fallback reviewers are asked to complete a review if the primary reviewers don''t exist. For example, if managers are selected as reviewers and a principal under review doesn''t have a manager in Microsoft Entra ID, the fallback reviewers are asked to review that principal. NOTE: The value of this property overrides the corresponding setting on the accessReviewScheduleDefinition object.')]
+    [MSFT_AADAccessReviewDefinitionReviewer[]] $FallbackReviewers
+
+    [DscProperty()]
     [System.ComponentModel.Description('Recommendation Insights Settings')]
     [MSFT_MicrosoftGraphAccessReviewRecommendationInsightSetting[]] $RecommendationInsightSettings
 
@@ -924,6 +963,10 @@ class MSFT_MicrosoftGraphaccessReviewStageSettings
     [DscProperty(Mandatory)]
     [System.ComponentModel.Description('Indicates whether showing recommendations to reviewers is enabled. Required. NOTE: The value of this property overrides the corresponding setting on the accessReviewScheduleDefinition object.')]
     [System.Nullable[System.Boolean]] $RecommendationsEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Defines who the reviewers are. If none is specified, the review is a self-review (users review their own access). NOTE: The value of this property overrides the corresponding setting on the accessReviewScheduleDefinition.')]
+    [MSFT_AADAccessReviewDefinitionReviewer[]] $Reviewers
 
     [DscProperty()]
     [System.ComponentModel.Description('Unique identifier of the accessReviewStageSettings. The stageId is used in dependsOn property to indicate the stage relationship. Required.')]

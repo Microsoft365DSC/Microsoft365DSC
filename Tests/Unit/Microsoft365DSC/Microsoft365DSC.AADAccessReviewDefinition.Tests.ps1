@@ -56,6 +56,21 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         '@odata.type' = "#microsoft.graph.accessReviewQueryScope"
                         Query = "FakeStringValue"
                     }
+                    StageSettings = @(
+                        @{
+                            stageId                = '1'
+                            durationInDays         = 2
+                            recommendationsEnabled = $true
+                            reviewers              = @(
+                                @{
+                                    query     = './manager'
+                                    queryType = 'MicrosoftGraph'
+                                    queryRoot = 'decisions'
+                                }
+                            )
+                            fallbackReviewers      = @()
+                        }
+                    )
                 }
             }
 
@@ -83,6 +98,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         Query = "FakeStringValue"
                         QueryType = "FakeStringValue"
                     })
+                    StageSettings = @(
+                        ([MSFT_MicrosoftGraphaccessReviewStageSettings] @{
+                            StageId                = '1'
+                            DurationInDays         = 2
+                            RecommendationsEnabled = $true
+                            Reviewers              = @(
+                                ([MSFT_AADAccessReviewDefinitionReviewer] @{
+                                    Type = 'Manager'
+                                })
+                            )
+                        })
+                    )
                     Ensure = 'Present'
                 }
 
@@ -98,7 +125,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
             It 'Should Create the group from the Set method' {
                 (New-M365DSCResourceInstance -ResourceName 'AADAccessReviewDefinition' -Property $testParams).Set()
-                Should -Invoke -CommandName New-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1
+                Should -Invoke -CommandName New-MgBetaIdentityGovernanceAccessReviewDefinition -Exactly 1 -ParameterFilter {
+                    $BodyParameter.StageSettings[0].reviewers[0].query -eq './manager'
+                }
             }
         }
 
@@ -153,6 +182,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                          Query = "FakeStringValue"
                          QueryType = "FakeStringValue"
                      })
+                    StageSettings = @(
+                        ([MSFT_MicrosoftGraphaccessReviewStageSettings] @{
+                            StageId                = '1'
+                            DurationInDays         = 2
+                            RecommendationsEnabled = $true
+                            Reviewers              = @(
+                                ([MSFT_AADAccessReviewDefinitionReviewer] @{
+                                    Type = 'Manager'
+                                })
+                            )
+                        })
+                    )
                     Ensure = 'Present'
                     Credential = $Credential;
                 }

@@ -48,14 +48,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             Mock -CommandName Get-SafeAttachmentPolicy -MockWith {
                 return @{
-                    Ensure           = 'Present'
-                    Identity         = 'TestSafeAttachmentPolicy'
-                    Credential       = $Credential
-                    AdminDisplayName = 'Test Safe Attachment Policy'
-                    Action           = 'Block'
-                    Enable           = $true
-                    Redirect         = $true
-                    RedirectAddress  = 'test@contoso.com'
+                    Ensure                                        = 'Present'
+                    Identity                                      = 'TestSafeAttachmentPolicy'
+                    Credential                                    = $Credential
+                    AdminDisplayName                              = 'Test Safe Attachment Policy'
+                    Action                                        = 'Block'
+                    Enable                                        = $true
+                    EnableBlockingEncryptedAttachments            = $true
+                    ExcludedTypesFromBlockingEncryptedAttachments = @('Acrobat', 'Office')
+                    QuarantineTagForBlockingEncryptedAttachments  = 'DefaultFullAccessPolicy'
+                    Redirect                                      = $true
+                    RedirectAddress                               = 'test@contoso.com'
                 }
             }
 
@@ -70,14 +73,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'SafeAttachmentPolicy creation.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure           = 'Present'
-                    Identity         = 'TestSafeAttachmentPolicy'
-                    Credential       = $Credential
-                    AdminDisplayName = 'Test Safe Attachment Policy'
-                    Action           = 'Block'
-                    Enable           = $true
-                    Redirect         = $true
-                    RedirectAddress  = 'test@contoso.com'
+                    Ensure                                        = 'Present'
+                    Identity                                      = 'TestSafeAttachmentPolicy'
+                    Credential                                    = $Credential
+                    AdminDisplayName                              = 'Test Safe Attachment Policy'
+                    Action                                        = 'Block'
+                    Enable                                        = $true
+                    EnableBlockingEncryptedAttachments            = $true
+                    ExcludedTypesFromBlockingEncryptedAttachments = @('Acrobat', 'Office')
+                    QuarantineTagForBlockingEncryptedAttachments  = 'DefaultFullAccessPolicy'
+                    Redirect                                      = $true
+                    RedirectAddress                               = 'test@contoso.com'
                 }
 
                 Mock -CommandName Get-SafeAttachmentPolicy -MockWith {
@@ -98,14 +104,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'SafeAttachmentPolicy update not required.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure           = 'Present'
-                    Identity         = 'TestSafeAttachmentPolicy'
-                    Credential       = $Credential
-                    AdminDisplayName = 'Test Safe Attachment Policy'
-                    Action           = 'Block'
-                    Enable           = $true
-                    Redirect         = $true
-                    RedirectAddress  = 'test@contoso.com'
+                    Ensure                                        = 'Present'
+                    Identity                                      = 'TestSafeAttachmentPolicy'
+                    Credential                                    = $Credential
+                    AdminDisplayName                              = 'Test Safe Attachment Policy'
+                    Action                                        = 'Block'
+                    Enable                                        = $true
+                    EnableBlockingEncryptedAttachments            = $true
+                    ExcludedTypesFromBlockingEncryptedAttachments = @('Acrobat', 'Office')
+                    QuarantineTagForBlockingEncryptedAttachments  = 'DefaultFullAccessPolicy'
+                    Redirect                                      = $true
+                    RedirectAddress                               = 'test@contoso.com'
                 }
             }
 
@@ -117,14 +126,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'SafeAttachmentPolicy update needed.' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    Ensure           = 'Present'
-                    Identity         = 'TestSafeAttachmentPolicy'
-                    Credential       = $Credential
-                    AdminDisplayName = 'Test Safe Attachment Policy'
-                    Action           = 'Block'
-                    Enable           = $true
-                    Redirect         = $false # Drift
-                    RedirectAddress  = 'test@contoso.com'
+                    Ensure                                        = 'Present'
+                    Identity                                      = 'TestSafeAttachmentPolicy'
+                    Credential                                    = $Credential
+                    AdminDisplayName                              = 'Test Safe Attachment Policy'
+                    Action                                        = 'Block'
+                    Enable                                        = $true
+                    EnableBlockingEncryptedAttachments            = $true
+                    ExcludedTypesFromBlockingEncryptedAttachments = @('Acrobat', 'Office')
+                    QuarantineTagForBlockingEncryptedAttachments  = 'DefaultFullAccessPolicy'
+                    Redirect                                      = $false # Drift
+                    RedirectAddress                               = 'test@contoso.com'
                 }
             }
             It 'Should return false from the Test method' {

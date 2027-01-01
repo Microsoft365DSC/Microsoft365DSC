@@ -176,6 +176,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     AllowSelfServiceUpgrade                    = $True
                     CommentsOnSitePagesDisabled                = $False
                     DefaultLinkPermission                      = 'None'
+                    DefaultMainLinkScope                       = 'Organization'
                     DefaultSharingLinkType                     = 'None'
                     DisableAppViews                            = 'NotDisabled'
                     DisableCompanyWideSharingLinks             = 'NotDisabled'
@@ -211,6 +212,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AllowSelfServiceUpgrade                    = $True
                         CommentsOnSitePagesDisabled                = $False
                         DefaultLinkPermission                      = 'None'
+                        DefaultMainLinkScope                       = 'Organization'
                         DefaultSharingLinkType                     = 'None'
                         DisableAppViews                            = 'NotDisabled'
                         DisableCompanyWideSharingLinks             = 'NotDisabled'

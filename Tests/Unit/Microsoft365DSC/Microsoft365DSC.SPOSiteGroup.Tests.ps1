@@ -167,12 +167,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
         Context -Name 'SiteGroup exists and is in the desired state ' -Fixture {
             BeforeAll {
                 $testParams = @{
-                    URL              = 'https://contoso.sharepoint.com/sites/TestSite'
-                    Identity         = 'TestSiteGroup'
-                    Owner            = 'admin@Microsoft365DSC.onmicrosoft.com'
-                    PermissionLevels = @('Edit', 'Read')
-                    Ensure           = 'Present'
-                    Credential       = $Credential
+                    URL                            = 'https://contoso.sharepoint.com/sites/TestSite'
+                    Identity                       = 'TestSiteGroup'
+                    Owner                          = 'admin@Microsoft365DSC.onmicrosoft.com'
+                    PermissionLevels               = @('Edit', 'Read')
+                    AllowMembersEditMembership     = $true
+                    AllowRequestToJoinLeave        = $true
+                    AutoAcceptRequestToJoinLeave   = $true
+                    OnlyAllowMembersViewMembership = $false
+                    RequestToJoinEmail             = 'admin@Microsoft365DSC.onmicrosoft.com'
+                    Ensure                         = 'Present'
+                    Credential                     = $Credential
                 }
 
                 Mock -CommandName New-M365DSCConnection -ModuleName '_Shared' -MockWith {
@@ -181,9 +186,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
                 Mock -CommandName Get-PnPGroup -MockWith {
                     return @{
-                        URL   = 'https://contoso.sharepoint.com/sites/TestSite'
-                        Title = 'TestSiteGroup'
-                        Owner = @{
+                        URL                            = 'https://contoso.sharepoint.com/sites/TestSite'
+                        Title                          = 'TestSiteGroup'
+                        AllowMembersEditMembership     = $true
+                        AllowRequestToJoinLeave        = $true
+                        AutoAcceptRequestToJoinLeave   = $true
+                        OnlyAllowMembersViewMembership = $false
+                        RequestToJoinLeaveEmailSetting = 'admin@Microsoft365DSC.onmicrosoft.com'
+                        Owner                          = @{
                             LoginName = 'admin@Microsoft365DSC.onmicrosoft.com'
                         }
                     }

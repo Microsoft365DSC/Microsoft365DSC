@@ -42,6 +42,7 @@ Configuration Example
             DefaultSharingLinkType                                         = "None"
             DefaultLinkPermission                                          = "None"
             DefaultShareLinkScope                                          = "SpecificPeople"
+            DefaultMainLinkScope                                           = "OnlyPeopleAdded"
             DefaultShareLinkRole                                           = "View"
             LoopDefaultSharingLinkScope                                    = "SpecificPeople"
             LoopDefaultSharingLinkRole                                     = "View"

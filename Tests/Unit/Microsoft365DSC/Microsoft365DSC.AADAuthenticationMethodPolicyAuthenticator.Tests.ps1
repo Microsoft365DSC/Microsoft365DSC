@@ -37,8 +37,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     IncludeTargets        = @(
                         @{
-                            TargetType = 'group'
-                            Id         = '00000000-0000-0000-0000-000000000001'
+                            TargetType         = 'group'
+                            Id                 = '00000000-0000-0000-0000-000000000001'
+                            AuthenticationMode = 'push'
                         }
                     )
                     featureSettings       = @{
@@ -129,8 +130,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     IncludeTargets        = @(
                         ([MSFT_AADAuthenticationMethodPolicyAuthenticatorIncludeTarget] @{
-                            TargetType = 'group'
-                            Id         = 'Fakegroup'
+                            TargetType         = 'group'
+                            Id                 = 'Fakegroup'
+                            AuthenticationMode = 'push'
                         })
                     )
                     featureSettings       = ([MSFT_MicrosoftGraphMicrosoftAuthenticatorFeatureSettings] @{
@@ -273,8 +275,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     IncludeTargets        = @(
                         ([MSFT_AADAuthenticationMethodPolicyAuthenticatorIncludeTarget] @{
-                            TargetType = 'group'
-                            Id         = 'Fakegroup'
+                            TargetType         = 'group'
+                            Id                 = 'Fakegroup'
+                            AuthenticationMode = 'push'
                         })
                     )
                     featureSettings       = ([MSFT_MicrosoftGraphMicrosoftAuthenticatorFeatureSettings] @{

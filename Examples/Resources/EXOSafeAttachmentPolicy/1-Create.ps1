@@ -26,17 +26,20 @@ Configuration Example
     {
         EXOSafeAttachmentPolicy 'EXOSafeAttachmentPolicy-Example'
         {
-            Identity              = "Marketing Block Attachments"
-            Action                = "Block"
-            AdminDisplayName      = "Blocks malicious attachments sent to the marketing department"
-            QuarantineTag         = "AdminOnlyAccessPolicy"
-            Enable                = $True
-            Redirect              = $True
-            RedirectAddress       = "MeganB@$TenantId"
-            Ensure                = "Present"
-            ApplicationId         = $ApplicationId
-            TenantId              = $TenantId
-            CertificateThumbprint = $CertificateThumbprint
+            Identity                                      = "Marketing Block Attachments"
+            Action                                        = "Block"
+            AdminDisplayName                              = "Blocks malicious attachments sent to the marketing department"
+            QuarantineTag                                 = "AdminOnlyAccessPolicy"
+            QuarantineTagForBlockingEncryptedAttachments  = "DefaultFullAccessPolicy"
+            Enable                                        = $True
+            EnableBlockingEncryptedAttachments            = $true
+            ExcludedTypesFromBlockingEncryptedAttachments = @("Acrobat", "Office")
+            Redirect                                      = $True
+            RedirectAddress                               = "MeganB@$TenantId"
+            Ensure                                        = "Present"
+            ApplicationId                                 = $ApplicationId
+            TenantId                                      = $TenantId
+            CertificateThumbprint                         = $CertificateThumbprint
         }
     }
 }

@@ -36,8 +36,9 @@ Configuration Example
             Id                      = "Sms";
             IncludeTargets          = @(
                 MSFT_AADAuthenticationMethodPolicySmsIncludeTarget{
-                    Id         = 'all_users'
-                    TargetType = 'group'
+                    Id                = 'all_users'
+                    TargetType        = 'group'
+                    IsUsableForSignIn = $false
                 }
             );
             TelecomProviderSettings = MSFT_MicrosoftGraphTelecomProviderSettings{

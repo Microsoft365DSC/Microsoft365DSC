@@ -3,6 +3,7 @@
 # UNRELEASED
 
 * AADAccessReviewDefinition
+  * Added properties `FallbackReviewers` and `Reviewers` to `StageSettings`.
   * Fixed an issue where a review was not found by `DisplayName`, which created
     duplicates.
   * Fixed an issue where reviewers of type `Owner` were set to the group members.
@@ -63,12 +64,14 @@
   * Fixed an issue where user targets of `SystemCredentialPreferences` were returned
     without `Id`.
 * AADAuthenticationMethodPolicyAuthenticator
+  * Added property `AuthenticationMode` to `IncludeTargets`.
   * Fixed an issue where nothing was returned or exported when a target group in
     `FeatureSettings` was deleted.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
 * AADAuthenticationMethodPolicySms
   * Added property `TelecomProviderSettings`.
+  * Added property `IsUsableForSignIn` to `IncludeTargets`.
 * AADAuthenticationMethodPolicyVoice
   * Added property `TelecomProviderSettings`.
 * AADAuthenticationMethodPolicyX509
@@ -292,6 +295,8 @@
 * EXOArcConfig
   * Fixed an issue where an empty `ArcTrustedSealers` was exported as an empty text and
     rejected.
+* EXOCASMailboxSettings
+  * Added property `EXOModuleEnabled`.
 * EXODistributionGroup
   * Added property `AdministrativeUnits`.
     FIXES [#3008](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/3008)
@@ -383,6 +388,9 @@
   * Fixed an issue where mail-enabled groups in `Members` were reported as drift when they
     were specified by display name.
 * EXOSafeAttachmentPolicy
+  * Added properties `EnableBlockingEncryptedAttachments`,
+    `ExcludedTypesFromBlockingEncryptedAttachments` and
+    `QuarantineTagForBlockingEncryptedAttachments`.
   * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
     configuration without an error.
 * EXOSmimeConfig
@@ -676,8 +684,9 @@
   * Fixed an issue where the tenant isolation was turned off when `Enabled` was not
     specified.
 * SCAutoSensitivityLabelPolicy
-  * Added properties `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`,
-    `OneDriveSharedBy` and `PolicyRBACScopes`.
+  * Added properties `ApplySensitivityLabelOverwriteWorkloads`,
+    `ExceptIfOneDriveSharedBy`, `ExternalMailRightsManagementOwner`, `OneDriveSharedBy`,
+    `OverwriteLabel` and `PolicyRBACScopes`.
   * Changed the LCM runs to reuse the list of policies for up to one minute.
   * Fixed an issue where changed locations were not updated.
   * Fixed an issue where the `Add` and `Remove` properties of the locations always
@@ -856,13 +865,18 @@
 * SPOSite
   * Added properties `AllowEditing`, `AuthenticationContextName`,
     `BlockDownloadLinksFileType`, `ConditionalAccessPolicy`,
-    `DefaultLinkToExistingAccess`, `EnableAutoExpirationVersionTrim`,
-    `ExpireVersionsAfterDays`, `ExternalUserExpirationInDays`, `LimitedAccessFileType`,
-    `LockState`, `MajorVersionLimit`, `OverrideBlockUserInfoVisibility`,
+    `DefaultLinkToExistingAccess`, `DefaultMainLinkScope`,
+    `EnableAutoExpirationVersionTrim`, `ExpireVersionsAfterDays`,
+    `ExternalUserExpirationInDays`, `LimitedAccessFileType`, `LockState`,
+    `MajorVersionLimit`, `OverrideBlockUserInfoVisibility`,
     `OverrideTenantExternalUserExpirationPolicy` and `SensitivityLabel`.
   * Fixed an issue where `Set()` did not report an error when a site could not be deleted.
   * Fixed an issue where `Set()` failed when `HidePeoplePreviewingFiles`,
     `HidePeopleWhoHaveListsOpen` and `SocialBarOnSitePagesDisabled` were not configured.
+* SPOSiteGroup
+  * Added properties `AllowMembersEditMembership`, `AllowRequestToJoinLeave`,
+    `AutoAcceptRequestToJoinLeave`, `OnlyAllowMembersViewMembership` and
+    `RequestToJoinEmail`.
 * SPOSiteScript
   * Fixed an issue where a site script specified by `Identity` was not updated or removed
     when `Title` was different.
