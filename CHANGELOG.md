@@ -20,6 +20,15 @@
     export.
   * Fixed an issue where a different `Visibility` was not reported as drift and let every
     update fail.
+* AADAppManagementPolicy
+  * Fixed an issue where a policy could not be created when `Id` was specified.
+  * Added support for display names in `CertificateBasedApplicationConfigurationIds`.
+    FIXES [#7992](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7992)
+  * Added property `ExcludeActors` and the restrictions for audiences, identifier URIs,
+    redirect URIs and service principal credentials.
+    FIXES [#7994](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7994)
+  * Fixed an issue where restrictions that were not specified were removed.
+    FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
 * AADApplication
   * Added properties `ParentalControlSettings` and `SignInAudienceRestrictions`.
   * Added properties `CoopEnforcement` and `ExtendRefreshTokenLifetime` to
@@ -176,6 +185,14 @@
 * AADSocialIdentityProvider
   * Fixed an issue where an identity provider could not be read, created, updated or
     removed.
+* AADTenantAppManagementPolicy
+  * Added support for display names in `CertificateBasedApplicationConfigurationIds`.
+    FIXES [#7992](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7992)
+  * Added property `ExcludeActors` and the restrictions for audiences, identifier URIs,
+    redirect URIs and service principal credentials.
+    FIXES [#7994](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7994)
+  * Fixed an issue where restrictions that were not specified were removed.
+    FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
 * AADTenantDetails
   * Added property `DefaultUsageLocation`.
   * Fixed an issue where a failed update was reported as success.

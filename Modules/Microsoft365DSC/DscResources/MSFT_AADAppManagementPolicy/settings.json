@@ -25,10 +25,16 @@
       "delegated": {
         "read": [
           {
+            "name": "AppCertTrustConfiguration.Read.All"
+          },
+          {
             "name": "Policy.Read.All"
           }
         ],
         "update": [
+          {
+            "name": "AppCertTrustConfiguration.Read.All"
+          },
           {
             "name": "Policy.ReadWrite.ApplicationConfiguration"
           }
@@ -37,10 +43,16 @@
       "application": {
         "read": [
           {
+            "name": "AppCertTrustConfiguration.Read.All"
+          },
+          {
             "name": "Policy.Read.All"
           }
         ],
         "update": [
+          {
+            "name": "AppCertTrustConfiguration.Read.All"
+          },
           {
             "name": "Policy.ReadWrite.ApplicationConfiguration"
           }
@@ -49,6 +61,7 @@
     }
   },
   "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.DirectoryManagement",
     "Microsoft.Graph.Beta.Identity.SignIns"
   ],
   "supportedEnvironments": [
@@ -57,6 +70,12 @@
   ],
   "mode": "Configuration",
   "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration"
+      ]
+    },
     {
       "module": "Microsoft.Graph.Beta.Identity.SignIns",
       "cmdlets": [

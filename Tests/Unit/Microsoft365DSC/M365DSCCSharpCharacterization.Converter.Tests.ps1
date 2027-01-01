@@ -160,6 +160,22 @@ Describe 'ComplexObjectConverter.ToDscString' {
         $result | Should -BeExactly $expected
     }
 
+    It 'Prefers a mapping with the name of the owning class' {
+        $mappings = New-MappingList -Mappings @((New-Mapping -Name 'Nested' -CimInstanceName 'MSFT_Inner'), (New-Mapping -Name 'MSFT_Inner.Nested' -CimInstanceName 'MSFT_Innermost'))
+        $result = ConvertTo-DscString -InputObject @{ Nested = @{ Nested = @{ K = 'v' } } } -Mappings $mappings
+
+        $expected = Join-Lines -Lines @(
+            'MSFT_Thing{'
+            ($Script:Indent16 + 'Nested = MSFT_Inner{')
+            ($Script:Indent20 + 'Nested = MSFT_Innermost{')
+            ($Script:Indent24 + 'K = "v"')
+            ($Script:Indent20 + '}')
+            ($Script:Indent16 + '}')
+            ($Script:Indent12 + '}')
+        )
+        $result | Should -BeExactly $expected
+    }
+
     It 'Renders required mapped properties that are null as $null and @()' {
         $mappings = New-MappingList -Mappings @((New-Mapping -Name 'Nested' -CimInstanceName 'MSFT_Inner' -IsRequired), (New-Mapping -Name 'NestedArray' -CimInstanceName 'MSFT_Inner' -IsArray -IsRequired))
         $result = ConvertTo-DscString -InputObject @{ Id = 'x'; Nested = $null; NestedArray = $null } -Mappings $mappings

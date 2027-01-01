@@ -590,7 +590,7 @@ class M365DSCResourceBase
                 }
 
                 $mapping += @{
-                    Name            = $entry.Key
+                    Name            = "$($currentType.Name).$($entry.Key)"
                     CimInstanceName = $nestedType.Name
                 }
                 $pendingTypes.Enqueue($nestedType)
@@ -1182,6 +1182,30 @@ class M365DSCResourceBase
         }
 
         return $parsedValue.UtcDateTime.ToString('o', [System.Globalization.CultureInfo]::InvariantCulture)
+    }
+
+    # Formats every property below a complex value whose name ends with DateTime.
+    hidden static [void] FormatNestedDateTimes([System.Object] $ComplexValue)
+    {
+        foreach ($item in $ComplexValue)
+        {
+            if ($item -isnot [System.Collections.IDictionary])
+            {
+                continue
+            }
+
+            foreach ($name in @($item.Keys))
+            {
+                if ($name -like '*DateTime')
+                {
+                    $item[$name] = [M365DSCResourceBase]::FormatDateTime($item[$name])
+                }
+                else
+                {
+                    [M365DSCResourceBase]::FormatNestedDateTimes($item[$name])
+                }
+            }
+        }
     }
 
     # Returns $true when both values are the same instant, or the same text when either cannot be parsed.

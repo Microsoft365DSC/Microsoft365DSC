@@ -466,6 +466,186 @@ function Resolve-M365DSCAdministrativeUnitId
 
 <#
 .SYNOPSIS
+    Converts the restrictions of an app management policy from Microsoft Graph to the values of the resource.
+
+.DESCRIPTION
+    Replaces the ids of trusted certificate authorities with their display names.
+    An id stays as it is when the configuration specifies the id, or when it has no unique name.
+
+.PARAMETER Restrictions
+    Specifies the restrictions returned by Microsoft Graph.
+
+.PARAMETER DesiredRestrictions
+    Specifies the restrictions in the configuration.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> ConvertFrom-M365DSCAppManagementRestriction -Restrictions $policy.Restrictions -DesiredRestrictions $this.Restrictions
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertFrom-M365DSCAppManagementRestriction
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Collections.Hashtable]
+        $Restrictions,
+
+        [Parameter()]
+        [System.Object]
+        $DesiredRestrictions
+    )
+
+    $desiredValues = $DesiredRestrictions.KeyCredentials.CertificateBasedApplicationConfigurationIds
+    foreach ($keyCredential in $Restrictions.KeyCredentials)
+    {
+        $configurationIds = $keyCredential.CertificateBasedApplicationConfigurationIds
+        if ($configurationIds.Count -eq 0)
+        {
+            $keyCredential.Remove('CertificateBasedApplicationConfigurationIds')
+            continue
+        }
+
+        $unresolvedIds = $configurationIds | Where-Object -FilterScript { $_ -notin $desiredValues }
+        if ($unresolvedIds.Count -eq 0)
+        {
+            continue
+        }
+
+        $configurations = @()
+        try
+        {
+            $configurations = Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -All -ErrorAction Stop
+        }
+        catch
+        {
+            Write-Warning -Message "Could not read the names of the trusted certificate authorities: $($_.Exception.Message)"
+        }
+
+        $configurationNames = @()
+        foreach ($configurationId in $configurationIds)
+        {
+            $displayName = ($configurations | Where-Object -Property Id -EQ $configurationId).DisplayName
+            $sameNames = @($configurations | Where-Object -Property DisplayName -EQ $displayName)
+            if ($configurationId -notin $unresolvedIds -or $sameNames.Count -ne 1)
+            {
+                $configurationNames += $configurationId
+            }
+            else
+            {
+                $configurationNames += $displayName
+            }
+        }
+        $keyCredential.CertificateBasedApplicationConfigurationIds = $configurationNames
+    }
+
+    return $Restrictions
+}
+
+<#
+.SYNOPSIS
+    Converts the restrictions of an app management policy in the configuration to the body of a Microsoft Graph request.
+
+.DESCRIPTION
+    Only contains the specified restrictions. Values of a credential restriction that are not specified keep their current value.
+    Throws when no trusted certificate authority or several of them have the specified name.
+
+.PARAMETER Restrictions
+    Specifies the restrictions in the configuration.
+
+.PARAMETER CurrentRestrictions
+    Specifies the current restrictions of the policy.
+
+.OUTPUTS
+    System.Collections.Hashtable
+
+.EXAMPLE
+    PS> ConvertTo-M365DSCAppManagementRestriction -Restrictions $this.Restrictions -CurrentRestrictions $currentInstance.Restrictions
+
+.FUNCTIONALITY
+    Internal
+#>
+function ConvertTo-M365DSCAppManagementRestriction
+{
+    [CmdletBinding()]
+    [OutputType([System.Collections.Hashtable])]
+    param
+    (
+        [Parameter(Mandatory = $true)]
+        [System.Object]
+        $Restrictions,
+
+        [Parameter()]
+        [System.Object]
+        $CurrentRestrictions
+    )
+
+    $result = Rename-M365DSCCimInstanceParameter -Properties $Restrictions
+    $currentValues = @{}
+    if ($null -ne $CurrentRestrictions)
+    {
+        $currentValues = Rename-M365DSCCimInstanceParameter -Properties $CurrentRestrictions
+    }
+
+    # Graph merges nested objects but replaces the whole list of credential restrictions.
+    foreach ($credentialType in @('keyCredentials', 'passwordCredentials'))
+    {
+        foreach ($credential in $result.$credentialType)
+        {
+            $currentCredential = $currentValues.$credentialType | Where-Object -Property restrictionType -EQ $credential.restrictionType
+            foreach ($name in $currentCredential.Keys)
+            {
+                if (-not $credential.ContainsKey($name))
+                {
+                    $credential.$name = $currentCredential.$name
+                }
+            }
+        }
+    }
+
+    foreach ($keyCredential in $result.keyCredentials)
+    {
+        if ($keyCredential.certificateBasedApplicationConfigurationIds.Count -eq 0)
+        {
+            continue
+        }
+
+        $configurationIds = @()
+        foreach ($nameOrId in $keyCredential.certificateBasedApplicationConfigurationIds)
+        {
+            if ([System.Guid]::TryParse($nameOrId, [ref] [System.Guid]::Empty))
+            {
+                $configurationIds += $nameOrId
+                continue
+            }
+
+            $search = @{ Configurations = @() }
+            $null = Wait-M365DSCCondition -Description "the certificate based application configuration {$nameOrId}" -ScriptBlock {
+                $search.Configurations = @(Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -All `
+                        -Filter "displayName eq '$($nameOrId -replace "'", "''")'" `
+                        -ErrorAction Stop)
+                return $search.Configurations.Count -gt 0
+            }
+            if ($search.Configurations.Count -ne 1)
+            {
+                throw "Found $($search.Configurations.Count) certificate based application configurations with DisplayName {$nameOrId}. Specify an existing unique display name or the id."
+            }
+            $configurationIds += $search.Configurations[0].Id
+        }
+        $keyCredential.certificateBasedApplicationConfigurationIds = $configurationIds
+    }
+
+    return $result
+}
+
+<#
+.SYNOPSIS
     Sets the administrative units of a user or group.
 
 .DESCRIPTION
@@ -827,6 +1007,8 @@ function Get-M365DSCAppIdByApplicationName
 
 Export-ModuleMember -Function @(
     'Clear-M365DSCDirectoryNameCache',
+    'ConvertFrom-M365DSCAppManagementRestriction',
+    'ConvertTo-M365DSCAppManagementRestriction',
     'Get-M365DSCAccessPackageResourceOriginDisplayName',
     'Get-M365DSCAppIdByApplicationName',
     'Get-M365DSCApplicationNameByAppId',
