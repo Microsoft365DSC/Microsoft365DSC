@@ -16,7 +16,7 @@
     {
       "name": "RouteType",
       "reason": "NotConfigurable",
-      "note": "Reserved for internal Microsoft use."
+      "note": "Microsoft Teams does not allow a change of the value. Reserved for Microsoft internal use."
     }
   ],
   "description": "This resource configures Teams online audio conferencing routing policies.",

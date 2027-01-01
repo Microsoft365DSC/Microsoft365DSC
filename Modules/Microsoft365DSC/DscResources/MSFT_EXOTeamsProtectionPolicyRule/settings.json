@@ -16,7 +16,7 @@
     {
       "name": "Enabled",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "The tenant has one rule and its Set cmdlet does not have the parameter. Reserved for Microsoft internal use."
     },
     {
       "name": "Name",
@@ -26,7 +26,7 @@
     {
       "name": "Organization",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "The tenant has one rule and its Set cmdlet does not have the parameter. Reserved for Microsoft internal use."
     },
     {
       "name": "TeamsProtectionPolicy",

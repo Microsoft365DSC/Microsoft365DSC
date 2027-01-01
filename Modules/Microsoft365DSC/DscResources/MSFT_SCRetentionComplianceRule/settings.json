@@ -14,7 +14,7 @@
     {
       "name": "MachineLearningModelIDs",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "The value can only be set when the rule is created. Reserved for Microsoft internal use."
     }
   ],
   "description": "This resource configures a Retention Compliance Rule in Purview.",

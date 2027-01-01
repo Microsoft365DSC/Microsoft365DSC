@@ -128,12 +128,14 @@ Configuration Example
             OutlookPayEnabled                                         = $true
             OutlookTextPredictionDisabled                             = $false
             PostponeRoamingSignaturesUntilLater                       = $false
+            PreferredInternetCodePageForShiftJis                      = 50220
             PublicComputersDetectionEnabled                           = $false
             PublicFoldersEnabled                                      = "Local"
             PublicFolderShowClientControl                             = $false
             ReadTrackingEnabled                                       = $false
             RecallReadMessagesEnabled                                 = $false
             RecipientDelimiters                                       = $true
+            RequiredCharsetCoverage                                   = 100
             SendFromAliasEnabled                                      = $true
             SharedDomainEmailAddressFlowEnabled                       = $false
             ShortenEventScopeDefault                                  = "EndEarly"
@@ -141,6 +143,7 @@ Configuration Example
             SmtpActionableMessagesEnabled                             = $true
             TenantAdminNotificationForDelayedDelicensingEnabled       = $true
             TwoClickMailPreviewEnabled                                = $false
+            UnblockUnsafeSenderPromptEnabled                          = $true
             VisibleMeetingUpdateProperties                            = "Location,AllProperties:15"
             WebPushNotificationsDisabled                              = $false
             WebSuggestedRepliesDisabled                               = $false

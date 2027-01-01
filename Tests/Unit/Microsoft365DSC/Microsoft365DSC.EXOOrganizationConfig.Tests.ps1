@@ -63,6 +63,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
                     MessageRecallMaxRecallableAge                       = '365.00:00:00'
                     PostponeRoamingSignaturesUntilLater                 = $False
+                    PreferredInternetCodePageForShiftJis                = 50220
+                    RequiredCharsetCoverage                             = 100
+                    UnblockUnsafeSenderPromptEnabled                    = $True
                     RecipientDelimiters                                 = $True
                     DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
                     DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
@@ -112,6 +115,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
                     MessageRecallMaxRecallableAge                       = '365.00:00:00'
                     PostponeRoamingSignaturesUntilLater                 = $False
+                    PreferredInternetCodePageForShiftJis                = 50220
+                    RequiredCharsetCoverage                             = 100
+                    UnblockUnsafeSenderPromptEnabled                    = $True
                     RecipientDelimiters                                 = $True
                     DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
                     DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
@@ -154,6 +160,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
                     MessageRecallMaxRecallableAge                       = '365.00:00:00'
                     PostponeRoamingSignaturesUntilLater                 = $False
+                    PreferredInternetCodePageForShiftJis                = 50220
+                    RequiredCharsetCoverage                             = 90 # Drift
+                    UnblockUnsafeSenderPromptEnabled                    = $True
                     RecipientDelimiters                                 = $True
                     DefaultPublicFolderMovedItemRetention               = '07.00:00:00' # Drift
                     DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
@@ -202,6 +211,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     MessageRecallAlertRecipientsReadMessagesOnlyEnabled = $False
                     MessageRecallMaxRecallableAge                       = '365.00:00:00'
                     PostponeRoamingSignaturesUntilLater                 = $False
+                    PreferredInternetCodePageForShiftJis                = 50220
+                    RequiredCharsetCoverage                             = 100
+                    UnblockUnsafeSenderPromptEnabled                    = $True
                     RecipientDelimiters                                 = $True
                     DefaultPublicFolderMovedItemRetention               = '06.00:00:00'
                     DefaultPublicFolderDeletedItemRetention             = '30.00:00:00'
