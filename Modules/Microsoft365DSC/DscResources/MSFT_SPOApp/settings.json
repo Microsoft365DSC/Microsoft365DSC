@@ -82,6 +82,7 @@
         "Get-PnPApp",
         "Get-PnPFile",
         "Get-PnPTenantAppCatalogUrl",
+        "Invoke-PnPSPRestMethod",
         "Remove-PnPApp"
       ]
     }
