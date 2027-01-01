@@ -315,27 +315,28 @@
     returned.
   * Fixed an issue where the export left out mailboxes that could not be read.
 * EXOMailboxSettings
-  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AuditAdmin`,
-    `AuditDelegate`, `AuditLogAgeLimit`, `AuditOwner`, `CalendarRepairDisabled`,
+  * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `ArchiveName`,
+    `AuditAdmin`, `AuditDelegate`, `AuditLogAgeLimit`, `AuditOwner`,
+    `BypassModerationFromSendersOrMembers`, `CalendarRepairDisabled`,
     `CalendarVersionStoreDisabled`, `CustomAttribute1`,
     `CustomAttribute2`, `CustomAttribute3`, `CustomAttribute4`, `CustomAttribute5`,
     `CustomAttribute6`, `CustomAttribute7`, `CustomAttribute8`, `CustomAttribute9`,
     `CustomAttribute10`, `CustomAttribute11`, `CustomAttribute12`, `CustomAttribute13`,
     `CustomAttribute14`, `CustomAttribute15`, `DateFormat`, `DefaultAuditSet`,
     `DeliverToMailboxAndForward`,
-    `ElcProcessingDisabled`, `EmailAddresses`, `ExtensionCustomAttribute1`,
-    `ExtensionCustomAttribute2`, `ExtensionCustomAttribute3`, `ExtensionCustomAttribute4`,
-    `ExtensionCustomAttribute5`, `ExternalOofOptions`, `ForwardingAddress`,
-    `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`, `HiddenFromAddressListsEnabled`,
-    `IssueWarningQuota`, `LitigationHoldDuration`, `LitigationHoldEnabled`, `MailTip`,
-    `MailTipTranslations`, `MaxReceiveSize`, `MaxSendSize`,
-    `MessageCopyForSendOnBehalfEnabled`, `MessageCopyForSentAsEnabled`,
+    `ElcProcessingDisabled`, `EmailAddresses`, `EndDateForRetentionHold`,
+    `ExtensionCustomAttribute1`, `ExtensionCustomAttribute2`, `ExtensionCustomAttribute3`,
+    `ExtensionCustomAttribute4`, `ExtensionCustomAttribute5`, `ExternalOofOptions`,
+    `ForwardingAddress`, `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`,
+    `HiddenFromAddressListsEnabled`, `IssueWarningQuota`, `LitigationHoldDuration`,
+    `LitigationHoldEnabled`, `MailTip`, `MailTipTranslations`, `MaxReceiveSize`,
+    `MaxSendSize`, `MessageCopyForSendOnBehalfEnabled`, `MessageCopyForSentAsEnabled`,
     `MessageCopyForSMTPClientSubmissionEnabled`, `MessageTrackingReadStatusEnabled`,
     `ModeratedBy`, `ModerationEnabled`, `ProhibitSendQuota`, `ProhibitSendReceiveQuota`,
     `RecipientLimits`, `RejectMessagesFromSendersOrMembers`,
     `RequireSenderAuthenticationEnabled`, `RetainDeletedItemsFor`, `RetentionHoldEnabled`,
     `RulesQuota`, `SendModerationNotifications`, `SimpleDisplayName`,
-    `SingleItemRecoveryEnabled` and `TimeFormat`.
+    `SingleItemRecoveryEnabled`, `StartDateForRetentionHold` and `TimeFormat`.
   * Fixed an issue where `AuditEnabled` was not applied.
 * EXOMailContact
   * Added properties `AcceptMessagesOnlyFromSendersOrMembers`, `AssistantName`, `City`,

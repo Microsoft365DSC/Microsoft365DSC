@@ -722,7 +722,7 @@
         Update = 'DisplayName'
     }
     EXOMailboxSettings = @{
-        Get    = @('AcceptMessagesOnlyFromSendersOrMembers', 'EmailAddresses', 'ForwardingAddress', 'GrantSendOnBehalfTo', 'Locale', 'ModeratedBy', 'RejectMessagesFromSendersOrMembers')
+        Get    = @('AcceptMessagesOnlyFromSendersOrMembers', 'BypassModerationFromSendersOrMembers', 'EmailAddresses', 'ForwardingAddress', 'GrantSendOnBehalfTo', 'Locale', 'ModeratedBy', 'RejectMessagesFromSendersOrMembers')
         Absent = '*'
         Create = '*'
         Update = '*'

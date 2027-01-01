@@ -52,6 +52,8 @@ Configuration Example
             RetainDeletedItemsFor                     = '14.00:00:00'
             SingleItemRecoveryEnabled                 = $true
             AuditLogAgeLimit                          = '120.00:00:00'
+            ArchiveName                               = 'Conf Room Adams Archive'
+            BypassModerationFromSendersOrMembers      = @("AlexW@$TenantId")
             CalendarRepairDisabled                    = $false
             CalendarVersionStoreDisabled              = $false
             ElcProcessingDisabled                     = $false
@@ -60,7 +62,9 @@ Configuration Example
             ModeratedBy                               = @("AdeleV@$TenantId")
             ModerationEnabled                         = $false
             RequireSenderAuthenticationEnabled        = $true
-            RetentionHoldEnabled                      = $false
+            RetentionHoldEnabled                      = $true
+            StartDateForRetentionHold                 = '2030-01-01T00:00:00Z'
+            EndDateForRetentionHold                   = '2030-02-01T00:00:00Z'
             RulesQuota                                = '128 KB'
             SendModerationNotifications               = 'Internal'
             SimpleDisplayName                         = 'Conf Room Adams'
