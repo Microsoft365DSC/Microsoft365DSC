@@ -405,6 +405,7 @@
     'IntuneDeviceCleanupRule',
     'IntuneDeviceComplianceNotificationMessageTemplate',
     'IntuneDeviceCompliancePolicyAndroidDeviceOwner',
+    'IntuneDeviceCompliancePolicyAndroidOpenSourceProject',
     'IntuneDeviceCompliancePolicyAndroidWorkProfile',
     'IntuneDeviceCompliancePolicyiOs',
     'IntuneDeviceCompliancePolicyMacOS',

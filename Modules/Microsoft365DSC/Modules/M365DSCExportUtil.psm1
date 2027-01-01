@@ -1304,6 +1304,7 @@ function Get-M365DSCExportCollectionConsumerMap
         )
         deviceCompliancePolicies       = @(
             'IntuneDeviceCompliancePolicyAndroidDeviceOwner',
+            'IntuneDeviceCompliancePolicyAndroidOpenSourceProject',
             'IntuneDeviceCompliancePolicyAndroidWorkProfile',
             'IntuneDeviceCompliancePolicyMacOS',
             'IntuneDeviceCompliancePolicyWindows10',

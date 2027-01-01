@@ -41,6 +41,7 @@
         "IntuneCustomizationBrandingProfile",
         "IntuneDefenderGlobalExclusionsPolicyLinux",
         "IntuneDeviceCompliancePolicyAndroidDeviceOwner",
+        "IntuneDeviceCompliancePolicyAndroidOpenSourceProject",
         "IntuneDeviceCompliancePolicyAndroidWorkProfile",
         "IntuneDeviceCompliancePolicyiOs",
         "IntuneDeviceCompliancePolicyMacOS",
@@ -272,6 +273,24 @@
         "IntuneDeviceCompliancePolicyWindows10"
       ]
     },
+    "IntuneDeviceComplianceNotificationsAndroidOpenSourceProject": {
+      "relations": [
+        {
+          "property": "ScheduledActionsForRule",
+          "childProperty": "notificationTemplateId",
+          "targetResource": "IntuneDeviceComplianceNotificationMessageTemplate",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "property": "ScheduledActionsForRule.notificationMessageCCList",
+          "targetResource": "AADGroup",
+          "targetKeyProperty": "DisplayName"
+        }
+      ],
+      "resources": [
+        "IntuneDeviceCompliancePolicyAndroidOpenSourceProject"
+      ]
+    },
     "IntuneRoleAssignmentRelations": {
       "relations": [
         {
@@ -351,6 +370,7 @@
         "IntuneDefenderGlobalExclusionsPolicyLinux",
         "IntuneDeviceComplianceNotificationMessageTemplate",
         "IntuneDeviceCompliancePolicyAndroidDeviceOwner",
+        "IntuneDeviceCompliancePolicyAndroidOpenSourceProject",
         "IntuneDeviceCompliancePolicyAndroidWorkProfile",
         "IntuneDeviceCompliancePolicyMacOS",
         "IntuneDeviceCompliancePolicyWindows10",
