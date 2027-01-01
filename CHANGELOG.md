@@ -384,6 +384,9 @@
   * Fixed an issue where mail-enabled groups in `Members` were reported as drift when they
     were specified by display name.
 * EXOSafeAttachmentPolicy
+  * Added properties `EnableBlockingEncryptedAttachments`,
+    `ExcludedTypesFromBlockingEncryptedAttachments` and
+    `QuarantineTagForBlockingEncryptedAttachments`.
   * Fixed an issue where a policy with `Redirect` but without `RedirectAddress` ended the
     configuration without an error.
 * EXOSmimeConfig

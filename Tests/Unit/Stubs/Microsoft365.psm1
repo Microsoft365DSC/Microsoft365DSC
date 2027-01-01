@@ -10837,7 +10837,19 @@ function New-SafeAttachmentPolicy
 
         [Parameter()]
         [System.Management.Automation.SwitchParameter]
-        $Confirm
+        $Confirm,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableBlockingEncryptedAttachments,
+
+        [Parameter()]
+        [System.Object]
+        $ExcludedTypesFromBlockingEncryptedAttachments,
+
+        [Parameter()]
+        [System.String]
+        $QuarantineTagForBlockingEncryptedAttachments
     )
 }
 function New-SafeAttachmentRule
@@ -19140,7 +19152,19 @@ function Set-SafeAttachmentPolicy
 
         [Parameter()]
         [System.String]
-        $QuarantineTag
+        $QuarantineTag,
+
+        [Parameter()]
+        [System.Boolean]
+        $EnableBlockingEncryptedAttachments,
+
+        [Parameter()]
+        [System.Object]
+        $ExcludedTypesFromBlockingEncryptedAttachments,
+
+        [Parameter()]
+        [System.String]
+        $QuarantineTagForBlockingEncryptedAttachments
     )
 }
 function Set-SafeAttachmentRule

@@ -21,8 +21,20 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
     [System.Nullable[System.Boolean]] $Enable
 
     [DscProperty()]
+    [System.ComponentModel.Description('The EnableBlockingEncryptedAttachments parameter specifies whether to quarantine messages that contain encrypted (password-protected) attachments when Safe Attachments can''t scan or detonate them. This setting applies only when Action is set to Block.')]
+    [System.Nullable[System.Boolean]] $EnableBlockingEncryptedAttachments
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The ExcludedTypesFromBlockingEncryptedAttachments parameter specifies the attachment types to exclude from EnableBlockingEncryptedAttachments. Valid values are: Acrobat (pdf), Archive (zip, gzip, 7z, rar, tar only), Office (doc, docx, xls, xlsx, ppt, pptx only), Others (all other file types).')]
+    [System.String[]] $ExcludedTypesFromBlockingEncryptedAttachments
+
+    [DscProperty()]
     [System.ComponentModel.Description('The QuarantineTag specifies the quarantine policy that''s used on messages that are quarantined as malware by Safe Attachments.')]
     [System.String] $QuarantineTag
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The QuarantineTagForBlockingEncryptedAttachments parameter specifies the quarantine policy that''s used on messages that are quarantined by EnableBlockingEncryptedAttachments.')]
+    [System.String] $QuarantineTagForBlockingEncryptedAttachments
 
     [DscProperty()]
     [System.ComponentModel.Description('The Redirect parameter specifies whether to send detected malware attachments to another email address. Valid values are: $true: Malware attachments are sent to the email address specified by the RedirectAddress parameter. $false: Malware attachments aren''t sent to another email address. This is the default value.')]
@@ -101,14 +113,17 @@ class EXOSafeAttachmentPolicy : M365DSCResourceBase
             Write-Verbose -Message "Found the Exchange Online Safe Attachment Policy with Identity {$($this.Identity)}"
 
             $result = @{
-                Ensure           = 'Present'
-                Identity         = $this.Identity
-                Action           = $SafeAttachmentPolicy.Action
-                AdminDisplayName = $SafeAttachmentPolicy.AdminDisplayName
-                Enable           = $SafeAttachmentPolicy.Enable
-                QuarantineTag    = $SafeAttachmentPolicy.QuarantineTag
-                Redirect         = $SafeAttachmentPolicy.Redirect
-                RedirectAddress  = $SafeAttachmentPolicy.RedirectAddress
+                Ensure                                        = 'Present'
+                Identity                                      = $this.Identity
+                Action                                        = $SafeAttachmentPolicy.Action
+                AdminDisplayName                              = $SafeAttachmentPolicy.AdminDisplayName
+                Enable                                        = $SafeAttachmentPolicy.Enable
+                EnableBlockingEncryptedAttachments            = $SafeAttachmentPolicy.EnableBlockingEncryptedAttachments
+                ExcludedTypesFromBlockingEncryptedAttachments = $SafeAttachmentPolicy.ExcludedTypesFromBlockingEncryptedAttachments
+                QuarantineTag                                 = $SafeAttachmentPolicy.QuarantineTag
+                QuarantineTagForBlockingEncryptedAttachments  = $SafeAttachmentPolicy.QuarantineTagForBlockingEncryptedAttachments
+                Redirect                                      = $SafeAttachmentPolicy.Redirect
+                RedirectAddress                               = $SafeAttachmentPolicy.RedirectAddress
             }
 
             return $this.AsResult($result)
