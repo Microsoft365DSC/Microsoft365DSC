@@ -176,6 +176,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
 
             It 'Should return true from the Test method' {
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.ScheduleInfo = [MSFT_AzureRoleAssignmentScheduleRequestSchedule] @{
+                    expiration = [MSFT_AzureRoleAssignmentScheduleRequestScheduleExpiration] @{
+                        duration = 'P791D'
+                        type     = 'afterDuration'
+                    }
+                }
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleAssignmentScheduleRequest' -Property $testParams).Test() | Should -Be $true
             }
         }
         Context -Name 'The instance Exists and specified Values are NOT in the desired state' -Fixture {

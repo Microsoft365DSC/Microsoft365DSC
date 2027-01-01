@@ -208,12 +208,16 @@
   * Initial release.
 * AzureRoleAssignmentScheduleRequest
   * Fixed an issue where a failed request was reported as success.
+  * Fixed an issue where a schedule with the expiration type `afterDuration` was always
+    reported as drift.
 * AzureRoleDefinition
   * Added support for the `CertificatePath` and `CertificatePassword` properties.
   * Fixed an issue where a role could not be created or updated and its actions were not
     returned with the current version of `Az.Resources`.
 * AzureRoleEligibilityScheduleRequest
   * Fixed an issue where the schedule was not found by `Id`.
+  * Fixed an issue where a schedule with the expiration type `afterDuration` was always
+    reported as drift.
   * Fixed an issue where a failed request was reported as success.
 * AzureRoleEligibilityScheduleSettings
   * Added a warning to the export when the management groups cannot be read.

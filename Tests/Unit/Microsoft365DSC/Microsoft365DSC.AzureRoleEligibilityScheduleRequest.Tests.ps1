@@ -178,6 +178,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Scope            = '/subscriptions/12345678-1234-1234-1234-123456789012'
                             PrincipalId      = '123456'
                             PrincipalType    = 'User'
+                            StartDateTime    = [System.DateTime]::Parse('2023-09-01T02:40:44Z').ToUniversalTime()
                             EndDateTime      = [System.DateTime]::Parse('2025-10-31T02:40:09Z').ToUniversalTime()
                         }
                     }
@@ -191,6 +192,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
 
             It 'Should return true from the Test method' {
+                (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
+
+                $testParams.ScheduleInfo = [MSFT_AzureRoleEligibilityScheduleRequestSchedule] @{
+                    expiration = [MSFT_AzureRoleEligibilityScheduleRequestScheduleExpiration] @{
+                        duration = 'P791D'
+                        type     = 'afterDuration'
+                    }
+                }
                 (New-M365DSCResourceInstance -ResourceName 'AzureRoleEligibilityScheduleRequest' -Property $testParams).Test() | Should -Be $true
             }
         }
