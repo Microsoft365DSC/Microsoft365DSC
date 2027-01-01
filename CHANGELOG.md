@@ -16,6 +16,8 @@
   * Fixed an issue where a configuration without any timeout was silently ignored. It
     now returns an error.
 * AADAdministrativeUnit
+  * Changed `Members` to be read only when the property is specified or during an
+    export.
   * Fixed an issue where a different `Visibility` was not reported as drift and let every
     update fail.
 * AADApplication
