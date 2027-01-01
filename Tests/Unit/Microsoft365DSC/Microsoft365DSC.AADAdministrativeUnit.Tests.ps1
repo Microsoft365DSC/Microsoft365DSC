@@ -214,10 +214,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         Id          = 'FakeStringValue2'
                     }
                 }
+
+                Mock -CommandName Get-MgDirectoryAdministrativeUnitMember -MockWith {
+                }
             }
 
             It 'Should return Values from the Get method' {
                 ((New-M365DSCResourceInstance -ResourceName 'AADAdministrativeUnit' -Property $testParams).Get().ToHashtable()).Ensure | Should -Be 'Present'
+                Should -Invoke -CommandName Get-MgDirectoryAdministrativeUnitMember -Exactly 0
             }
 
             It 'Should return true from the Test method' {

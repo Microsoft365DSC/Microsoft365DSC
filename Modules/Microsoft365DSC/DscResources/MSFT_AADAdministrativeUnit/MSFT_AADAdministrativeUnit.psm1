@@ -169,7 +169,7 @@ class AADAdministrativeUnit : M365DSCResourceBase
             }
 
             Write-Verbose -Message "AU {$($this.DisplayName)} MembershipType {$($results.MembershipType)}"
-            if ($results.MembershipType -ne 'Dynamic')
+            if ($results.MembershipType -ne 'Dynamic' -and ($null -ne $this.ExportedInstance -or $this.GetBoundParameters().ContainsKey('Members')))
             {
                 Write-Verbose -Message "AU {$($this.DisplayName)} get Members"
                 [array]$auMembers = Get-MgDirectoryAdministrativeUnitMember -AdministrativeUnitId $getValue.Id -All -Property @('id', 'displayName', 'userPrincipalName')
