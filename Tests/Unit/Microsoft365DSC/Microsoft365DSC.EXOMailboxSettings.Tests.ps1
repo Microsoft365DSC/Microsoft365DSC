@@ -43,6 +43,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         AuditOwner                         = @('Update')
                         DefaultAuditSet                    = @('Owner')
                         IssueWarningQuota                  = '49 GB (52,613,349,376 bytes)'
+                        LitigationHoldDuration             = '30.00:00:00'
+                        LitigationHoldEnabled              = $true
                         RejectMessagesFromSendersOrMembers = @('d1c43071-85e2-4ade-a8eb-f92d322d83c0')
                         ForwardingAddress                  = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
                         ForwardingSmtpAddress              = 'smtp:john@fabrikam.com'
@@ -130,6 +132,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     AuditDelegate                      = @('None')
                     DefaultAuditSet                    = @('Owner')
                     IssueWarningQuota                  = '49GB'
+                    LitigationHoldDuration             = '30.00:00:00'
+                    LitigationHoldEnabled              = $true
                     RejectMessagesFromSendersOrMembers = @('JaneDoe@contoso.com')
                     DateFormat                         = 'M/d/yyyy'
                     ForwardingAddress                  = 'JaneDoe@contoso.com'
@@ -163,6 +167,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     AuditAdmin                         = @('Create') # Drift
                     DefaultAuditSet                    = @('Delegate', 'Owner') # Drift
                     IssueWarningQuota                  = '40 GB' # Drift
+                    LitigationHoldDuration             = 'Unlimited' # Drift
+                    LitigationHoldEnabled              = $true
                     RejectMessagesFromSendersOrMembers = @() # Drift
                     DateFormat                         = 'yyyy-MM-dd' # Drift
                     ForwardingAddress                  = '' # Drift
@@ -187,6 +193,8 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $AuditEnabled -eq $false -and
                     $AuditAdmin -eq 'Create' -and
                     $IssueWarningQuota -eq '40 GB' -and
+                    $LitigationHoldDuration -eq 'Unlimited' -and
+                    -not $PesterBoundParameters.ContainsKey('LitigationHoldEnabled') -and
                     $PesterBoundParameters.ContainsKey('RejectMessagesFrom') -and
                     $PesterBoundParameters.ContainsKey('RejectMessagesFromDLMembers') -and
                     -not $PesterBoundParameters.ContainsKey('RejectMessagesFromSendersOrMembers') -and
@@ -214,6 +222,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 $result | Should -Not -BeNullOrEmpty
                 $result | Should -Match 'AuditAdmin'
                 $result | Should -Not -Match 'AuditOwner'
+                $result | Should -Match 'LitigationHoldDuration'
                 Should -Invoke -CommandName Get-Mailbox -Exactly 1
             }
 
@@ -221,15 +230,18 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 Mock -CommandName Get-Mailbox -MockWith {
                     return @(
                         @{
-                            Name              = 'John.Smith'
-                            Identity          = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
-                            UserPrincipalName = 'john.smith@contoso.com'
+                            Name                   = 'John.Smith'
+                            Identity               = 'd1c43071-85e2-4ade-a8eb-f92d322d83c0'
+                            UserPrincipalName      = 'john.smith@contoso.com'
+                            LitigationHoldDuration = 'Unlimited'
+                            LitigationHoldEnabled  = $false
                         }
                     )
                 }
 
                 $result = Invoke-M365DSCResourceMethod -ResourceName 'EXOMailboxSettings' -MethodName 'Export' -Parameters $testParams
                 $result | Should -Match "DisplayName\s+= `"john\.smith@contoso\.com`""
+                $result | Should -Not -Match 'LitigationHoldDuration'
                 Should -Invoke -CommandName Get-Mailbox -Exactly 1
             }
         }

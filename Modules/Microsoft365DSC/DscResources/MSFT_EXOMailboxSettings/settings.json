@@ -10,7 +10,18 @@
     "includeNavigationProperties": false,
     "generatorVersion": "2.0.0"
   },
-  "excludedProperties": [],
+  "excludedProperties": [
+    {
+      "name": "LitigationHoldDate",
+      "reason": "Accepted",
+      "note": "The service sets the value when the hold is switched on."
+    },
+    {
+      "name": "LitigationHoldOwner",
+      "reason": "Accepted",
+      "note": "The service sets the value when the hold is switched on."
+    }
+  ],
   "description": "",
   "roles": {
     "read": [
