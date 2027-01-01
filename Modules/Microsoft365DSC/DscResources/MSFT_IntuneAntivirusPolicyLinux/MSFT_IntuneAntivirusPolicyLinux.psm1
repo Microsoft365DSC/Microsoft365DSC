@@ -154,6 +154,11 @@ class IntuneAntivirusPolicyLinux : M365DSCIntuneResourceBase
     [System.String] $offlinedefinitionupdateurl
 
     [DscProperty()]
+    [System.ComponentModel.Description('Memory scan (Requires Behavior Monitoring for protection) (disabled: Disabled, enabled: Enabled)')]
+    [ValidateSet('disabled', 'enabled')]
+    [System.String] $advancedSettings_memoryScan
+
+    [DscProperty()]
     [System.ComponentModel.Description('Schedule Signature Updates Before Running Scan (false: Disabled, true: Enabled)')]
     [ValidateSet('false', 'true')]
     [System.String] $scheduledScan_checkForDefinitionsUpdate

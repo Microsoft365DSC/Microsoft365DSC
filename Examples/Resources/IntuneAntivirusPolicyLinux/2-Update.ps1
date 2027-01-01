@@ -26,6 +26,7 @@ Configuration Example
     {
         IntuneAntivirusPolicyLinux 'IntuneAntivirusPolicyLinux-Example'
         {
+            advancedSettings_memoryScan                 = "enabled"; # Updated Property
             allowedThreats                              = @("Trojan:Win32/Casdet!rfn");
             antivirusengine_enforcementLevel            = "0";
             antivirusengine_offlineDefinitionUpdate     = "Enabled";
