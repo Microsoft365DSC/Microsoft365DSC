@@ -17839,6 +17839,14 @@ function Set-OrganizationConfig
         $AutomaticForcedReadReceiptEnabled,
 
         [Parameter()]
+        [System.Int16]
+        $AutoArchivingThresholdPercentage,
+
+        [Parameter()]
+        [System.Boolean]
+        $TwoClickMailPreviewEnabled,
+
+        [Parameter()]
         [System.Boolean]
         $LeanPopoutEnabled,
 
@@ -18301,6 +18309,10 @@ function Set-OwaMailboxPolicy
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $BulkImportEMLEnabled,
+
         [Parameter()]
         [System.Object]
         $ExternalContentSettingsAllowed,

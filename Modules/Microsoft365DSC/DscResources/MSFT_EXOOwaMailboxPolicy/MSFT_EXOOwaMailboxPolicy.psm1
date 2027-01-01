@@ -74,6 +74,11 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
     [System.String] $BookingsMailboxDomain
 
     [DscProperty()]
+    [System.ComponentModel.Description('The BulkImportEMLEnabled parameter specifies whether users can import multiple EML files in Outlook on the web and the new Outlook for Windows.')]
+    [ValidateSet('Undefined', 'Enabled', 'Disabled')]
+    [System.String] $BulkImportEMLEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('No description available.')]
     [System.Nullable[System.Boolean]] $ChangeSettingsAccountEnabled
 
@@ -539,6 +544,7 @@ class EXOOwaMailboxPolicy : M365DSCResourceBase
                 BlockedMimeTypes                                     = $OwaMailboxPolicy.BlockedMimeTypes
                 BookingsMailboxCreationEnabled                       = $OwaMailboxPolicy.BookingsMailboxCreationEnabled
                 BookingsMailboxDomain                                = $OwaMailboxPolicy.BookingsMailboxDomain
+                BulkImportEMLEnabled                                 = $OwaMailboxPolicy.BulkImportEMLEnabled
                 ChangeSettingsAccountEnabled                         = $OwaMailboxPolicy.ChangeSettingsAccountEnabled
                 ClassicAttachmentsEnabled                            = $OwaMailboxPolicy.ClassicAttachmentsEnabled
                 ConditionalAccessPolicy                              = $OwaMailboxPolicy.ConditionalAccessPolicy
