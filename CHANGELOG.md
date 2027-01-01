@@ -369,6 +369,8 @@
     drift.
 * IntuneDeviceCompliancePolicyAndroidOpenSourceProject
   * Initial release.
+* IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork
+  * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyIOS
   * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyMacOS

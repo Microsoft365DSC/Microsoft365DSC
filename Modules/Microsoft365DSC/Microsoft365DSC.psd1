@@ -429,6 +429,7 @@
     'IntuneDeviceConfigurationImportedPfxCertificatePolicyWindows10',
     'IntuneDeviceConfigurationKioskPolicyWindows10',
     'IntuneDeviceConfigurationNetworkBoundaryPolicyWindows10',
+    'IntuneDeviceConfigurationPkcsCertificatePolicyAndroidWork',
     'IntuneDeviceConfigurationPkcsCertificatePolicyIOS',
     'IntuneDeviceConfigurationPkcsCertificatePolicyMacOS',
     'IntuneDeviceConfigurationPkcsCertificatePolicyWindows10',
