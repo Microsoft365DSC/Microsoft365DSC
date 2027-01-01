@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AADEntitlementManagementAccessPackageAssignmentPolicy : M365DSCResourceBase
@@ -728,28 +729,6 @@ class MSFT_MicrosoftGraphuserset
     [System.Nullable[System.UInt32]] $ManagerLevel
 }
 
-class MSFT_MicrosoftGraphaccessPackageLocalizedContent
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The fallback string, which is used when a requested localization is not available. Required.')]
-    [System.String] $DefaultText
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Content represented in a format for a specific locale.')]
-    [MSFT_MicrosoftGraphaccessPackageLocalizedText[]] $LocalizedTexts
-}
-
-class MSFT_MicrosoftGraphaccessPackageAnswerChoice
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The actual value of the selected choice. This is typically a string value which is understandable by applications. Required.')]
-    [System.String] $ActualValue
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The localized display values shown to the requestor and approvers. Required.')]
-    [MSFT_MicrosoftGraphaccessPackageLocalizedContent] $displayValue
-}
-
 class MSFT_MicrosoftGraphapprovalstage1
 {
     [DscProperty()]
@@ -780,17 +759,6 @@ class MSFT_MicrosoftGraphapprovalstage1
     [DscProperty()]
     [System.ComponentModel.Description('If escalation is enabled and the primary approvers do not respond before the escalation time, the escalationApprovers are the users who will be asked to approve requests. This can be a collection of singleUser, groupMembers, requestorManager, internalSponsors and externalSponsors. When creating or updating a policy, if there are no escalation approvers, or escalation approvers are not required for the stage, the value of this property should be an empty collection.')]
     [MSFT_MicrosoftGraphuserset[]] $EscalationApprovers
-}
-
-class MSFT_MicrosoftGraphaccessPackageLocalizedText
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The text in the specific language. Required.')]
-    [System.String] $Text
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The ISO code for the intended language. Required.')]
-    [System.String] $LanguageCode
 }
 
 class MSFT_MicrosoftGraphaccessPackageNotificationSettings

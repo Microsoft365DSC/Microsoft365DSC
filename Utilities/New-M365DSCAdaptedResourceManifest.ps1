@@ -12,7 +12,8 @@
     properties. dsc 3.3 discovers the bundle the same way it discovers one file per resource.
 
     The manifests come from the DscResource.Authoring module. New-DscAdaptedResourceManifest
-    parses each resource source file and, through -ModuleManifestPath, takes the module name,
+    parses a temporary copy of each resource source file that includes the shared complex types
+    from _Base/M365DSCComplexTypes.psm1 and, through -ModuleManifestPath, takes the module name,
     version, author and manifest path from Microsoft365DSC.psd1. The tool maps the declared CLR
     types, unwraps System.Nullable[T], emits the complex MSFT_* types and PSCredential once
     under $defs, reads the property descriptions from the [System.ComponentModel.Description()]
@@ -188,9 +189,38 @@ if (-not $PSCmdlet.ShouldProcess($moduleRoot, 'Write adapted resource manifests'
 $bundlePath = Join-Path -Path $moduleRoot -ChildPath 'Microsoft365DSC.dsc.manifests.json'
 Remove-Item -Path $bundlePath -Force -ErrorAction Ignore
 
+$baseRoot = Join-Path -Path $sourceRoot -ChildPath '_Base'
+$sharedTypes = [System.IO.File]::ReadAllText("$baseRoot/M365DSCComplexTypes.psm1")
+$temporaryRoot = Join-Path -Path ([System.IO.Path]::GetTempPath()) -ChildPath "M365DSCManifest_$([System.Guid]::NewGuid().ToString('N'))"
 $toolWarnings = @()
-$manifests = @($resourceNames | ForEach-Object { $resources[$_].SourceFile } |
-        New-DscAdaptedResourceManifest -ModuleManifestPath $manifestPath -WarningAction SilentlyContinue -WarningVariable toolWarnings)
+try
+{
+    $null = New-Item -Path $temporaryRoot -ItemType Directory
+    Copy-Item -Path $baseRoot -Destination $temporaryRoot -Recurse
+
+    $completeFiles = @()
+    foreach ($name in $resourceNames)
+    {
+        $source = [System.IO.File]::ReadAllText($resources[$name].SourceFile)
+        $completeSource = $source -replace '(?m)^using module \.\.\\_Base\\M365DSCComplexTypes\.psm1\r?\n', ''
+        if ($completeSource -ne $source)
+        {
+            $completeSource += "`n$sharedTypes"
+        }
+
+        $completeFile = "$temporaryRoot/MSFT_$name/MSFT_$name.psm1"
+        $null = New-Item -Path (Split-Path -Path $completeFile -Parent) -ItemType Directory
+        [System.IO.File]::WriteAllText($completeFile, $completeSource)
+        $completeFiles += $completeFile
+    }
+
+    $manifests = @($completeFiles |
+            New-DscAdaptedResourceManifest -ModuleManifestPath $manifestPath -WarningAction SilentlyContinue -WarningVariable toolWarnings)
+}
+finally
+{
+    Remove-Item -Path $temporaryRoot -Recurse -Force
+}
 
 foreach ($warning in $toolWarnings)
 {

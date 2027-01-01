@@ -141,13 +141,17 @@ function Get-M365DSCClassSchema
     (
         [Parameter(Mandatory = $true)]
         [System.String]
-        $Path
+        $Path,
+
+        [Parameter(Mandatory = $true)]
+        [System.Management.Automation.Language.TypeDefinitionAst[]]
+        $SharedType
     )
 
     $ast = [System.Management.Automation.Language.Parser]::ParseFile($Path, [ref] $null, [ref] $null)
     $typeDefinitions = $ast.FindAll(
         { $args[0] -is [System.Management.Automation.Language.TypeDefinitionAst] },
-        $false)
+        $false) + $SharedType
 
     $resourceType = $typeDefinitions | Where-Object -FilterScript {
         $_.Attributes.TypeName.Name -contains 'DscResource'
@@ -511,6 +515,9 @@ foreach ($required in @($resourcesRoot, $examplesRoot))
     }
 }
 
+$sharedTypesPath = Join-Path -Path $resourcesRoot -ChildPath '_Base/M365DSCComplexTypes.psm1'
+$sharedTypes = [System.Management.Automation.Language.Parser]::ParseFile($sharedTypesPath, [ref] $null, [ref] $null).EndBlock.Statements
+
 $results = [System.Collections.Generic.List[Object]]::new()
 
 $resourceDirectories = Get-ChildItem -Path $resourcesRoot -Directory -Filter 'MSFT_*'
@@ -535,7 +542,7 @@ foreach ($resourceDirectory in $resourceDirectories)
         continue
     }
 
-    $schema = Get-M365DSCClassSchema -Path $sourceFile
+    $schema = Get-M365DSCClassSchema -Path $sourceFile -SharedType $sharedTypes
     if ($null -eq $schema)
     {
         continue

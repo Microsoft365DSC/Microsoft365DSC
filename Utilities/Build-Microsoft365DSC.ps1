@@ -722,7 +722,7 @@ function Get-M365DSCConnectedComponent
 Write-BuildLog "Repository : $RepositoryRoot"
 Write-BuildLog "Source     : $script:SourceRoot"
 
-foreach ($required in @('M365DSCResourceBase.psm1', 'M365DSCResourceFactory.psm1'))
+foreach ($required in @('M365DSCResourceBase.psm1', 'M365DSCResourceFactory.psm1', 'M365DSCComplexTypes.psm1'))
 {
     $path = Join-Path -Path $script:BaseRoot -ChildPath $required
     if (-not (Test-Path -Path $path))
@@ -741,10 +741,20 @@ Write-BuildLog "Found $($sourceFiles.Count) resource source files"
 
 $resourceEntries = [System.Collections.Generic.List[System.Object]]::new()
 
-# Keyed case-insensitively on purpose. Complex types are declared once per resource that uses
-# them and the casing is not always consistent between those copies.
+# Keyed case-insensitively, because the casing of a complex type name can differ between files.
 $complexByName = [System.Collections.Generic.Dictionary[String, Object]]::new([StringComparer]::OrdinalIgnoreCase)
 $collisions = [System.Collections.Generic.List[String]]::new()
+
+$sharedDefinition = Get-M365DSCClassDefinition -Path (Join-Path -Path $script:BaseRoot -ChildPath 'M365DSCComplexTypes.psm1')
+foreach ($sharedType in $sharedDefinition.ComplexTypes)
+{
+    $complexByName[$sharedType.Name] = [PSCustomObject] @{
+        Name       = $sharedType.Name
+        Ast        = $sharedType
+        Normalized = Get-NormalizedText -Text $sharedType.Extent.Text
+        Source     = 'M365DSCComplexTypes.psm1'
+    }
+}
 
 foreach ($file in $sourceFiles)
 {
@@ -979,7 +989,7 @@ for ($bucket = 0; $bucket -lt $typeBuckets.Count; $bucket++)
 
     $types = [System.Text.StringBuilder]::new()
     [void] $types.AppendLine('# GENERATED FILE - do not edit.')
-    [void] $types.AppendLine('# Produced by Utilities/Build-Microsoft365DSC.ps1 from DscResources/MSFT_*.')
+    [void] $types.AppendLine('# Produced by Utilities/Build-Microsoft365DSC.ps1 from DscResources/MSFT_* and DscResources/_Base.')
     [void] $types.AppendLine('')
 
     foreach ($name in $slice)
@@ -1130,8 +1140,8 @@ for ($bucket = 0; $bucket -lt $partSlices.Count; $bucket++)
     $fileName = 'Part{0:D2}.psm1' -f $bucket
 
     <#
-        Source resource files open with `using module ..\_Base\M365DSCResourceBase.psm1` so that
-        they parse cleanly in an editor. That line must not survive into the generated part, which
+        Source resource files open with `using module` for the files in _Base so that they parse
+        cleanly in an editor. Those lines must not survive into the generated part, which
         pulls the base class from _Shared.psm1 and the complex types from _Types<NN>.psm1 instead.
     #>
     if ($part.ToString() -match '(?m)^\s*using module (?!\.\\(?:_Shared|_Types\d{2})\.psm1)')

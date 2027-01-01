@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class PlacesSection : M365DSCResourceBase
@@ -295,19 +296,4 @@ class PlacesSection : M365DSCResourceBase
 
         return $this.ResourceCache['Floors'][$Id]
     }
-}
-
-class MSFT_MicrosoftGraphOutlookGeoCoordinates
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The altitude of the location.')]
-    [System.Nullable[System.Double]] $Altitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The latitude of the location.')]
-    [System.Nullable[System.Double]] $Latitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The longitude of the location.')]
-    [System.Nullable[System.Double]] $Longitude
 }

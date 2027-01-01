@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class AzurePolicyExemption : M365DSCResourceBase
@@ -280,31 +281,4 @@ class AzurePolicyExemption : M365DSCResourceBase
     {
         return "$($this.ScopeId)/providers/Microsoft.Authorization/policyExemptions/$($this.Name)"
     }
-}
-
-class MSFT_AzurePolicySelector
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The selector kind.')]
-    [ValidateSet('policyDefinitionReferenceId', 'resourceLocation', 'resourceType', 'resourceWithoutLocation')]
-    [System.String] $Kind
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of values to filter in.')]
-    [System.String[]] $In
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of values to filter out.')]
-    [System.String[]] $NotIn
-}
-
-class MSFT_AzurePolicyResourceSelector
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The name of the resource selector.')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The list of the selector expressions.')]
-    [MSFT_AzurePolicySelector[]] $Selectors
 }

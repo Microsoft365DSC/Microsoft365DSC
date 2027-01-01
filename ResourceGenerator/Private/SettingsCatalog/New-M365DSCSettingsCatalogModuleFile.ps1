@@ -108,8 +108,10 @@ function New-M365DSCSettingsCatalogModuleFile
         $DestinationPath
     )
 
+    $sharedClassNames = Get-M365DSCSharedCimClassName
+    $ownClasses = @($ResourceModel.ComplexTypeClasses | Where-Object -Property CimClassName -NotIn $sharedClassNames)
     $cimClassBlocks = @()
-    foreach ($complexClass in $ResourceModel.ComplexTypeClasses)
+    foreach ($complexClass in $ownClasses)
     {
         $cimClassBlocks += "class $($complexClass.CimClassName)`r`n{`r`n" +
         (New-M365DSCClassPropertyBlock -Properties $complexClass.Members) +
@@ -143,6 +145,7 @@ function New-M365DSCSettingsCatalogModuleFile
         AllSettingDefinitionsFlag   = $allSettingDefinitionsFlag
         SettingsConversionBlock     = New-M365DSCSettingsConversionBlock -ComplexSettings $complexSettings
         ResultHashtableBlock        = New-M365DSCSettingsResultBlock -ComplexSettings $complexSettings
+        UsesSharedComplexTypes      = $ownClasses.Count -lt @($ResourceModel.ComplexTypeClasses).Count
         CimInstanceClassBlock       = ($cimClassBlocks -join "`r`n`r`n")
     }
 

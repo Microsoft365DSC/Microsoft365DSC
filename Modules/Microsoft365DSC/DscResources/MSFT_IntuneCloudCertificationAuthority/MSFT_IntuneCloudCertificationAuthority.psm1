@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneCloudCertificationAuthority : M365DSCIntuneResourceBase
@@ -337,15 +338,4 @@ class IntuneCloudCertificationAuthority : M365DSCIntuneResourceBase
     {
         return Get-MgBetaDeviceManagementCloudCertificationAuthority -All -Filter $this.Filter -ErrorAction Stop
     }
-}
-
-class MSFT_MicrosoftGraphextendedKeyUsage
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Extended Key Usage Name')]
-    [System.String] $Name
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Extended Key Usage Object Identifier')]
-    [System.String] $ObjectIdentifier
 }

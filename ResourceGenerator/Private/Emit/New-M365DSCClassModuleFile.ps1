@@ -28,8 +28,10 @@ function New-M365DSCClassModuleFile
         $DestinationPath
     )
 
+    $sharedClassNames = Get-M365DSCSharedCimClassName
+    $ownClasses = @($ResourceModel.ComplexTypeClasses | Where-Object -Property CimClassName -NotIn $sharedClassNames)
     $cimClassBlocks = @()
-    foreach ($complexClass in $ResourceModel.ComplexTypeClasses)
+    foreach ($complexClass in $ownClasses)
     {
         $cimClassBlocks += "class $($complexClass.CimClassName)`r`n{`r`n" +
         (New-M365DSCClassPropertyBlock -Properties $complexClass.Members) +
@@ -60,6 +62,7 @@ function New-M365DSCClassModuleFile
         AssignmentsGetBlock        = New-M365DSCAssignmentsGetBlock -ResourceModel $ResourceModel
         CompareParametersBlock     = New-M365DSCCompareParametersBlock -ResourceModel $ResourceModel
         UsesOwnWorkload            = $true
+        UsesSharedComplexTypes     = $ownClasses.Count -lt @($ResourceModel.ComplexTypeClasses).Count
         CimInstanceClassBlock      = ($cimClassBlocks -join "`r`n`r`n")
     }
 

@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntuneResourceBase
@@ -508,35 +509,4 @@ class MSFT_IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolledPolicyAss
     [DscProperty()]
     [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
     [System.String] $collectionId
-}
-
-class MSFT_MicrosoftGraphIpRange
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('CIDR address.')]
-    [System.String] $CidrAddress
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Lower address.')]
-    [System.String] $LowerAddress
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Upper address.')]
-    [System.String] $UpperAddress
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the entity.')]
-    [ValidateSet('#microsoft.graph.iPv4Range', '#microsoft.graph.iPv6Range')]
-    [System.String] $odataType
-}
-
-class MSFT_MicrosoftGraphProxiedDomain
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The IP address or FQDN')]
-    [System.String] $IpAddressOrFQDN
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Proxy IP or FQDN')]
-    [System.String] $Proxy
 }

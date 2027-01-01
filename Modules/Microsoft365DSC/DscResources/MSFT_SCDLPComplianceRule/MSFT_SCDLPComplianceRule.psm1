@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class SCDLPComplianceRule : M365DSCResourceBase
@@ -1392,21 +1393,6 @@ class SCDLPComplianceRule : M365DSCResourceBase
     }
 }
 
-class MSFT_SCDLPContainsSensitiveInformation
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Sensitive Information Content Types')]
-    [MSFT_SCDLPSensitiveInformation[]] $SensitiveInformation
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Groups of sensitive information types.')]
-    [MSFT_SCDLPContainsSensitiveInformationGroup[]] $Groups
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Operator')]
-    [ValidateSet('And', 'Or')]
-    [System.String] $Operator
-}
 
 class MSFT_SCDLPEndpointDlpRestriction
 {
@@ -1421,72 +1407,6 @@ class MSFT_SCDLPEndpointDlpRestriction
     [DscProperty()]
     [System.ComponentModel.Description('Additional Endpoint DLP restriction value.')]
     [System.String] $Value2
-}
-
-class MSFT_SCDLPSensitiveInformation
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name of the Sensitive Information Content')]
-    [System.String] $name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Id of the Sensitive Information Content')]
-    [System.String] $id
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Maximum Confidence level value for the Sensitive Information')]
-    [System.String] $maxconfidence
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Minimum Confidence level value for the Sensitive Information')]
-    [System.String] $minconfidence
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Type of Classifier value for the Sensitive Information')]
-    [System.String] $classifiertype
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Minimum Count value for the Sensitive Information')]
-    [System.String] $mincount
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Maximum Count value for the Sensitive Information')]
-    [System.String] $maxcount
-}
-
-class MSFT_SCDLPContainsSensitiveInformationGroup
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Sensitive Information Content Types')]
-    [MSFT_SCDLPSensitiveInformation[]] $SensitiveInformation
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Sensitive Information Labels')]
-    [MSFT_SCDLPLabel[]] $Labels
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name of the group')]
-    [System.String] $Name
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Operator')]
-    [ValidateSet('And', 'Or')]
-    [System.String] $Operator
-}
-
-class MSFT_SCDLPLabel
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name of the Sensitive Label')]
-    [System.String] $name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Id of the Sensitive Information label')]
-    [System.String] $id
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Type of the Sensitive Information label')]
-    [System.String] $type
 }
 
 class MSFT_SCDLPAddRecipients

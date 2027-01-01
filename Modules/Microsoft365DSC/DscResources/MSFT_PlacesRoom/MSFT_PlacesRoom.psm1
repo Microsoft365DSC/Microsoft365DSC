@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class PlacesRoom : M365DSCResourceBase
@@ -359,42 +360,4 @@ class PlacesRoom : M365DSCResourceBase
 
         throw "The parent of the room {$($this.EmailAddress)} with the building {$BuildingName}, the floor {$FloorName} and the section {$SectionName} was not found. Microsoft Graph only lists floors and sections when the Microsoft Places setting EnableBuildings is turned on."
     }
-}
-
-class MSFT_MicrosoftGraphPhysicalAddress
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The city.')]
-    [System.String] $City
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The country or region as a two-letter ISO 3166-1 country code, for example, ''US''.')]
-    [System.String] $CountryOrRegion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The postal code.')]
-    [System.String] $PostalCode
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The state.')]
-    [System.String] $State
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The street.')]
-    [System.String] $Street
-}
-
-class MSFT_MicrosoftGraphOutlookGeoCoordinates
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The altitude of the location.')]
-    [System.Nullable[System.Double]] $Altitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The latitude of the location.')]
-    [System.Nullable[System.Double]] $Latitude
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The longitude of the location.')]
-    [System.Nullable[System.Double]] $Longitude
 }

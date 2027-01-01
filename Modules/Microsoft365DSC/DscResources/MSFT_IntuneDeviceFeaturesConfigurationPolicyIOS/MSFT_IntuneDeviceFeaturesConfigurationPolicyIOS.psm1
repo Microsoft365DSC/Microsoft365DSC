@@ -1,4 +1,5 @@
 using module ..\_Base\M365DSCResourceBase.psm1
+using module ..\_Base\M365DSCComplexTypes.psm1
 
 [DscResource()]
 class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
@@ -535,91 +536,6 @@ class IntuneDeviceFeaturesConfigurationPolicyIOS : M365DSCIntuneResourceBase
     }
 }
 
-class MSFT_DeviceManagementConfigurationPolicyAssignments
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The type of the target assignment.')]
-    [ValidateSet('#microsoft.graph.cloudPcManagementGroupAssignmentTarget', '#microsoft.graph.groupAssignmentTarget', '#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget', '#microsoft.graph.configurationManagerCollectionAssignmentTarget')]
-    [System.String] $dataType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The type of filter of the target assignment i.e. Exclude or Include. Possible values are:none, include, exclude.')]
-    [ValidateSet('none', 'include', 'exclude')]
-    [System.String] $deviceAndAppManagementAssignmentFilterType
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Id of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The display name of the filter for the target assignment.')]
-    [System.String] $deviceAndAppManagementAssignmentFilterDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Id that is the target of the assignment.')]
-    [System.String] $groupId
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The group Display Name that is the target of the assignment.')]
-    [System.String] $groupDisplayName
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The collection Id that is the target of the assignment.(ConfigMgr)')]
-    [System.String] $collectionId
-}
-
-class MSFT_deviceManagementApplicabilityRuleOsEdition
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability rule OS edition type')]
-    [System.String[]] $OsEditionTypes
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
-
-class MSFT_deviceManagementApplicabilityRuleOsVersion
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Min OS version for Applicability Rule')]
-    [System.String] $MinOSVersion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Max OS version for Applicability Rule')]
-    [System.String] $MaxOSVersion
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
-
-class MSFT_deviceManagementApplicabilityRuleDeviceMode
-{
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('Name for object')]
-    [System.String] $Name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability rule for device mode')]
-    [ValidateSet('standardConfiguration', 'sModeConfiguration')]
-    [System.String] $DeviceMode
-
-    [DscProperty()]
-    [System.ComponentModel.Description('Applicability Rule type')]
-    [ValidateSet('include', 'exclude')]
-    [System.String] $RuleType
-}
 
 class MSFT_airPrintDestination
 {
@@ -911,25 +827,6 @@ class MSFT_iosHomeScreenFolderPage
     [DscProperty()]
     [System.ComponentModel.Description('A list of apps, folders, and web clips to appear on a page. This collection can contain a maximum of 500 elements.')]
     [MSFT_iosHomeScreenApp[]] $apps
-}
-
-class MSFT_appListItem
-{
-    [DscProperty()]
-    [System.ComponentModel.Description('The application name.')]
-    [System.String] $name
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The publisher of the application.')]
-    [System.String] $publisher
-
-    [DscProperty()]
-    [System.ComponentModel.Description('The Store URL of the application.')]
-    [System.String] $appStoreUrl
-
-    [DscProperty(Mandatory)]
-    [System.ComponentModel.Description('The application or bundle identifier of the application.')]
-    [System.String] $appId
 }
 
 class MSFT_keyTypedValuePair
