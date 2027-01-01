@@ -90,6 +90,14 @@ class EXOMailboxSettings : M365DSCResourceBase
     [System.String] $IssueWarningQuota
 
     [DscProperty()]
+    [System.ComponentModel.Description('The LitigationHoldDuration parameter specifies how long mailbox items are held if the mailbox is placed on litigation hold. The duration is calculated from the date a mailbox item is received or created. A valid value is an integer that represents the number of days, or the value unlimited. The default value is unlimited, which means items are held indefinitely or until the hold is removed. Enter the number of days as a time span, for example 30.00:00:00. Requires LitigationHoldEnabled.')]
+    [System.String] $LitigationHoldDuration
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The LitigationHoldEnabled parameter specifies whether to place the mailbox on litigation hold. Valid values are: $true: The mailbox is on litigation hold. $false: The mailbox isn''t on litigation hold. This value is the default. After a mailbox is placed on litigation hold, messages can''t be deleted from the mailbox. Deleted items and all versions of changed items are retained in the Recoverable Items folder. Items that are purged from the dumpster are also retained and the items are held indefinitely. If you enable litigation hold, single-item recovery quotas aren''t applied. Placing public folder mailboxes on Litigation Hold isn''t supported. To place public folder mailboxes on hold, create an In-Place Hold by using the New-MailboxSearch cmdlet with the InPlaceHoldEnabled parameter.')]
+    [System.Nullable[System.Boolean]] $LitigationHoldEnabled
+
+    [DscProperty()]
     [System.ComponentModel.Description('The MailTip parameter specifies the custom MailTip text for this recipient. The MailTip is shown to senders when they start drafting an email message to this recipient.')]
     [System.String] $MailTip
 
@@ -326,7 +334,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                           'CustomAttribute12', 'CustomAttribute13', 'CustomAttribute14', 'CustomAttribute15', 'ElcProcessingDisabled', 'ExtensionCustomAttribute1', 'ExtensionCustomAttribute2',
                           'ExtensionCustomAttribute3', 'ExtensionCustomAttribute4', 'ExtensionCustomAttribute5', 'MailTipTranslations', 'MessageTrackingReadStatusEnabled', 'ModeratedBy', 'ModerationEnabled',
                           'RulesQuota', 'SendModerationNotifications', 'SimpleDisplayName', 'AuditAdmin', 'AuditDelegate', 'AuditOwner', 'IssueWarningQuota', 'ProhibitSendQuota',
-                          'ProhibitSendReceiveQuota', 'RejectMessagesFromSendersOrMembers')
+                          'ProhibitSendReceiveQuota', 'RejectMessagesFromSendersOrMembers', 'LitigationHoldDuration')
         $this.ResourceCache['RecipientAddresses'] = @{}
     }
 
@@ -413,6 +421,8 @@ class EXOMailboxSettings : M365DSCResourceBase
                 GrantSendOnBehalfTo                       = Get-M365DSCRecipientAddress -Identity $mailboxInfo.GrantSendOnBehalfTo -Cache $this.ResourceCache['RecipientAddresses']
                 HiddenFromAddressListsEnabled             = $mailboxInfo.HiddenFromAddressListsEnabled
                 IssueWarningQuota                         = $mailboxInfo.IssueWarningQuota
+                LitigationHoldDuration                    = $mailboxInfo.LitigationHoldDuration
+                LitigationHoldEnabled                     = $mailboxInfo.LitigationHoldEnabled
                 MailTip                                   = Remove-M365DSCMailTipHtml -Value $mailboxInfo.MailTip
                 MaxReceiveSize                            = $mailboxInfo.MaxReceiveSize
                 MaxSendSize                               = $mailboxInfo.MaxSendSize
@@ -552,6 +562,16 @@ class EXOMailboxSettings : M365DSCResourceBase
             $updateParams.Add('RejectMessagesFrom', $null)
             $updateParams.Add('RejectMessagesFromDLMembers', $null)
         }
+        if ($boundParameters.ContainsKey('LitigationHoldEnabled'))
+        {
+            # Exchange Online replaces the date and the owner of the hold with each update of LitigationHoldEnabled
+            $currentMailbox = Get-Mailbox -Identity $this.DisplayName -ErrorAction Stop
+            if ($currentMailbox.LitigationHoldEnabled -ne $this.LitigationHoldEnabled)
+            {
+                $needToUpdate = $true
+                $updateParams.Add('LitigationHoldEnabled', $this.LitigationHoldEnabled)
+            }
+        }
         foreach ($param in @('ForwardingAddress', 'ForwardingSmtpAddress'))
         {
             if ($boundParameters.ContainsKey($param))
@@ -644,6 +664,12 @@ class EXOMailboxSettings : M365DSCResourceBase
                         foreach ($logonType in $Results.DefaultAuditSet)
                         {
                             $Results.Remove("Audit$logonType")
+                        }
+
+                        # Exchange Online refuses a duration while the hold is off
+                        if (-not $Results.LitigationHoldEnabled)
+                        {
+                            $Results.Remove('LitigationHoldDuration')
                         }
 
                         $currentDSCBlock = Get-M365DSCExportContentForResource -ResourceName $this.GetResourceName() `

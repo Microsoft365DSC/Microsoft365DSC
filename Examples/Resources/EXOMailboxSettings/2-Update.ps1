@@ -40,6 +40,7 @@ Configuration Example
             ExternalOofOptions                        = 'InternalOnly' # Updated Property
             HiddenFromAddressListsEnabled             = $false
             IssueWarningQuota                         = '40 GB'
+            LitigationHoldEnabled                     = $false
             MailTip                                   = 'Book this room in Outlook.'
             MailTipTranslations                       = @('DE:Buchen Sie diesen Raum in Outlook.')
             MaxReceiveSize                            = '36 MB'
