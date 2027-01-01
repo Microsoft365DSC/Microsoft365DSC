@@ -124,6 +124,14 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $ApplyWaterMarkingText
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ApplyDynamicWatermarkingEnabled parameter enables dynamic watermarking for a specific label that applies encryption. You set the watermark text with the DynamicWatermarkDisplay parameter.')]
+    [System.Nullable[System.Boolean]] $ApplyDynamicWatermarkingEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The DynamicWatermarkDisplay parameter specifies the watermark text to display for a given label. This parameter supports text and the following special tokens: ${Consumer.PrincipalName}: Required. The value is the user principal name (UPN) of the user. ${Device.DateTime}: Optional. The value is current date/time of the device used to view the document. This parameter is meaningful only when the ApplyDynamicWatermarkingEnabled parameter value is $true.')]
+    [System.String] $DynamicWatermarkDisplay
+
+    [DscProperty()]
     [System.ComponentModel.Description('The ContentType parameter specifies where the sensitivity label can be applied.')]
     [ValidateSet('File', 'Email', 'Site', 'UnifiedGroup', 'PurviewAssets', 'Teamwork', 'SchematizedData')]
     [System.String[]] $ContentType
@@ -135,6 +143,10 @@ class SCSensitivityLabel : M365DSCResourceBase
     [DscProperty()]
     [System.ComponentModel.Description('The EncryptionDoNotForward parameter specifies whether the Do Not Forward template is applied.')]
     [System.Nullable[System.Boolean]] $EncryptionDoNotForward
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EncryptionDoubleKeyEncryptionUrl parameter specifies the URL for Double Key Encryption (DKE) protection.')]
+    [System.String] $EncryptionDoubleKeyEncryptionUrl
 
     [DscProperty()]
     [System.ComponentModel.Description('The EncryptionEncryptOnly parameter specifies whether the encrypt-only template is applied.')]
@@ -162,7 +174,7 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.String] $EncryptionRightsDefinitions
 
     [DscProperty()]
-    [System.ComponentModel.Description('The EncryptionRightsUrl parameter specifies the URL for hold your own key (HYOK) protection.')]
+    [System.ComponentModel.Description('The EncryptionRightsUrl parameter specifies the URL for hold your own key (HYOK) protection. An existing label can''t be updated with this URL.')]
     [System.String] $EncryptionRightsUrl
 
     [DscProperty()]
@@ -198,6 +210,26 @@ class SCSensitivityLabel : M365DSCResourceBase
     [System.ComponentModel.Description('The SiteAndGroupExternalSharingControlType parameter specifies the external user sharing setting for the label.')]
     [ValidateSet('ExternalUserAndGuestSharing', 'ExternalUserSharingOnly', 'ExistingExternalUserSharingOnly', 'Disabled')]
     [System.String] $SiteAndGroupExternalSharingControlType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsChannelProtectionEnabled parameter enables or disables the private teams discoverability and shared channel controls of the label.')]
+    [System.Nullable[System.Boolean]] $TeamsChannelProtectionEnabled
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch parameter specifies whether a private team with the sensitivity label applied will be discoverable for a user who is allowed to discover private teams.')]
+    [System.Nullable[System.Boolean]] $TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsChannelSharedWithExternalTenants parameter specifies whether teams of other organizations can be invited to the shared channels of a team with the sensitivity label applied.')]
+    [System.Nullable[System.Boolean]] $TeamsChannelSharedWithExternalTenants
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsChannelSharedWithPrivateTeamsOnly parameter specifies whether only private teams can be invited to the shared channels of a team with the sensitivity label applied.')]
+    [System.Nullable[System.Boolean]] $TeamsChannelSharedWithPrivateTeamsOnly
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The TeamsChannelSharedWithSameLabelOnly parameter specifies whether only teams with the same sensitivity label can be invited to the shared channels of a team with the sensitivity label applied.')]
+    [System.Nullable[System.Boolean]] $TeamsChannelSharedWithSameLabelOnly
 
     [DscProperty()]
     [System.ComponentModel.Description('The AutoLabelingSettings parameter specifies the conditions for label to be automatically applied to files and emails.')]
@@ -340,6 +372,12 @@ class SCSensitivityLabel : M365DSCResourceBase
         $siteAndGroupEnabledValue = $null
         $encryptionPromptUserValue = $null
         $siteAndGroupAllowEmailFromGuestUsers = $null
+        $dynamicWatermarkEnabledValue = $null
+        $teamsChannelEnabledValue = $null
+        $teamsPrivateTeamsDiscoverableValue = $null
+        $teamsChannelExternalTenantsValue = $null
+        $teamsChannelPrivateTeamsOnlyValue = $null
+        $teamsChannelSameLabelOnlyValue = $null
         if ($this.RequiresPowerShellCore())
         {
             $remote = [SCSensitivityLabel]::new()
@@ -426,6 +464,8 @@ class SCSensitivityLabel : M365DSCResourceBase
             $watermark = ($actions | Where-Object -FilterScript { $_.Type -eq 'applywatermarking' }).Settings
             $protectgroup = ($actions | Where-Object -FilterScript { $_.Type -eq 'protectgroup' }).Settings
             $protectsite = ($actions | Where-Object -FilterScript { $_.Type -eq 'protectsite' }).Settings
+            $dynamicWatermark = ($actions | Where-Object -FilterScript { $_.Type -eq 'applydynamicwatermarking' }).Settings
+            $teamsChannel = ($actions | Where-Object -FilterScript { $_.Type -eq 'protectteamschannel' }).Settings
 
             $ApplyContentMarkingFooterTextValue = $null
             $footerText = ($footer | Where-Object -FilterScript { $_.Key -eq 'text' }).Value
@@ -537,6 +577,13 @@ class SCSensitivityLabel : M365DSCResourceBase
                 $watermarkEnabledValue = -not [Boolean]::Parse($entry.Value)
             }
 
+            # Dynamic Watermark
+            $entry = $dynamicWatermark | Where-Object -FilterScript { $_.Key -eq 'disabled' }
+            if ($null -ne $entry)
+            {
+                $dynamicWatermarkEnabledValue = -not [Boolean]::Parse($entry.Value)
+            }
+
             # Watermark Footer
             $entry = $footer | Where-Object -FilterScript { $_.Key -eq 'disabled' }
             if ($null -ne $entry)
@@ -586,6 +633,37 @@ class SCSensitivityLabel : M365DSCResourceBase
             if ($null -ne $entry)
             {
                 $siteAndGroupBlockAccess = [Boolean]::Parse($entry.Value)
+            }
+
+            # Teams Channel
+            $entry = $teamsChannel | Where-Object -FilterScript { $_.Key -eq 'disabled' }
+            if ($null -ne $entry)
+            {
+                $teamsChannelEnabledValue = -not [Boolean]::Parse($entry.Value)
+            }
+
+            $entry = $teamsChannel | Where-Object -FilterScript { $_.Key -eq 'allowprivateteamstobediscoverableusingsearch' }
+            if ($null -ne $entry)
+            {
+                $teamsPrivateTeamsDiscoverableValue = [Boolean]::Parse($entry.Value)
+            }
+
+            $entry = $teamsChannel | Where-Object -FilterScript { $_.Key -eq 'ischannelsharedwithexternaltenants' }
+            if ($null -ne $entry)
+            {
+                $teamsChannelExternalTenantsValue = [Boolean]::Parse($entry.Value)
+            }
+
+            $entry = $teamsChannel | Where-Object -FilterScript { $_.Key -eq 'ischannelsharedwithprivateteamsonly' }
+            if ($null -ne $entry)
+            {
+                $teamsChannelPrivateTeamsOnlyValue = [Boolean]::Parse($entry.Value)
+            }
+
+            $entry = $teamsChannel | Where-Object -FilterScript { $_.Key -eq 'ischannelsharedwithsamelabelonly' }
+            if ($null -ne $entry)
+            {
+                $teamsChannelSameLabelOnlyValue = [Boolean]::Parse($entry.Value)
             }
 
             # Auto Labelling Conditions
@@ -684,55 +762,63 @@ class SCSensitivityLabel : M365DSCResourceBase
             }
 
             $result = @{
-                Name                                           = $label.Name
-                Comment                                        = $label.Comment
-                ParentId                                       = $parentLabelID
-                AdvancedSettings                               = $advancedSettingsValue
-                DisplayName                                    = $label.DisplayName
-                LocaleSettings                                 = $localeSettingsValue
-                Priority                                       = $label.Priority
-                Tooltip                                        = $label.Tooltip
-                Ensure                                         = 'Present'
-                ApplyContentMarkingFooterAlignment             = ($footer | Where-Object { $_.Key -eq 'alignment' }).Value
-                ApplyContentMarkingFooterEnabled               = $footerEnabledValue
-                ApplyContentMarkingFooterFontColor             = ($footer | Where-Object { $_.Key -eq 'fontcolor' }).Value
-                ApplyContentMarkingFooterFontName              = ($footer | Where-Object { $_.Key -eq 'fontname' }).Value
-                ApplyContentMarkingFooterFontSize              = ($footer | Where-Object { $_.Key -eq 'fontsize' }).Value
-                ApplyContentMarkingFooterMargin                = ($footer | Where-Object { $_.Key -eq 'margin' }).Value
-                ApplyContentMarkingFooterText                  = $ApplyContentMarkingFooterTextValue
-                ApplyContentMarkingHeaderAlignment             = ($header | Where-Object { $_.Key -eq 'alignment' }).Value
-                ApplyContentMarkingHeaderEnabled               = $headerEnabledValue
-                ApplyContentMarkingHeaderFontColor             = ($header | Where-Object { $_.Key -eq 'fontcolor' }).Value
-                ApplyContentMarkingHeaderFontName              = ($header | Where-Object { $_.Key -eq 'fontname' }).Value
-                ApplyContentMarkingHeaderFontSize              = ($header | Where-Object { $_.Key -eq 'fontsize' }).Value
-                ApplyContentMarkingHeaderMargin                = ($header | Where-Object { $_.Key -eq 'margin' }).Value
+                Name                                              = $label.Name
+                Comment                                           = $label.Comment
+                ParentId                                          = $parentLabelID
+                AdvancedSettings                                  = $advancedSettingsValue
+                DisplayName                                       = $label.DisplayName
+                LocaleSettings                                    = $localeSettingsValue
+                Priority                                          = $label.Priority
+                Tooltip                                           = $label.Tooltip
+                Ensure                                            = 'Present'
+                ApplyContentMarkingFooterAlignment                = ($footer | Where-Object { $_.Key -eq 'alignment' }).Value
+                ApplyContentMarkingFooterEnabled                  = $footerEnabledValue
+                ApplyContentMarkingFooterFontColor                = ($footer | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingFooterFontName                 = ($footer | Where-Object { $_.Key -eq 'fontname' }).Value
+                ApplyContentMarkingFooterFontSize                 = ($footer | Where-Object { $_.Key -eq 'fontsize' }).Value
+                ApplyContentMarkingFooterMargin                   = ($footer | Where-Object { $_.Key -eq 'margin' }).Value
+                ApplyContentMarkingFooterText                     = $ApplyContentMarkingFooterTextValue
+                ApplyContentMarkingHeaderAlignment                = ($header | Where-Object { $_.Key -eq 'alignment' }).Value
+                ApplyContentMarkingHeaderEnabled                  = $headerEnabledValue
+                ApplyContentMarkingHeaderFontColor                = ($header | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyContentMarkingHeaderFontName                 = ($header | Where-Object { $_.Key -eq 'fontname' }).Value
+                ApplyContentMarkingHeaderFontSize                 = ($header | Where-Object { $_.Key -eq 'fontsize' }).Value
+                ApplyContentMarkingHeaderMargin                   = ($header | Where-Object { $_.Key -eq 'margin' }).Value
                 #TODO ADD HEADER PLACEMENT?
-                ApplyContentMarkingHeaderText                  = $ApplyContentMarkingHeaderTextValue
-                ApplyWaterMarkingEnabled                       = $watermarkEnabledValue
-                ApplyWaterMarkingFontColor                     = ($watermark | Where-Object { $_.Key -eq 'fontcolor' }).Value
-                ApplyWaterMarkingFontName                      = ($watermark | Where-Object { $_.Key -eq 'fontname' }).Value
-                ApplyWaterMarkingFontSize                      = ($watermark | Where-Object { $_.Key -eq 'fontsize' }).Value
-                ApplyWaterMarkingLayout                        = ($watermark | Where-Object { $_.Key -eq 'layout' }).Value
-                ApplyWaterMarkingText                          = $ApplyWaterMarkingTextValue
-                AutoLabelingSettings                           = $getConditions
-                ContentType                                    = $currentContentType
-                EncryptionContentExpiredOnDateInDaysOrNever    = $contentExpiredOnDateValue
-                EncryptionDoNotForward                         = $encryptionDoNotForwardValue
-                EncryptionEncryptOnly                          = $encryptionEncryptOnlyValue
-                EncryptionEnabled                              = $encryptionEnabledValue
-                EncryptionOfflineAccessDays                    = $offlineAccessDaysValue
-                EncryptionPromptUser                           = $encryptionPromptUserValue
-                EncryptionProtectionType                       = $protectionTypeValue
-                EncryptionRightsDefinitions                    = $EncryptionRightsDefinitionsValue
-                EncryptionRightsUrl                            = ($encryption | Where-Object { $_.Key -eq 'doublekeyencryptionurl' }).Value
-                SiteAndGroupProtectionAllowAccessToGuestUsers  = $siteAndGroupAccessToGuestUsersValue
-                SiteAndGroupProtectionAllowEmailFromGuestUsers = $siteAndGroupAllowEmailFromGuestUsers
-                SiteAndGroupProtectionPrivacy                  = ($protectgroup | Where-Object { $_.Key -eq 'privacy' }).Value
-                SiteAndGroupProtectionAllowFullAccess          = $siteAndGroupAllowFullAccess
-                SiteAndGroupProtectionAllowLimitedAccess       = $siteAndGroupAllowLimitedAccess
-                SiteAndGroupProtectionBlockAccess              = $siteAndGroupBlockAccess
-                SiteAndGroupProtectionEnabled                  = $siteAndGroupEnabledValue
-                SiteAndGroupExternalSharingControlType         = ($protectsite | Where-Object { $_.Key -eq 'externalsharingcontroltype' }).Value
+                ApplyContentMarkingHeaderText                     = $ApplyContentMarkingHeaderTextValue
+                ApplyWaterMarkingEnabled                          = $watermarkEnabledValue
+                ApplyWaterMarkingFontColor                        = ($watermark | Where-Object { $_.Key -eq 'fontcolor' }).Value
+                ApplyWaterMarkingFontName                         = ($watermark | Where-Object { $_.Key -eq 'fontname' }).Value
+                ApplyWaterMarkingFontSize                         = ($watermark | Where-Object { $_.Key -eq 'fontsize' }).Value
+                ApplyWaterMarkingLayout                           = ($watermark | Where-Object { $_.Key -eq 'layout' }).Value
+                ApplyWaterMarkingText                             = $ApplyWaterMarkingTextValue
+                ApplyDynamicWatermarkingEnabled                   = $dynamicWatermarkEnabledValue
+                DynamicWatermarkDisplay                           = ($dynamicWatermark | Where-Object { $_.Key -eq 'dynamicwatermarkdisplay' }).Value
+                AutoLabelingSettings                              = $getConditions
+                ContentType                                       = $currentContentType
+                EncryptionContentExpiredOnDateInDaysOrNever       = $contentExpiredOnDateValue
+                EncryptionDoNotForward                            = $encryptionDoNotForwardValue
+                EncryptionDoubleKeyEncryptionUrl                  = ($encryption | Where-Object { $_.Key -eq 'doublekeyencryptionurl' }).Value
+                EncryptionEncryptOnly                             = $encryptionEncryptOnlyValue
+                EncryptionEnabled                                 = $encryptionEnabledValue
+                EncryptionOfflineAccessDays                       = $offlineAccessDaysValue
+                EncryptionPromptUser                              = $encryptionPromptUserValue
+                EncryptionProtectionType                          = $protectionTypeValue
+                EncryptionRightsDefinitions                       = $EncryptionRightsDefinitionsValue
+                EncryptionRightsUrl                               = ($encryption | Where-Object { $_.Key -eq 'rightsurl' }).Value
+                SiteAndGroupProtectionAllowAccessToGuestUsers     = $siteAndGroupAccessToGuestUsersValue
+                SiteAndGroupProtectionAllowEmailFromGuestUsers    = $siteAndGroupAllowEmailFromGuestUsers
+                SiteAndGroupProtectionPrivacy                     = ($protectgroup | Where-Object { $_.Key -eq 'privacy' }).Value
+                SiteAndGroupProtectionAllowFullAccess             = $siteAndGroupAllowFullAccess
+                SiteAndGroupProtectionAllowLimitedAccess          = $siteAndGroupAllowLimitedAccess
+                SiteAndGroupProtectionBlockAccess                 = $siteAndGroupBlockAccess
+                SiteAndGroupProtectionEnabled                     = $siteAndGroupEnabledValue
+                SiteAndGroupExternalSharingControlType            = ($protectsite | Where-Object { $_.Key -eq 'externalsharingcontroltype' }).Value
+                TeamsChannelProtectionEnabled                     = $teamsChannelEnabledValue
+                TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch = $teamsPrivateTeamsDiscoverableValue
+                TeamsChannelSharedWithExternalTenants             = $teamsChannelExternalTenantsValue
+                TeamsChannelSharedWithPrivateTeamsOnly            = $teamsChannelPrivateTeamsOnlyValue
+                TeamsChannelSharedWithSameLabelOnly               = $teamsChannelSameLabelOnlyValue
             }
 
             return $this.AsResult($result)
@@ -921,6 +1007,12 @@ class SCSensitivityLabel : M365DSCResourceBase
         }
         elseif ($this.Ensure -eq 'Present' -and $label.Ensure -eq 'Present')
         {
+            # An update of the label removes the address in EncryptionRightsUrl
+            if (-not [System.String]::IsNullOrEmpty($this.EncryptionRightsUrl))
+            {
+                throw "[ERROR] The existing label {$($this.Name)} can't be updated because EncryptionRightsUrl is specified. Remove the label and create it again."
+            }
+
             Write-Verbose -Message "Updating the Purview Sensitivity Label with Name {$($this.Name)}"
             $SetParams = $this.GetLabelParameters($desiredAutoLabelingSettings)
             $SetParams.Remove('IsLabelGroup')
