@@ -12,11 +12,6 @@
   },
   "excludedProperties": [
     {
-      "name": "DefaultContentLabel",
-      "reason": "Accepted",
-      "note": "AdvancedSettings already contains the value."
-    },
-    {
       "name": "SiteAndGroupProtectionLevel",
       "reason": "NotConfigurable",
       "note": "The service rejects every value."

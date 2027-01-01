@@ -32,6 +32,7 @@ Configuration Example
             DisplayName                                       = "Finance Confidential"
             Priority                                          = 0
             ContentType                                       = @("File", "Email", "Site", "UnifiedGroup")
+            DefaultContentLabel                               = "Project Meetings"
             ApplyContentMarkingFooterAlignment                = "Center"
             ApplyContentMarkingFooterEnabled                  = $true
             ApplyContentMarkingFooterFontColor                = "#FF0000"
