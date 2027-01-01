@@ -356,7 +356,7 @@ function Confirm-M365DSCDependencies
     Assigns $VerbosePreference inside a set of module scopes.
 
 .DESCRIPTION
-    Skips any scope that refuses the assignment instead of failing the caller.
+    Skips any scope that doesn't allow the assignment instead of failing the caller.
 
 .PARAMETER Scope
     Specifies the modules whose session state receives the value.
@@ -422,8 +422,8 @@ function Set-M365DSCVerbosePreferenceInScope
     The ambient value comes from the global scope. The caller's own $VerbosePreference is unusable
     as the source because an outer call has already overridden it in every Microsoft365DSC scope.
 
-    Restore levels the per-scope values with the global one. An optimized module scope refuses
-    variable removal, so the values stay in place.
+    Restore levels the per-scope values with the global one. The values stay in place because
+    an optimized module scope doesn't allow variable removal.
 
 .PARAMETER Restore
     Specifies the previous preference to restore.

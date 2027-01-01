@@ -159,7 +159,7 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
         $SetParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
         $SetParameters.Remove('IsSingleInstance') | Out-Null
 
-        # Teams refuses the whole call when one of the unchanged settings is not allowed
+        # The whole call fails when one of the unchanged settings is not allowed
         foreach ($name in @($SetParameters.Keys))
         {
             if ($SetParameters[$name] -eq $currentValues[$name])

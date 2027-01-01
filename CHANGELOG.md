@@ -255,8 +255,7 @@
     `ActivationReqAuthContext`.
   * Fixed an issue where an update of `ActivationMaxDuration` turned off the time limit of
     the activation.
-  * Fixed an issue where an update of the approver notification during activation was
-    refused.
+  * Fixed an issue where an update of the approver notification during activation failed.
   * Fixed an issue where the settings of a role could not be read when the policy
     assignment did not contain the role name.
 * AzureSecurityContact

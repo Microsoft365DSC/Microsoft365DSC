@@ -124,7 +124,7 @@
     {
       "name": "InfoCatalogs",
       "reason": "Deferred",
-      "note": "Refused on permissions the module does not request today."
+      "note": "Requires permissions that the module does not request today."
     },
     {
       "name": "IsArchived",
@@ -149,7 +149,7 @@
     {
       "name": "IsSubscribedByMail",
       "reason": "NotConfigurable",
-      "note": "Graph refuses the write with an app only token."
+      "note": "Graph doesn't allow the update with an app only token."
     },
     {
       "name": "LicenseProcessingState",

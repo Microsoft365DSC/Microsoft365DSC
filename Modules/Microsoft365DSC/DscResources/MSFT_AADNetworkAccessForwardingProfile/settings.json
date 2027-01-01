@@ -19,7 +19,7 @@
     {
       "name": "Description",
       "reason": "ReadOnly",
-      "note": "The service refuses the write on a default forwarding profile."
+      "note": "The service doesn't allow this change on a default forwarding profile."
     },
     {
       "name": "IsCustomProfile",
@@ -29,7 +29,7 @@
     {
       "name": "Priority",
       "reason": "ReadOnly",
-      "note": "The service refuses the write on a default forwarding profile."
+      "note": "The service doesn't allow this change on a default forwarding profile."
     },
     {
       "name": "ServicePrincipal",

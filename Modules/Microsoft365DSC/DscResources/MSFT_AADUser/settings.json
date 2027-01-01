@@ -129,7 +129,7 @@
     {
       "name": "DeviceEnrollmentLimit",
       "reason": "Deferred",
-      "note": "Refused on permissions the module does not request today."
+      "note": "Requires permissions that the module does not request today."
     },
     {
       "name": "DeviceManagementTroubleshootingEvents",
@@ -454,7 +454,7 @@
     {
       "name": "ProxyAddresses",
       "reason": "Deferred",
-      "note": "Refused on permissions the module does not request today."
+      "note": "Requires permissions that the module does not request today."
     },
     {
       "name": "RegisteredDevices",
