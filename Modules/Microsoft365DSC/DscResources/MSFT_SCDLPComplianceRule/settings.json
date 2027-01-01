@@ -24,12 +24,12 @@
     {
       "name": "ActivationDate",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Microsoft does not document the effect of the date. Reserved for Microsoft internal use."
     },
     {
       "name": "ExpiryDate",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "Microsoft does not document the effect of the date. Reserved for Microsoft internal use."
     }
   ],
   "description": "This resource configures a DLP Compliance Rule in Purview.",

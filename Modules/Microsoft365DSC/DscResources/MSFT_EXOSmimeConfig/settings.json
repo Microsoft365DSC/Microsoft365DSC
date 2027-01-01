@@ -14,7 +14,7 @@
     {
       "name": "OWACopyRecipientHeaders",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves this parameter for internal use."
+      "note": "Microsoft documents the effect of the setting only for Exchange 2010. Reserved for Microsoft internal use."
     },
     {
       "name": "SMIMECertificateIssuingCA",

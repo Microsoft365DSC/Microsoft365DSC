@@ -16,7 +16,7 @@
     {
       "name": "AllowAccessForUnSupportedPlatform",
       "reason": "NotConfigurable",
-      "note": "MS internal only"
+      "note": "Microsoft does not document the effect of the setting. Reserved for Microsoft internal use."
     }
   ],
   "description": "This resource configures a EXO Active Sync Organization Settings.",

@@ -31,7 +31,7 @@
     {
       "name": "Organization",
       "reason": "NotConfigurable",
-      "note": "Microsoft reserves the parameter for internal use."
+      "note": "The service accepts any value and does not return it. Reserved for Microsoft internal use."
     }
   ],
   "description": "This resource configures a DLP keyword dictionary in Microsoft Purview.",
