@@ -54,7 +54,7 @@ Not lazy about: input validation at trust boundaries, error handling that preven
 
 - **Resource Naming:** DSC resources follow the pattern `<Workload><Resource>`, e.g., `EXOGroupSettings`. Each file is prefixed with `MSFT_`, the class inside it carries the same name without that prefix.
 - **Resource Definition:** A resource is one `[DscResource()]` class deriving from `M365DSCResourceBase`, or from `M365DSCIntuneResourceBase` for Intune. Its `[DscProperty()]` declarations are the schema. `Modules/Microsoft365DSC/SchemaDefinition.json` is **auto-generated** by reflection over the classes and must **never** be edited by hand.
-- **Building:** `DscResources/` is source. Run `./Utilities/Build-Microsoft365DSC.ps1` after changing it, before importing the module or running tests. It writes `Modules/Microsoft365DSC/Classes/`, which is not in version control.
+- **Building:** `DscResources/` is source. Run `./Utilities/Build-Microsoft365DSC.ps1` after changing it, before importing the module or running tests. It writes `Modules/Microsoft365DSC/Classes/` and the Graph shim `Modules/Microsoft365DSC/Modules/M365DSCGraphShim.psm1`, which are not in version control.
 - **Testing:** Each resource has a corresponding test file in `Tests/Unit/Microsoft365DSC/`. Its name is `Microsoft365DSC.<ResourceName>.Tests.ps1`.
 - **Documentation:** Resource documentation is in `docs/` and `README.md`.
 - **External Dependencies:**
@@ -73,7 +73,7 @@ These rules apply to all DSC resource implementations. Agents **must** follow th
 6. **No `Test()` call in `Set()`.** DSC handles Test→Set automatically.
 7. **Never hardcode endpoint URLs.** Use `Get-MSCloudLoginConnectionProfile` or equivalent helpers for cloud-agnostic URLs.
 8. **`Ensure` or `IsSingleInstance` required.** Singleton resources need `[DscProperty(Key)] [ValidateSet('Yes')] [System.String] $IsSingleInstance`. Multi-instance resources need `[ValidateSet('Present', 'Absent')] [System.String] $Ensure`. Rare exceptions must be justified.
-9. **Unit tests: mock all external functions and add stubs.** Mock all functions from other modules. Add mock stubs to `Tests/Unit/Stubs/` in the correct `#region` (alphabetical order). Create a new region if the module is not yet present.
+9. **Unit tests: mock all external functions and add stubs.** Mock all functions from other modules. Add mock stubs to `Tests/Unit/Stubs/` in the correct `#region` (alphabetical order). Create a new region if the module is not yet present. Graph cmdlets need no stub, the stub file creates them from the Graph shim.
 10. **Use Microsoft Graph beta by default.** Only use the v1.0 cmdlets and endpoints when they support every property of the resource. Don't mix both versions of the same cmdlet in one resource.
 11. **`Get()` must always return the key propert(y|ies) and `Ensure` in all code paths.** Even in the "not found" return, the identity key (e.g., `Identity`, `GroupID`) must be populated and `Ensure` must be set to `'Absent'`.
 12. **Check for `$null` explicitly before accessing properties.** Use `if ($null -ne $object)` rather than letting the `catch` block handle null references. Provide a graceful, descriptive error message.

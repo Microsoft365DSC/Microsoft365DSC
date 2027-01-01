@@ -11,8 +11,8 @@
         Modules/Microsoft365DSC/Classes/Part<NN>.psm1    the [DscResource()] classes, bucketed
         Modules/Microsoft365DSC/Classes/SourceMap.json   generated line ranges to source file and line
 
-    then wires both into Microsoft365DSC.psd1 and regenerates SchemaDefinition.json from class
-    reflection.
+    then wires both into Microsoft365DSC.psd1, generates Modules/M365DSCGraphShim.psm1 when its
+    sources have changed, and regenerates SchemaDefinition.json from class reflection.
 
     Why this shape?
 
@@ -81,8 +81,8 @@
     Skip the post-build import and discovery check.
 
 .PARAMETER Dev
-    Output the class files and the manifest only. Implies every Skip* switch, so SchemaDefinition.json
-    and the other generated files stay at the last full build.
+    Output the class files, the manifest and the Graph shim only. Implies every Skip* switch.
+    SchemaDefinition.json and the other generated files stay at the last full build.
 
 .EXAMPLE
     .\Build-Microsoft365DSC.ps1
@@ -1251,6 +1251,44 @@ if ($manifestData.ContainsKey('FunctionsToExport'))
     Write-BuildLog ('FunctionsToExport is present in the manifest. An explicit list drops every ' +
         'class-based resource from Get-DscResource. Remove or comment out the key.') -Level Error
     throw 'Manifest declares FunctionsToExport.'
+}
+
+#endregion
+
+#region Graph shim
+
+$shimModulePath = Join-Path -Path $script:ModuleRoot -ChildPath 'Modules/M365DSCGraphShim.psm1'
+$shimManifestPath = Join-Path -Path $script:ModuleRoot -ChildPath 'Modules/M365DSCGraphShim.psd1'
+$shimSources = @(
+    "$PSScriptRoot/New-M365DSCGraphShimModule.ps1",
+    "$PSScriptRoot/cmdlet-mapping.json",
+    "$PSScriptRoot/cmdlet-mapping-overrides.json",
+    "$PSScriptRoot/function-signatures.json"
+)
+$lastSourceChange = (Get-Item -Path $shimSources | Measure-Object -Property LastWriteTimeUtc -Maximum).Maximum
+$shimFiles = @(Get-Item -Path @($shimModulePath, $shimManifestPath) -ErrorAction Ignore |
+        Where-Object -Property LastWriteTimeUtc -GT $lastSourceChange)
+
+if ($shimFiles.Count -lt 2)
+{
+    Write-BuildLog 'Generating the Graph shim...'
+    $shimArguments = @(
+        '-NoProfile',
+        '-NonInteractive',
+        '-File',
+        "$PSScriptRoot/New-M365DSCGraphShimModule.ps1",
+        '-OutputModulePath',
+        $shimModulePath,
+        '-OutputManifestPath',
+        $shimManifestPath,
+        '-SkipCmdletMappingGeneration',
+        '-SkipFunctionSignatureGeneration'
+    )
+    $null = & pwsh @shimArguments
+    if ($LASTEXITCODE -ne 0)
+    {
+        throw "The Graph shim generation failed under PowerShell 7 (exit $LASTEXITCODE)."
+    }
 }
 
 #endregion

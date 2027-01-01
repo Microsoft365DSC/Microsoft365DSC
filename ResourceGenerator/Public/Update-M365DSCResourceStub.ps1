@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Covers cmdlets added by hand after generation. Import the workload module first, because
-    cmdlets missing from the session are skipped.
+    cmdlets missing from the session are skipped. Graph cmdlets get their stub from the Graph shim.
 
 .PARAMETER ResourceName
     Specifies the name of the resource, e.g. 'TeamsAutoAttendant'.

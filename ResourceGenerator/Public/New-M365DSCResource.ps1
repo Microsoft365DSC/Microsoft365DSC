@@ -475,5 +475,6 @@ function Write-M365DSCGeneratorSummary
     Write-Host '  1. Review the generated Set() logic - create/update parameter shaping is resource-specific.'
     Write-Host '  2. Fill the roles section of settings.json.'
     Write-Host "  3. After adding cmdlet calls, run Update-M365DSCResourceStub -ResourceName $($ResourceModel.ResourceName) to stub them."
+    Write-Host '     For Graph cmdlets, run Utilities\New-M365DSCGraphShimModule.ps1 instead.'
     Write-Host '  4. Run Utilities\Build-Microsoft365DSC.ps1, then run the generated unit test.'
 }
