@@ -371,6 +371,8 @@
   * Initial release.
 * IntuneDeviceConfigurationPkcsCertificatePolicyIOS
   * Initial release.
+* IntuneDeviceConfigurationPkcsCertificatePolicyMacOS
+  * Initial release.
 * IntuneDeviceConfigurationPolicyAndroidDeviceOwner
   * Fixed an issue where policies with `KioskModeAppPositions` or
     `KioskModeManagedFolders` could not be retrieved.
