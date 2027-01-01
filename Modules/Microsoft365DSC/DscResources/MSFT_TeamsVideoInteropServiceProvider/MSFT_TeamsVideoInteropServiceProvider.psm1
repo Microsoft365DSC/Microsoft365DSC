@@ -64,13 +64,6 @@ class TeamsVideoInteropServiceProvider : M365DSCResourceBase
 
     [TeamsVideoInteropServiceProvider] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsVideoInteropServiceProvider]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Video Interop Service Provider with Identity {$($this.Identity)}"
 
         try
@@ -121,12 +114,6 @@ class TeamsVideoInteropServiceProvider : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Video Interop Service Provider with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

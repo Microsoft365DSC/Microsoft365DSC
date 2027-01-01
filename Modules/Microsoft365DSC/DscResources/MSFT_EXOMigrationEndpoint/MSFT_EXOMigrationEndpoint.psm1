@@ -118,13 +118,6 @@ class EXOMigrationEndpoint : M365DSCResourceBase
 
     [EXOMigrationEndpoint] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMigrationEndpoint]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
 
         try
@@ -188,12 +181,6 @@ class EXOMigrationEndpoint : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Migration Endpoint with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

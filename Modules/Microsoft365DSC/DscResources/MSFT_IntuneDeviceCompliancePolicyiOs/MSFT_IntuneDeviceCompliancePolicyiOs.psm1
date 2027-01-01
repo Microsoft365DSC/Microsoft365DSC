@@ -152,13 +152,6 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCIntuneResourceBase
 
     [IntuneDeviceCompliancePolicyiOs] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceCompliancePolicyiOs]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         try
@@ -241,12 +234,6 @@ class IntuneDeviceCompliancePolicyiOs : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for iOS with DisplayName {$($this.DisplayName)}"
 
         Write-Verbose -Message "Intune Device Compliance iOS Policy {$($this.DisplayName)}"

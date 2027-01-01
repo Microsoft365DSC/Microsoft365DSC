@@ -102,13 +102,6 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADJoined : M365DSCIntuneResour
 
     [IntuneWindowsAutopilotDeploymentProfileAzureADJoined] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsAutopilotDeploymentProfileAzureADJoined]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Autopilot Deployment Profile Azure AD Joined with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -200,12 +193,6 @@ class IntuneWindowsAutopilotDeploymentProfileAzureADJoined : M365DSCIntuneResour
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Autopilot Deployment Profile Azure AD Joined with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

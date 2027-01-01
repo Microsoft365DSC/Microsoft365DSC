@@ -299,13 +299,6 @@ class IntuneSecurityBaselineHoloLens2Standard : M365DSCIntuneResourceBase
 
     [IntuneSecurityBaselineHoloLens2Standard] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSecurityBaselineHoloLens2Standard]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Security Baseline HoloLens 2 Standard with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -399,12 +392,6 @@ class IntuneSecurityBaselineHoloLens2Standard : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Security Baseline HoloLens 2 Standard with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

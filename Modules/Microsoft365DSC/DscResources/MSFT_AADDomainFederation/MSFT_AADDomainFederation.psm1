@@ -113,13 +113,6 @@ class AADDomainFederation : M365DSCResourceBase
 
     [AADDomainFederation] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADDomainFederation]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
         try
@@ -215,12 +208,6 @@ class AADDomainFederation : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Domain Federation with DomainId {$($this.DomainId)}"
 
         Confirm-M365DSCDependencies
@@ -320,11 +307,6 @@ class AADDomainFederation : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

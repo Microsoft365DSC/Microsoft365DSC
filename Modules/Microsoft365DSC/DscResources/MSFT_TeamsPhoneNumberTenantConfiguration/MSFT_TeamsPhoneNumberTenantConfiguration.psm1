@@ -63,13 +63,6 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
     [TeamsPhoneNumberTenantConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsPhoneNumberTenantConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Phone Number Tenant Configuration'
 
         try
@@ -104,12 +97,6 @@ class TeamsPhoneNumberTenantConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Phone Number Tenant Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

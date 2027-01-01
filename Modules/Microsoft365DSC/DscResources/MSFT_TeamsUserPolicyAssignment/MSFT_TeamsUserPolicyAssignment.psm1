@@ -135,13 +135,6 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
 
     [TeamsUserPolicyAssignment] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsUserPolicyAssignment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams User Policy Assignment with User {$($this.User)}"
 
         try
@@ -211,12 +204,6 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams User Policy Assignment with User {$($this.User)}"
 
         Confirm-M365DSCDependencies
@@ -258,11 +245,6 @@ class TeamsUserPolicyAssignment : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 

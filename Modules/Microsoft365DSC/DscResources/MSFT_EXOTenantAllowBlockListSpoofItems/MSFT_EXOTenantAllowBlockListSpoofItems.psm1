@@ -65,13 +65,6 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
     [EXOTenantAllowBlockListSpoofItems] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOTenantAllowBlockListSpoofItems]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
 
         try
@@ -128,12 +121,6 @@ class EXOTenantAllowBlockListSpoofItems : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Tenant Allow Block List Spoof Items with SpoofedUser {$($this.SpoofedUser)}"
 
         Confirm-M365DSCDependencies

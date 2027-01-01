@@ -102,13 +102,6 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
     {
         $nullReturn = $null
         ${$Identity} = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsOnlineVoicemailPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
 
         try
@@ -168,12 +161,6 @@ class TeamsOnlineVoicemailPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Online Voicemail Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

@@ -72,13 +72,6 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
 
     [AADRoleManagementAlertConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRoleManagementAlertConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
 
         try
@@ -131,12 +124,6 @@ class AADRoleManagementAlertConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Role Management Alert Configuration with AlertName {$($this.AlertName)}"
 
         Confirm-M365DSCDependencies

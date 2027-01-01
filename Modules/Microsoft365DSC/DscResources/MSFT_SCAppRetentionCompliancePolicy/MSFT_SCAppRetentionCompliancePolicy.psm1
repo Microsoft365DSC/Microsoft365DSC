@@ -84,13 +84,6 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
 
     [SCAppRetentionCompliancePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCAppRetentionCompliancePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
         try
@@ -154,12 +147,6 @@ class SCAppRetentionCompliancePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview App Retention Compliance Policy with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

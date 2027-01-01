@@ -86,13 +86,6 @@ class EXOSweepRule : M365DSCResourceBase
 
     [EXOSweepRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOSweepRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
 
         try
@@ -157,12 +150,6 @@ class EXOSweepRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Sweep Rule with Name {$($this.Name)} and Mailbox {$($this.Mailbox)}"
 
         Confirm-M365DSCDependencies
@@ -210,11 +197,6 @@ class EXOSweepRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

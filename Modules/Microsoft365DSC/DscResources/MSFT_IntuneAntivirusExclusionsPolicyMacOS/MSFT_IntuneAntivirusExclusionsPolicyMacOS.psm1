@@ -73,13 +73,6 @@ class IntuneAntivirusExclusionsPolicyMacOS : M365DSCIntuneResourceBase
 
     [IntuneAntivirusExclusionsPolicyMacOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAntivirusExclusionsPolicyMacOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Antivirus Exclusions Policy for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -206,12 +199,6 @@ class IntuneAntivirusExclusionsPolicyMacOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Antivirus Exclusions Policy for macOS with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

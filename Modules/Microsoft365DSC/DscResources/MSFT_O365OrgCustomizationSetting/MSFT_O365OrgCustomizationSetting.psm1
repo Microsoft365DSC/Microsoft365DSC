@@ -47,13 +47,6 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
 
     [O365OrgCustomizationSetting] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365OrgCustomizationSetting]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 Org Customization Setting'
 
         try
@@ -102,12 +95,6 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 Org Customization Setting'
 
         if ($this.State -eq 'Absent')
@@ -135,11 +122,6 @@ class O365OrgCustomizationSetting : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

@@ -87,13 +87,6 @@ class AADGroupsSettings : M365DSCResourceBase
 
     [AADGroupsSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADGroupsSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Groups Settings'
         try
         {
@@ -169,12 +162,6 @@ class AADGroupsSettings : M365DSCResourceBase
     [void] Set()
     {
         $Policy = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Groups Settings'
 
         Confirm-M365DSCDependencies

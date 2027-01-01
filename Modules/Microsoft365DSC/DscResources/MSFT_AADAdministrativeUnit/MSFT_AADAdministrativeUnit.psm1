@@ -88,13 +88,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
 
     [AADAdministrativeUnit] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAdministrativeUnit]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         try
@@ -287,12 +280,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
         $scopedRoleMemberSpecification = $null
         $roleObject = $null
         $createParameters = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Administrative Unit with DisplayName {$($this.DisplayName)}"
 
         $this.AssertPropertyAllowed('Members', 'MembershipType', @('Assigned'))
@@ -626,11 +613,6 @@ class AADAdministrativeUnit : M365DSCResourceBase
     [string] Export()
     {
         $allConditionsMatched = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

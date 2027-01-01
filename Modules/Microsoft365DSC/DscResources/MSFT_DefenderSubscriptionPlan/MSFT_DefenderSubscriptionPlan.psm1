@@ -70,13 +70,6 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
     {
         $Name = $null
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [DefenderSubscriptionPlan]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Defender Subscription Plan with SubscriptionName {$($this.SubscriptionName)} and PlanName {$($this.PlanName)}"
 
         try
@@ -142,12 +135,6 @@ class DefenderSubscriptionPlan : M365DSCResourceBase
     [void] Set()
     {
         $Name = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Defender Subscription Plan with SubscriptionName {$($this.SubscriptionName)} and PlanName {$($this.PlanName)}"
 
         Confirm-M365DSCDependencies

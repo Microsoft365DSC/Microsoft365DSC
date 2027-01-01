@@ -70,24 +70,11 @@ class M365DSCGraphAPIRuleEvaluation : M365DSCResourceBase
 
     [M365DSCGraphAPIRuleEvaluation] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [M365DSCGraphAPIRuleEvaluation]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         return $this.AsResult($null)
     }
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         # Not Implemented
     }
 
@@ -267,11 +254,6 @@ class M365DSCGraphAPIRuleEvaluation : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Write-M365DSCHost -Message "`r`n" -DeferWrite
         return $null
     }

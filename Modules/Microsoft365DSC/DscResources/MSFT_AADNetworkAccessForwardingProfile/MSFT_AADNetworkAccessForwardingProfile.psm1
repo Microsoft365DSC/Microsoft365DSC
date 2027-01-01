@@ -60,13 +60,6 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
     [AADNetworkAccessForwardingProfile] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNetworkAccessForwardingProfile]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Network Access Forwarding Profile with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
@@ -154,12 +147,6 @@ class AADNetworkAccessForwardingProfile : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         # Ensure the proper dependencies are installed in the current environment.
         Confirm-M365DSCDependencies
 

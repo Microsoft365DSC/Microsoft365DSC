@@ -86,13 +86,6 @@ class IntuneDeviceConfigurationBiosPolicyWindows10 : M365DSCIntuneResourceBase
 
     [IntuneDeviceConfigurationBiosPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationBiosPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Bios Policy for Windows10 with Id {$($this.Id)}"
 
         try
@@ -169,12 +162,6 @@ class IntuneDeviceConfigurationBiosPolicyWindows10 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Bios Policy for Windows10 with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

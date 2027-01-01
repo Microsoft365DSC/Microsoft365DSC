@@ -55,13 +55,6 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
 
     [SPOTenantCdnEnabled] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOTenantCdnEnabled]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Tenant CDN Enabled with CdnType {$($this.CdnType)}"
 
         try
@@ -97,12 +90,6 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Tenant CDN Enabled with CdnType {$($this.CdnType)}"
 
         Confirm-M365DSCDependencies
@@ -123,11 +110,6 @@ class SPOTenantCdnEnabled : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PNP')

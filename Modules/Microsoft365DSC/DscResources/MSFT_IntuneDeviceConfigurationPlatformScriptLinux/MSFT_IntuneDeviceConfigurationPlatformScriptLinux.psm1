@@ -89,13 +89,6 @@ class IntuneDeviceConfigurationPlatformScriptLinux : M365DSCIntuneResourceBase
     [IntuneDeviceConfigurationPlatformScriptLinux] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPlatformScriptLinux]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Platform Script for Linux with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -194,12 +187,6 @@ class IntuneDeviceConfigurationPlatformScriptLinux : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Platform Script for Linux with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

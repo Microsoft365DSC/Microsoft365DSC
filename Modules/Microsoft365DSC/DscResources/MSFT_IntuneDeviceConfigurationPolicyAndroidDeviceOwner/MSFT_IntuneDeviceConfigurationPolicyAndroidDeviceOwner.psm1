@@ -653,13 +653,6 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCIntuneResourceB
 
     [IntuneDeviceConfigurationPolicyAndroidDeviceOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPolicyAndroidDeviceOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -903,12 +896,6 @@ class IntuneDeviceConfigurationPolicyAndroidDeviceOwner : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

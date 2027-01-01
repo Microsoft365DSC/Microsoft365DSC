@@ -65,13 +65,6 @@ class AADMutualTlsOauthConfiguration : M365DSCResourceBase
 
     [AADMutualTlsOauthConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADMutualTlsOauthConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Mutual Tls Oauth Configuration with Id {$($this.Id)}"
 
         try
@@ -134,12 +127,6 @@ class AADMutualTlsOauthConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Mutual Tls Oauth Configuration with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

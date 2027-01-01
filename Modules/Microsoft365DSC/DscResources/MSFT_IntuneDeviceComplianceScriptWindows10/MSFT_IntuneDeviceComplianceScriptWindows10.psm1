@@ -85,13 +85,6 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
 
     [IntuneDeviceComplianceScriptWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceComplianceScriptWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Compliance Script for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -167,12 +160,6 @@ class IntuneDeviceComplianceScriptWindows10 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Compliance Script for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

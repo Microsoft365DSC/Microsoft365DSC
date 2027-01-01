@@ -76,13 +76,6 @@ class IntuneRoleDefinition : M365DSCIntuneResourceBase
 
     [IntuneRoleDefinition] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneRoleDefinition]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         try
@@ -156,12 +149,6 @@ class IntuneRoleDefinition : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Role Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

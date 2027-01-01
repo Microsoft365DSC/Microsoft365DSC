@@ -63,13 +63,6 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
 
     [TeamsGroupPolicyAssignment] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsGroupPolicyAssignment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
 
         try
@@ -170,12 +163,6 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Group Policy Assignment with GroupDisplayName {$($this.GroupDisplayName)} and PolicyType {$($this.PolicyType)}"
 
         Confirm-M365DSCDependencies
@@ -236,11 +223,6 @@ class TeamsGroupPolicyAssignment : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

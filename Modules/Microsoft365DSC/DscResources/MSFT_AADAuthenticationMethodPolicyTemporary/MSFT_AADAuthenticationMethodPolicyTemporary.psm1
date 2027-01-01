@@ -84,13 +84,6 @@ class AADAuthenticationMethodPolicyTemporary : M365DSCResourceBase
     [AADAuthenticationMethodPolicyTemporary] Get()
     {
         $currentExcludeTargets = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationMethodPolicyTemporary]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy Temporary with Id {$($this.Id)}"
 
         try
@@ -159,12 +152,6 @@ class AADAuthenticationMethodPolicyTemporary : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy Temporary with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

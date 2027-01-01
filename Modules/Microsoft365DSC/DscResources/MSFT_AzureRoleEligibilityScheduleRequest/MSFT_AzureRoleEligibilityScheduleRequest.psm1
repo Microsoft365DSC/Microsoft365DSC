@@ -88,13 +88,6 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
         $schedule = $null
         $requests = $null
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureRoleEligibilityScheduleRequest]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         try
@@ -327,12 +320,6 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
     [void] Set()
     {
         $PrincipalIdValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Role Eligibility Schedule Request with Principal {$($this.Principal)}, RoleDefinition {$($this.RoleDefinition)} and DirectoryScopeId {$($this.DirectoryScopeId)}"
 
         Confirm-M365DSCDependencies
@@ -438,11 +425,6 @@ class AzureRoleEligibilityScheduleRequest : M365DSCResourceBase
     [string] Export()
     {
         $Params = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         Confirm-M365DSCDependencies

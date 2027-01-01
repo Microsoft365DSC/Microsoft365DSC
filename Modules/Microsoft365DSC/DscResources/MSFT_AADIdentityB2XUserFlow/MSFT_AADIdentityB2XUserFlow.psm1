@@ -65,13 +65,6 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
     [AADIdentityB2XUserFlow] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADIdentityB2XUserFlow]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
         try
@@ -168,12 +161,6 @@ class AADIdentityB2XUserFlow : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Identity B2X User Flow with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

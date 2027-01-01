@@ -136,13 +136,6 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsBuiltInStoreApp] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsBuiltInStoreApp]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -247,12 +240,6 @@ class IntuneMobileAppsBuiltInStoreApp : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Built In Store App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         $this.ValidateBoundParameters()

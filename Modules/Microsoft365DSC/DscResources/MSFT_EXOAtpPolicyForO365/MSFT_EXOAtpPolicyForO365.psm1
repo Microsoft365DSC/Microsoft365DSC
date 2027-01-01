@@ -54,13 +54,6 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
 
     [EXOAtpPolicyForO365] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOAtpPolicyForO365]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online ATP Policy for Microsoft 365'
 
         try
@@ -110,12 +103,6 @@ class EXOAtpPolicyForO365 : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Exchange Online ATP Policy for Microsoft 365'
 
         Confirm-M365DSCDependencies

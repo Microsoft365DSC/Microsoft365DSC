@@ -103,13 +103,6 @@ class EXOIRMConfiguration : M365DSCResourceBase
 
     [EXOIRMConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOIRMConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online IRM Configuration'
 
         try
@@ -174,12 +167,6 @@ class EXOIRMConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

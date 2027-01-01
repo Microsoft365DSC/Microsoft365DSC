@@ -62,13 +62,6 @@ class EXOAddressBookPolicy : M365DSCResourceBase
 
     [EXOAddressBookPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOAddressBookPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Address Book Policy with Name {$($this.Name)}"
 
         try
@@ -119,12 +112,6 @@ class EXOAddressBookPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Address Book Policy with Name {$($this.Name)}"
 
         $currentAddressBookPolicyConfig = $this.Get().ToHashtable()

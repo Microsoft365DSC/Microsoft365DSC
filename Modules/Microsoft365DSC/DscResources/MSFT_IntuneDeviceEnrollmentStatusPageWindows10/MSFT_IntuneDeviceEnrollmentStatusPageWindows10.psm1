@@ -125,13 +125,6 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCIntuneResourceBase
 
     [IntuneDeviceEnrollmentStatusPageWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceEnrollmentStatusPageWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Enrollment Status Page for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -243,12 +236,6 @@ class IntuneDeviceEnrollmentStatusPageWindows10 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

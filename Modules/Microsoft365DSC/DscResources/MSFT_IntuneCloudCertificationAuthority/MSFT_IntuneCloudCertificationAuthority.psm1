@@ -121,13 +121,6 @@ class IntuneCloudCertificationAuthority : M365DSCIntuneResourceBase
 
     [IntuneCloudCertificationAuthority] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneCloudCertificationAuthority]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Cloud Certification Authority with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -207,12 +200,6 @@ class IntuneCloudCertificationAuthority : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Cloud Certification Authority with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

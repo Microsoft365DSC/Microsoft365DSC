@@ -48,13 +48,6 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
 
     [EXODnssecForVerifiedDomain] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXODnssecForVerifiedDomain]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         try
@@ -96,12 +89,6 @@ class EXODnssecForVerifiedDomain : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online DNSSEC for Verified Domain with DomainName {$($this.DomainName)}"
 
         Confirm-M365DSCDependencies

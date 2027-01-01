@@ -439,13 +439,6 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCIntuneResourceBase
 
     [IntuneAntivirusPolicyWindows10SettingCatalog] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAntivirusPolicyWindows10SettingCatalog]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         try
@@ -570,12 +563,6 @@ class IntuneAntivirusPolicyWindows10SettingCatalog : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Antivirus Policy for Windows 10 Setting Catalog with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -77,13 +77,6 @@ class IntuneTrustedRootCertificateAndroidOpenSourceProject : M365DSCIntuneResour
 
     [IntuneTrustedRootCertificateAndroidOpenSourceProject] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneTrustedRootCertificateAndroidOpenSourceProject]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Trusted Root Certificate for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         try
@@ -153,12 +146,6 @@ class IntuneTrustedRootCertificateAndroidOpenSourceProject : M365DSCIntuneResour
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Trusted Root Certificate for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

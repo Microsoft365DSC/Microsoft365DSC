@@ -43,13 +43,6 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
     [SCAuditConfigurationPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCAuditConfigurationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         try
@@ -97,12 +90,6 @@ class SCAuditConfigurationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Audit Configuration Policy with Workload {$($this.Workload)}"
 
         Confirm-M365DSCDependencies

@@ -61,13 +61,6 @@ class TeamsM365App : M365DSCResourceBase
     [TeamsM365App] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsM365App]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         try
@@ -144,12 +137,6 @@ class TeamsM365App : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams M365 App with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies
@@ -268,11 +255,6 @@ class TeamsM365App : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

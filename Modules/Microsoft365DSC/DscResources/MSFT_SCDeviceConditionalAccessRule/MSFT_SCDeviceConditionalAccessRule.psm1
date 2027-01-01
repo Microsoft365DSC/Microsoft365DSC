@@ -250,13 +250,6 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
     [SCDeviceConditionalAccessRule] Get()
     {
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCDeviceConditionalAccessRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Device Conditional Access Rule with Name {$($this.Name)}"
 
         $policyName = $this.Policy
@@ -375,12 +368,6 @@ class SCDeviceConditionalAccessRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Device Conditional Access Rule with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

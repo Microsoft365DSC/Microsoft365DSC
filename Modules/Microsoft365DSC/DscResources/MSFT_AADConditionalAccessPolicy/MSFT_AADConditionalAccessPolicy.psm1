@@ -288,13 +288,6 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
     [AADConditionalAccessPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADConditionalAccessPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
 
         try
@@ -851,12 +844,6 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [void] Set()
     {
         $NewParameters = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Conditional Access Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -1694,11 +1681,6 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Export')

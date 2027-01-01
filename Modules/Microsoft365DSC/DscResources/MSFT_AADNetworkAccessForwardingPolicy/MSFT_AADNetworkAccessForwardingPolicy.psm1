@@ -51,13 +51,6 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
 
     [AADNetworkAccessForwardingPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNetworkAccessForwardingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Network Access Forwarding Policy with Name {$($this.Name)}"
 
         try
@@ -101,12 +94,6 @@ class AADNetworkAccessForwardingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Network Access Forwarding Policy with Name {$($this.Name)}"
 
         $null = $this.Connect('MicrosoftGraph')

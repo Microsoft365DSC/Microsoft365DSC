@@ -67,13 +67,6 @@ class O365PeopleSettings : M365DSCResourceBase
 
     [O365PeopleSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365PeopleSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 People Settings'
 
         try
@@ -134,12 +127,6 @@ class O365PeopleSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 People Settings'
 
         Confirm-M365DSCDependencies

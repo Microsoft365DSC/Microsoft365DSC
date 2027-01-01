@@ -69,13 +69,6 @@ class IntuneFirewallPolicySetting : M365DSCIntuneResourceBase
 
     [IntuneFirewallPolicySetting] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneFirewallPolicySetting]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Firewall Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -173,12 +166,6 @@ class IntuneFirewallPolicySetting : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Firewall Policy Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

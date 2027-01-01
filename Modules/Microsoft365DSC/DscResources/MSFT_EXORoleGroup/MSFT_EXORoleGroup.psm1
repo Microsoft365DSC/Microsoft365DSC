@@ -65,13 +65,6 @@ class EXORoleGroup : M365DSCResourceBase
 
     [EXORoleGroup] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXORoleGroup]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Role Group with Name {$($this.Name)}"
 
         try
@@ -158,12 +151,6 @@ class EXORoleGroup : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Role Group with Name {$($this.Name)}"
 
         $currentRoleGroupConfig = $this.Get().ToHashtable()

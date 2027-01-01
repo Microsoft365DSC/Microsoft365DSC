@@ -62,13 +62,6 @@ class EXOEmailTenantSettings : M365DSCResourceBase
 
     [EXOEmailTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOEmailTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Email Tenant Settings'
 
         try
@@ -115,12 +108,6 @@ class EXOEmailTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Exchange Online Email Tenant Settings'
 
         Confirm-M365DSCDependencies

@@ -52,13 +52,6 @@ class AADAuthenticationRequirement : M365DSCResourceBase
 
     [AADAuthenticationRequirement] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationRequirement]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
@@ -112,12 +105,6 @@ class AADAuthenticationRequirement : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Authentication Requirement with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies
@@ -150,11 +137,6 @@ class AADAuthenticationRequirement : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

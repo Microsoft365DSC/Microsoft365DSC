@@ -148,18 +148,11 @@ hidden [System.String] GetWorkload() { }
 hidden [System.Object[]] GetExportInstances() { }
 ```
 
-`Get()` and `Set()` start by handing off to PowerShell Core when required. `Get()` then connects and records telemetry, unless the export already read the object:
+`Get()` connects and records telemetry, unless the export already read the object. The build adds the hand-off from Windows PowerShell to PowerShell 7 at the start of `Get()`, `Set()` and `Export()`:
 
 ```powershell
 [SCComplianceCase] Get()
 {
-    if ($this.RequiresPowerShellCore())
-    {
-        $remote = [SCComplianceCase]::new()
-        $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-        return $remote
-    }
-
     if (-not $this.ExportedInstance -or $this.ExportedInstance.Name -ne $this.Name)
     {
         $null = $this.Connect('SecurityComplianceCenter')

@@ -166,13 +166,6 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCInt
 
     [IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
 
         try
@@ -262,12 +255,6 @@ class IntuneAttackSurfaceReductionRulesPolicyWindows10ConfigManager : M365DSCInt
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Attack Surface Reduction Rules Policy for Windows 10 ConfigMgr with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

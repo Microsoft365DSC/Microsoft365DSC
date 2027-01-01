@@ -119,13 +119,6 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsMicrosoftEdge] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsMicrosoftEdge]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -216,12 +209,6 @@ class IntuneMobileAppsMicrosoftEdge : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Microsoft Edge with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         $this.AssertPropertyAllowed('DisplayLanguageLocale', 'TargetPlatform', @('windows'))

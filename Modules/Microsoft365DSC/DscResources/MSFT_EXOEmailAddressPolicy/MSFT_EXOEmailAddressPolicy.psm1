@@ -63,13 +63,6 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
 
     [EXOEmailAddressPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOEmailAddressPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
         try
@@ -120,12 +113,6 @@ class EXOEmailAddressPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Email Address Policy with Name {$($this.Name)}"
 
         $currentEmailAddressPolicyConfig = $this.Get().ToHashtable()

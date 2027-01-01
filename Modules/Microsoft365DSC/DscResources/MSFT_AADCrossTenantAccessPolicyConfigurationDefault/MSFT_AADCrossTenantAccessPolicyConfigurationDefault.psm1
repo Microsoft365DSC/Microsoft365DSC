@@ -104,13 +104,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
     [AADCrossTenantAccessPolicyConfigurationDefault] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADCrossTenantAccessPolicyConfigurationDefault]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         try
@@ -206,12 +199,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Cross Tenant Access Policy Configuration Default'
 
         Confirm-M365DSCDependencies
@@ -324,11 +311,6 @@ class AADCrossTenantAccessPolicyConfigurationDefault : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

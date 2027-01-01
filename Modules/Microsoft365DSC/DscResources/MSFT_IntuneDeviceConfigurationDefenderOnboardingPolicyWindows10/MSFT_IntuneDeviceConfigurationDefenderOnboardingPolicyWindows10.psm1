@@ -109,13 +109,6 @@ class IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 : M365DSCIntune
 
     [IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Defender Onboarding Policy for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -207,12 +200,6 @@ class IntuneDeviceConfigurationDefenderOnboardingPolicyWindows10 : M365DSCIntune
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Defender Onboarding Policy for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

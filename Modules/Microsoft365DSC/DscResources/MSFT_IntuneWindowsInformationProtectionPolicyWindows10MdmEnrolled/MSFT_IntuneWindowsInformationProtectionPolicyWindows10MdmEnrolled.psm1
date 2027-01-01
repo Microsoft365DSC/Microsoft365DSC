@@ -154,13 +154,6 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntu
 
     [IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -275,12 +268,6 @@ class IntuneWindowsInformationProtectionPolicyWindows10MdmEnrolled : M365DSCIntu
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Information Protection Policy for Windows 10 MDM Enrolled with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

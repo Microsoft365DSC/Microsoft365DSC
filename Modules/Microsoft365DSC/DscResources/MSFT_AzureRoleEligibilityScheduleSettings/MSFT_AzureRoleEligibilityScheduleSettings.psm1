@@ -231,13 +231,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
     [AzureRoleEligibilityScheduleSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureRoleEligibilityScheduleSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
         $nullReturn = @{
@@ -480,12 +473,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Role Eligibility Schedule Settings with RoleDefinitionDisplayName {$($this.RoleDefinitionDisplayName)} and ScopeId {$($this.ScopeId)}"
 
         try
@@ -765,11 +752,6 @@ class AzureRoleEligibilityScheduleSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         $null = $this.Connect('MicrosoftGraph')

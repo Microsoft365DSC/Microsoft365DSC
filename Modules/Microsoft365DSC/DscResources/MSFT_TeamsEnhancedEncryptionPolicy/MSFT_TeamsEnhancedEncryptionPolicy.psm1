@@ -63,13 +63,6 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
     [TeamsEnhancedEncryptionPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsEnhancedEncryptionPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
 
         try
@@ -118,12 +111,6 @@ class TeamsEnhancedEncryptionPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Enhanced Encryption Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

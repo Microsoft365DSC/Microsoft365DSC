@@ -73,13 +73,6 @@ class IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10 : M365DSCIntun
 
     [IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Update for Business Quality Update Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -173,12 +166,6 @@ class IntuneWindowsUpdateForBusinessQualityUpdateProfileWindows10 : M365DSCIntun
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Update for Business Quality Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

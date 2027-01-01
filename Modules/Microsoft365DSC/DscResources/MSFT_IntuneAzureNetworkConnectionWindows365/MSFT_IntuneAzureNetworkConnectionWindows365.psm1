@@ -97,13 +97,6 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCIntuneResourceBase
 
     [IntuneAzureNetworkConnectionWindows365] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAzureNetworkConnectionWindows365]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Azure Network Connection for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -198,12 +191,6 @@ class IntuneAzureNetworkConnectionWindows365 : M365DSCIntuneResourceBase
     [void] Set()
     {
         $Type = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Azure Network Connection for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if ($Type -eq 'hybridAzureADJoin' -and ($this.GetBoundParameters().ContainsKey('AdDomainName') -or $this.GetBoundParameters().ContainsKey('AdDomainPassword') -or $this.GetBoundParameters().ContainsKey('AdDomainUsername')))

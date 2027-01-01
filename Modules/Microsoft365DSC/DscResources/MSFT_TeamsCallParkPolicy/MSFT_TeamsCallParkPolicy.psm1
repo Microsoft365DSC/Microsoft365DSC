@@ -71,13 +71,6 @@ class TeamsCallParkPolicy : M365DSCResourceBase
     [TeamsCallParkPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsCallParkPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Call Park Policy with Identity {$($this.Identity)}"
 
         try
@@ -128,12 +121,6 @@ class TeamsCallParkPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Call Park Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

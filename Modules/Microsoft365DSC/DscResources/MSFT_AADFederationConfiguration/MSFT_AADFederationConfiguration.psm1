@@ -82,13 +82,6 @@ class AADFederationConfiguration : M365DSCResourceBase
     {
         $nullResult = $null
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADFederationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Federation Configuration with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -151,12 +144,6 @@ class AADFederationConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Federation Configuration with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

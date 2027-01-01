@@ -48,13 +48,6 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
 
     [EXODataAtRestEncryptionPolicyAssignment] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXODataAtRestEncryptionPolicyAssignment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Data at Rest Encryption Policy Assignment'
 
         try
@@ -93,12 +86,6 @@ class EXODataAtRestEncryptionPolicyAssignment : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Exchange Online Data at Rest Encryption Policy Assignment'
 
         $null = $this.Connect('ExchangeOnline')

@@ -86,7 +86,7 @@ class AADExample : M365DSCResourceBase
 | `$this.GetForExport($Values)` | Populates the instance and runs `Get()` during export |
 | `$this.Export()` | Default export. It needs `GetWorkload()` and `GetExportInstances()`, `GetExportKey()` and `GetOmittedEmptyProperties()` are optional |
 | `$this.GetCompareParameters()` | Override to customise drift comparison |
-| `$this.RequiresPowerShellCore()` / `$this.InvokeInPowerShellCore()` | Edition bridge, first lines of every method |
+| `$this.RequiresPowerShellCore()` / `$this.InvokeInPowerShellCore()` | Hand-off to PowerShell 7. The build adds it to `Get()`, `Set()` and `Export()` |
 
 `M365DSCIntuneResourceBase` derives from `M365DSCResourceBase`. Every Intune resource derives from it. It adds:
 

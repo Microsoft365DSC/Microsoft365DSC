@@ -75,13 +75,6 @@ class TeamsChannelTab : M365DSCResourceBase
 
     [TeamsChannelTab] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsChannelTab]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         try
@@ -198,12 +191,6 @@ class TeamsChannelTab : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Channel Tab with DisplayName {$($this.DisplayName)}, TeamName {$($this.TeamName)} and ChannelName {$($this.ChannelName)}"
 
         Confirm-M365DSCDependencies
@@ -280,11 +267,6 @@ class TeamsChannelTab : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

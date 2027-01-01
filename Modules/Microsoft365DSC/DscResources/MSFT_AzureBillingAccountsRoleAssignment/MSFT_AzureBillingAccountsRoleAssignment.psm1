@@ -70,13 +70,6 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
     {
         $RoleDefinitionValue = $null
         $instance = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AzureBillingAccountsRoleAssignment]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
 
         try
@@ -148,12 +141,6 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
     [void] Set()
     {
         $roleDefinitionId = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Azure Billing Accounts Role Assignment with PrincipalName {$($this.PrincipalName)} and RoleDefinition {$($this.RoleDefinition)}"
 
         Confirm-M365DSCDependencies
@@ -210,11 +197,6 @@ class AzureBillingAccountsRoleAssignment : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('Azure')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

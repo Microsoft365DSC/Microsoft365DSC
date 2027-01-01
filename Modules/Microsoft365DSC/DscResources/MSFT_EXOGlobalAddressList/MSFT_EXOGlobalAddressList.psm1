@@ -128,13 +128,6 @@ class EXOGlobalAddressList : M365DSCResourceBase
 
     [EXOGlobalAddressList] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOGlobalAddressList]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         try
@@ -212,12 +205,6 @@ class EXOGlobalAddressList : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Global Address List with Name {$($this.Name)}"
 
         $currentGlobalAddressListConfig = $this.Get().ToHashtable()

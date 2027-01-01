@@ -82,13 +82,6 @@ class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCIntuneReso
 
     [IntuneWindowsUpdateForBusinessHotpatchProfileWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsUpdateForBusinessHotpatchProfileWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Update for Business Hotpatch Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -190,12 +183,6 @@ class IntuneWindowsUpdateForBusinessHotpatchProfileWindows10 : M365DSCIntuneReso
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Update for Business Hotpatch Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

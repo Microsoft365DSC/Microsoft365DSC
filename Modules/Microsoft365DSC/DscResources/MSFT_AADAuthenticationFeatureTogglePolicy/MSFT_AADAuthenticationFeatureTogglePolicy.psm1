@@ -51,13 +51,6 @@ class AADAuthenticationFeatureTogglePolicy : M365DSCResourceBase
 
     [AADAuthenticationFeatureTogglePolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationFeatureTogglePolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Feature Toggle Policy'
 
         try
@@ -96,12 +89,6 @@ class AADAuthenticationFeatureTogglePolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Feature Toggle Policy'
 
         $null = $this.Connect('MicrosoftGraph')

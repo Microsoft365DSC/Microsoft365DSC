@@ -69,13 +69,6 @@ class EXODkimSigningConfig : M365DSCResourceBase
 
     [EXODkimSigningConfig] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXODkimSigningConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
 
         try
@@ -128,12 +121,6 @@ class EXODkimSigningConfig : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online DKIM Signing Config with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

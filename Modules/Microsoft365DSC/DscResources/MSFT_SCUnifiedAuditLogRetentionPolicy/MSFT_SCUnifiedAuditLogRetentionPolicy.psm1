@@ -76,13 +76,6 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
     [SCUnifiedAuditLogRetentionPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCUnifiedAuditLogRetentionPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
 
         try
@@ -140,12 +133,6 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Unified Audit Log Retention Policy with Name {$($this.Name)}"
 
         $null = $this.Connect('SecurityComplianceCenter')
@@ -200,11 +187,6 @@ class SCUnifiedAuditLogRetentionPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         Confirm-M365DSCDependencies

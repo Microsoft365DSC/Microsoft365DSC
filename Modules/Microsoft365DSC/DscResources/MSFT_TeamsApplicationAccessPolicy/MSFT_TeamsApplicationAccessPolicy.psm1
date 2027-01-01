@@ -56,13 +56,6 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
 
     [TeamsApplicationAccessPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsApplicationAccessPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Application Access Policy with Identity {$($this.Identity)}"
 
         try
@@ -111,12 +104,6 @@ class TeamsApplicationAccessPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Application Access Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

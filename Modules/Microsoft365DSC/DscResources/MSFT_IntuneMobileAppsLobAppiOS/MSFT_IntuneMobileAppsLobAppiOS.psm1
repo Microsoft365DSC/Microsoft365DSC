@@ -134,13 +134,6 @@ class IntuneMobileAppsLobAppiOS : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsLobAppiOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsLobAppiOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps LOB App for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -244,12 +237,6 @@ class IntuneMobileAppsLobAppiOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps LOB App for iOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

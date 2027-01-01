@@ -185,13 +185,6 @@ class O365OrgSettings : M365DSCResourceBase
 
     [O365OrgSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365OrgSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 Org Settings'
 
         try
@@ -389,12 +382,6 @@ class O365OrgSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 Org Settings'
 
         Confirm-M365DSCDependencies
@@ -617,11 +604,6 @@ class O365OrgSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $null = $this.Connect('ExchangeOnline')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

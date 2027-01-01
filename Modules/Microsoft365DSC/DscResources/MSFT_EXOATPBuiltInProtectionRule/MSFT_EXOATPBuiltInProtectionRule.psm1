@@ -64,13 +64,6 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
 
     [EXOATPBuiltInProtectionRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOATPBuiltInProtectionRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
 
         try
@@ -118,12 +111,6 @@ class EXOATPBuiltInProtectionRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online ATP Built In Protection Rule with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

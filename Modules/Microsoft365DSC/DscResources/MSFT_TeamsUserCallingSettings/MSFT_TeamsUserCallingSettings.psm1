@@ -106,13 +106,6 @@ class TeamsUserCallingSettings : M365DSCResourceBase
     [TeamsUserCallingSettings] Get()
     {
         ${$Identity} = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsUserCallingSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams User Calling Settings with Identity {$($this.Identity)}"
 
         try
@@ -168,12 +161,6 @@ class TeamsUserCallingSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams User Calling Settings with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
@@ -303,11 +290,6 @@ class TeamsUserCallingSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

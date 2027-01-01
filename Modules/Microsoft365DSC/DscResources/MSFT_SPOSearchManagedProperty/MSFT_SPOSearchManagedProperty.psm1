@@ -126,13 +126,6 @@ class SPOSearchManagedProperty : M365DSCResourceBase
     [SPOSearchManagedProperty] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSearchManagedProperty]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Search Managed Property with Name {$($this.Name)} and Type {$($this.Type)}"
 
         try
@@ -240,12 +233,6 @@ class SPOSearchManagedProperty : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Search Managed Property with Name {$($this.Name)} and Type {$($this.Type)}"
 
         Confirm-M365DSCDependencies
@@ -417,11 +404,6 @@ class SPOSearchManagedProperty : M365DSCResourceBase
 
     [System.String] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [System.String] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')

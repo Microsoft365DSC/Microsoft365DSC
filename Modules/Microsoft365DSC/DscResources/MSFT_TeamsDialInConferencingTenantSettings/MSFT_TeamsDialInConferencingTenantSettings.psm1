@@ -91,13 +91,6 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
 
     [TeamsDialInConferencingTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsDialInConferencingTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Dial In Conferencing Tenant Settings'
 
         try
@@ -142,12 +135,6 @@ class TeamsDialInConferencingTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Dial In Conferencing Tenant Settings'
 
         Confirm-M365DSCDependencies

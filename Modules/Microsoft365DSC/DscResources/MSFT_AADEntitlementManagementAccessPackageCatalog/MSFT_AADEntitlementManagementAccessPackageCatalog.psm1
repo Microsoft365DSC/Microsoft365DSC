@@ -74,13 +74,6 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
     [AADEntitlementManagementAccessPackageCatalog] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADEntitlementManagementAccessPackageCatalog]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
         try
@@ -156,12 +149,6 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Entitlement Management Access Package Catalog with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies
@@ -219,11 +206,6 @@ class AADEntitlementManagementAccessPackageCatalog : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

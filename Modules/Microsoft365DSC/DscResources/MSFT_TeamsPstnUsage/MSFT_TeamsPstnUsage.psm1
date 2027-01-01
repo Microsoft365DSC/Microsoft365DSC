@@ -47,13 +47,6 @@ class TeamsPstnUsage : M365DSCResourceBase
     [TeamsPstnUsage] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsPstnUsage]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams PSTN Usage with Usage {$($this.Usage)}"
 
         try
@@ -109,12 +102,6 @@ class TeamsPstnUsage : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams PSTN Usage with Usage {$($this.Usage)}"
 
         Confirm-M365DSCDependencies

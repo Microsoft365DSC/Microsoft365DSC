@@ -76,13 +76,6 @@ class AADPasswordRuleSettings : M365DSCResourceBase
 
     [AADPasswordRuleSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADPasswordRuleSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Password Rule Settings'
 
         try
@@ -146,12 +139,6 @@ class AADPasswordRuleSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Password Rule Settings'
 
         Confirm-M365DSCDependencies

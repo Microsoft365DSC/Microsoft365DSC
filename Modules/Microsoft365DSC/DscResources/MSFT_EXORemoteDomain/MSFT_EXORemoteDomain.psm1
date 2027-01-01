@@ -140,13 +140,6 @@ class EXORemoteDomain : M365DSCResourceBase
 
     [EXORemoteDomain] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXORemoteDomain]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Remote Domain with Identity {$($this.Identity)}"
 
         try
@@ -215,12 +208,6 @@ class EXORemoteDomain : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

@@ -56,13 +56,6 @@ class SHSpaceUser : M365DSCResourceBase
 
     [SHSpaceUser] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SHSpaceUser]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
 
         try
@@ -133,12 +126,6 @@ class SHSpaceUser : M365DSCResourceBase
     [void] Set()
     {
         $user = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Services Hub Space User with SpaceName {$($this.SpaceName)} and Email {$($this.Email)}"
 
         Confirm-M365DSCDependencies
@@ -206,11 +193,6 @@ class SHSpaceUser : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('EngageHub')
 
         Confirm-M365DSCDependencies

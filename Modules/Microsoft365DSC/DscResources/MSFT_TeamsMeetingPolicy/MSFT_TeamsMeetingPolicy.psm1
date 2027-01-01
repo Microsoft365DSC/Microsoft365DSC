@@ -581,13 +581,6 @@ class TeamsMeetingPolicy : M365DSCResourceBase
     [TeamsMeetingPolicy] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsMeetingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Meeting Policy with Identity {$($this.Identity)}"
 
         try
@@ -750,12 +743,6 @@ class TeamsMeetingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Meeting Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

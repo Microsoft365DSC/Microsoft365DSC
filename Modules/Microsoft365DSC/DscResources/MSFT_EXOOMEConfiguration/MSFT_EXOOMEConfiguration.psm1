@@ -86,13 +86,6 @@ class EXOOMEConfiguration : M365DSCResourceBase
 
     [EXOOMEConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOMEConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online OME Configuration with Identity {$($this.Identity)}"
 
         try
@@ -163,12 +156,6 @@ class EXOOMEConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

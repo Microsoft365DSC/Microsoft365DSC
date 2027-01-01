@@ -50,13 +50,6 @@ class AADNetworkAccessSettingConditionalAccess : M365DSCResourceBase
 
     [AADNetworkAccessSettingConditionalAccess] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADNetworkAccessSettingConditionalAccess]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Network Access Setting Conditional Access'
 
         try
@@ -88,12 +81,6 @@ class AADNetworkAccessSettingConditionalAccess : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Network Access Setting Conditional Access'
 
         $null = $this.Connect('MicrosoftGraph')

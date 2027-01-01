@@ -82,13 +82,6 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
     [AADGroupEligibilityScheduleSettings] Get()
     {
         $policyId = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADGroupEligibilityScheduleSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         try
@@ -172,12 +165,6 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
     [void] Set()
     {
         $ruleHashmap = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Group Eligibility Schedule Settings with Id {$($this.Id)}, GroupDisplayName {$($this.GroupDisplayName)} and PIMGroupRole {$($this.PIMGroupRole)}"
 
         Confirm-M365DSCDependencies
@@ -303,11 +290,6 @@ class AADGroupEligibilityScheduleSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

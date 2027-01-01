@@ -84,13 +84,6 @@ class AADExternalIdUserFlow : M365DSCResourceBase
 
     [AADExternalIdUserFlow] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADExternalIdUserFlow]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra External ID User Flow with Id {$($this.Id)}"
 
         try
@@ -196,12 +189,6 @@ class AADExternalIdUserFlow : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra External ID User Flow with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

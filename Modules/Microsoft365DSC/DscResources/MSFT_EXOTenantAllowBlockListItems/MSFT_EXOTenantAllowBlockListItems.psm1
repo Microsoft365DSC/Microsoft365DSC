@@ -77,13 +77,6 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
 
     [EXOTenantAllowBlockListItems] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOTenantAllowBlockListItems]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
         try
@@ -141,12 +134,6 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Tenant Allow Block List Items with Value {$($this.Value)} and ListType {$($this.ListType)}"
 
         Confirm-M365DSCDependencies
@@ -205,11 +192,6 @@ class EXOTenantAllowBlockListItems : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

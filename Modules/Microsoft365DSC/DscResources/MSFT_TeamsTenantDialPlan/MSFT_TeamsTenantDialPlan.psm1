@@ -64,13 +64,6 @@ class TeamsTenantDialPlan : M365DSCResourceBase
     [TeamsTenantDialPlan] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsTenantDialPlan]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
 
         try
@@ -127,12 +120,6 @@ class TeamsTenantDialPlan : M365DSCResourceBase
     [void] Set()
     {
         $plan = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Tenant Dial Plan with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

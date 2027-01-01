@@ -98,13 +98,6 @@ class SPOSearchResultSource : M365DSCResourceBase
     [SPOSearchResultSource] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOSearchResultSource]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
         try
@@ -173,12 +166,6 @@ class SPOSearchResultSource : M365DSCResourceBase
     [void] Set()
     {
         $currentID = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Search Result Source with Name {$($this.Name)}"
 
         $this.ValidateBoundParameters()
@@ -412,11 +399,6 @@ class SPOSearchResultSource : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')

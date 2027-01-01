@@ -63,13 +63,6 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
     [AADLifecycleWorkflowSettings] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADLifecycleWorkflowSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Lifecycle Workflow Settings'
 
         try
@@ -145,12 +138,6 @@ class AADLifecycleWorkflowSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Lifecycle Workflow Settings'
 
         $null = $this.Connect('MicrosoftGraph')

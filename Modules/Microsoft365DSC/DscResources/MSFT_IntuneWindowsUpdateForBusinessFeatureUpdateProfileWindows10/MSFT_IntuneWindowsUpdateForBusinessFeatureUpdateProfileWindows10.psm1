@@ -85,13 +85,6 @@ class IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10 : M365DSCIntun
 
     [IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Update for Business Feature Update Profile for Windows 10 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -193,12 +186,6 @@ class IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10 : M365DSCIntun
         $offerStartDate = $null
         $currentTime = $null
         $offerEndDate = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Update for Business Feature Update Profile for Windows 10 with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

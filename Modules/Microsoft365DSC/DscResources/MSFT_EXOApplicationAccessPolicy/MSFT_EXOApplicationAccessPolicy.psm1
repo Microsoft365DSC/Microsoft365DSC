@@ -63,13 +63,6 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
 
     [EXOApplicationAccessPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOApplicationAccessPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Application Access Policy with Identity {$($this.Identity)}"
 
         try
@@ -146,12 +139,6 @@ class EXOApplicationAccessPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $this.WarnResourceDeprecated("RBAC for Applications with 'EXOServicePrincipal', 'EXOManagementScope' and 'EXOManagementRoleAssignment'", 'https://learn.microsoft.com/exchange/permissions-exo/application-rbac')
 
         Write-Verbose -Message "Setting configuration of the Exchange Online Application Access Policy with Identity {$($this.Identity)}"

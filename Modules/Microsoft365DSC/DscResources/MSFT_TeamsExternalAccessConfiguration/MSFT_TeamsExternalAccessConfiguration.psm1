@@ -50,13 +50,6 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
 
     [TeamsExternalAccessConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsExternalAccessConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams External Access Configuration'
 
         try
@@ -88,12 +81,6 @@ class TeamsExternalAccessConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams External Access Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

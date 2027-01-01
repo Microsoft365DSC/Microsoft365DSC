@@ -597,13 +597,6 @@ class SPOTenantSettings : M365DSCResourceBase
 
     [SPOTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the SharePoint Online Tenant Settings'
 
         try
@@ -837,12 +830,6 @@ class SPOTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         if ($this.GetBoundParameters().ContainsKey('IsFluidEnabled') -and $this.GetBoundParameters().ContainsKey('IsLoopEnabled') -and $this.IsFluidEnabled -ne $this.IsLoopEnabled)
         {
             Write-Warning -Message "The 'IsFluidEnabled' property is present together with the 'IsLoopEnabled' property but they have different values. Both parameters refer to the same functionality and should be set to the same value if both are specified. Please update your configuration to ensure only one of the parameters is specified in order to avoid unexpected results."
@@ -992,11 +979,6 @@ class SPOTenantSettings : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionModeGraph = $this.Connect('MicrosoftGraph')

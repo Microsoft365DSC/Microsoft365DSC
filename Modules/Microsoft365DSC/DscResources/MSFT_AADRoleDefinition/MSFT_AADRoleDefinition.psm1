@@ -81,13 +81,6 @@ class AADRoleDefinition : M365DSCResourceBase
     [AADRoleDefinition] Get()
     {
         $AADRoleDefinition = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRoleDefinition]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
 
         try
@@ -153,12 +146,6 @@ class AADRoleDefinition : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Role Definition with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

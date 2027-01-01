@@ -62,13 +62,6 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
     {
         $Id = $null
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADHomeRealmDiscoveryPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Home Realm Discovery Policy with Id {$Id} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -144,12 +137,6 @@ class AADHomeRealmDiscoveryPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Home Realm Discovery Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

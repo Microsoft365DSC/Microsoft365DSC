@@ -141,13 +141,6 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsWindowsOfficeSuiteApp] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsWindowsOfficeSuiteApp]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Windows Office Suite App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -263,12 +256,6 @@ class IntuneMobileAppsWindowsOfficeSuiteApp : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Windows Office Suite App with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

@@ -94,13 +94,6 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
 
     [EXOAuthenticationPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOAuthenticationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
 
         try
@@ -158,12 +151,6 @@ class EXOAuthenticationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Authentication Policy with Identity {$($this.Identity)}"
 
         $currentAuthenticationPolicyConfig = $this.Get().ToHashtable()

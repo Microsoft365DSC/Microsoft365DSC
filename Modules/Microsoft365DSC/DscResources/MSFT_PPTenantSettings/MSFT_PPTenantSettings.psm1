@@ -247,13 +247,6 @@ class PPTenantSettings : M365DSCResourceBase
 
     [PPTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PPTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Power Platform Tenant Settings'
 
         try
@@ -368,12 +361,6 @@ class PPTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Power Platform Tenant Settings'
 
         Confirm-M365DSCDependencies

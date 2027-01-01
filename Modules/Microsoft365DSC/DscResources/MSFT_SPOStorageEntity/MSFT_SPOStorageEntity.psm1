@@ -71,13 +71,6 @@ class SPOStorageEntity : M365DSCResourceBase
 
     [SPOStorageEntity] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOStorageEntity]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
         try
@@ -142,12 +135,6 @@ class SPOStorageEntity : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Storage Entity with Key {$($this.Key)}"
 
         Confirm-M365DSCDependencies
@@ -238,11 +225,6 @@ class SPOStorageEntity : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PNP')

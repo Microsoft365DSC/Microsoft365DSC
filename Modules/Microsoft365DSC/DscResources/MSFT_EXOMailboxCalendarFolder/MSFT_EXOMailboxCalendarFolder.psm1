@@ -75,13 +75,6 @@ class EXOMailboxCalendarFolder : M365DSCResourceBase
 
     [EXOMailboxCalendarFolder] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOMailboxCalendarFolder]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Mailbox Calendar Folder with Identity {$($this.Identity)}"
 
         try
@@ -139,12 +132,6 @@ class EXOMailboxCalendarFolder : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Mailbox Calendar Folder with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
@@ -172,11 +159,6 @@ class EXOMailboxCalendarFolder : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         Confirm-M365DSCDependencies

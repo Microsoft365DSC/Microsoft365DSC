@@ -48,13 +48,6 @@ class EXOArcConfig : M365DSCResourceBase
 
     [EXOArcConfig] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOArcConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Arc Config'
 
         try
@@ -108,12 +101,6 @@ class EXOArcConfig : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

@@ -60,13 +60,6 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
 
     [EXOActiveSyncDeviceAccessRule] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOActiveSyncDeviceAccessRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
 
         try
@@ -124,12 +117,6 @@ class EXOActiveSyncDeviceAccessRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online ActiveSync Device Access Rule with Identity {$($this.Identity)}"
 
         $currentActiveSyncDeviceAccessRuleConfig = $this.Get().ToHashtable()

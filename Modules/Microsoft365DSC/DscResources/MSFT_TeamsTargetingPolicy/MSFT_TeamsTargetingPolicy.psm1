@@ -72,13 +72,6 @@ class TeamsTargetingPolicy : M365DSCResourceBase
 
     [TeamsTargetingPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsTargetingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Targeting Policy'
 
         try
@@ -125,12 +118,6 @@ class TeamsTargetingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $null = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies
@@ -155,11 +142,6 @@ class TeamsTargetingPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
        $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

@@ -55,13 +55,6 @@ class SCRoleGroupMember : M365DSCResourceBase
 
     [SCRoleGroupMember] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCRoleGroupMember]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Role Group Member with Name {$($this.Name)}"
 
         try
@@ -130,12 +123,6 @@ class SCRoleGroupMember : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Role Group Member with Name {$($this.Name)}"
 
         $currentRoleGroupConfig = $this.Get().ToHashtable()

@@ -62,13 +62,6 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
 
     [AADAuthenticationFlowPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationFlowPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Authentication Flow Policy'
 
         try
@@ -111,12 +104,6 @@ class AADAuthenticationFlowPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Authentication Flow Policy'
 
         $null = $this.Connect('MicrosoftGraph')

@@ -54,13 +54,6 @@ class AADEntitlementManagementSettings : M365DSCResourceBase
 
     [AADEntitlementManagementSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADEntitlementManagementSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Entitlement Management Settings'
 
         try
@@ -94,12 +87,6 @@ class AADEntitlementManagementSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Entitlement Management Settings'
 
         $null = $this.Connect('MicrosoftGraph')

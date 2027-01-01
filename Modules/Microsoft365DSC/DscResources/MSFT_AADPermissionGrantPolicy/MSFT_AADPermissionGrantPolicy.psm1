@@ -75,13 +75,6 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
 
     [AADPermissionGrantPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADPermissionGrantPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
         try
@@ -168,12 +161,6 @@ class AADPermissionGrantPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Permission Grant Policy with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

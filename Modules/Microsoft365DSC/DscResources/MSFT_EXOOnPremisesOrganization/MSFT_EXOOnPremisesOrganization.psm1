@@ -74,13 +74,6 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
 
     [EXOOnPremisesOrganization] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOnPremisesOrganization]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
 
         try
@@ -134,12 +127,6 @@ class EXOOnPremisesOrganization : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online On Premises Organization with Identity {$($this.Identity)}"
 
         $currentOnPremisesOrganizationConfig = $this.Get().ToHashtable()

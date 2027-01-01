@@ -58,13 +58,6 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
     {
         ${$Identity} = $null
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsOnlineVoiceUser]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Online Voice User with Identity {$($this.Identity)}"
 
         try
@@ -127,12 +120,6 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Online Voice User with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies
@@ -172,11 +159,6 @@ class TeamsOnlineVoiceUser : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

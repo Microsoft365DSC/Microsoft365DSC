@@ -57,13 +57,6 @@ class IntuneDeviceManagementComplianceSettings : M365DSCIntuneResourceBase
 
     [IntuneDeviceManagementComplianceSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceManagementComplianceSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Device Management Compliance Settings'
 
         try
@@ -105,12 +98,6 @@ class IntuneDeviceManagementComplianceSettings : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Intune Device Management Compliance Settings'
 
         $null = $this.Connect('MicrosoftGraph')

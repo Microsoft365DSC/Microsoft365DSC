@@ -124,13 +124,6 @@ class PlacesWorkspace : M365DSCResourceBase
 
     [PlacesWorkspace] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlacesWorkspace]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
         try
@@ -205,12 +198,6 @@ class PlacesWorkspace : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Microsoft Places Workspace with EmailAddress {$($this.EmailAddress)}"
 
         Confirm-M365DSCDependencies

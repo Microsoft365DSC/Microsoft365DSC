@@ -134,13 +134,6 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsBundleMacOS] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsBundleMacOS]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Bundle for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -238,12 +231,6 @@ class IntuneMobileAppsBundleMacOS : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Bundle for macOS with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         $this.ValidateBoundParameters()

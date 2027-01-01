@@ -58,13 +58,6 @@ class TeamsApplicationInstance : M365DSCResourceBase
     [TeamsApplicationInstance] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsApplicationInstance]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
 
         try
@@ -125,12 +118,6 @@ class TeamsApplicationInstance : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Application Instance with UserPrincipalName {$($this.UserPrincipalName)}"
 
         Confirm-M365DSCDependencies

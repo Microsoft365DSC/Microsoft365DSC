@@ -71,13 +71,6 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
     [AADAuthenticationMethodPolicyQRCodeImage] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADAuthenticationMethodPolicyQRCodeImage]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         try
@@ -133,12 +126,6 @@ class AADAuthenticationMethodPolicyQRCodeImage : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Authentication Method Policy QR Code Image with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

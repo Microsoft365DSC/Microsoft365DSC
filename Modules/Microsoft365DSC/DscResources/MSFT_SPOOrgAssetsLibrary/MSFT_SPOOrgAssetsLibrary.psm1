@@ -62,13 +62,6 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
         $cdn = $null
         $orgAsset = $null
         $orgthumbnailUrl = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOOrgAssetsLibrary]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
 
         try
@@ -169,12 +162,6 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Org Assets Library with LibraryUrl {$($this.LibraryUrl)}"
 
         Confirm-M365DSCDependencies
@@ -261,11 +248,6 @@ class SPOOrgAssetsLibrary : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')

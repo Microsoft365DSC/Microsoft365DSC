@@ -277,13 +277,6 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCIntuneResourceB
 
     [IntuneDeviceConfigurationPolicyAndroidWorkProfile] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceConfigurationPolicyAndroidWorkProfile]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
         try
@@ -390,12 +383,6 @@ class IntuneDeviceConfigurationPolicyAndroidWorkProfile : M365DSCIntuneResourceB
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Configuration Policy for Android Work Profile with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

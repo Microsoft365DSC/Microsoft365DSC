@@ -52,13 +52,6 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
 
     [AADMultiTenantOrganizationIdentitySyncPolicyTemplate] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADMultiTenantOrganizationIdentitySyncPolicyTemplate]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Multi Tenant Organization Identity Sync Policy Template'
 
         try
@@ -97,12 +90,6 @@ class AADMultiTenantOrganizationIdentitySyncPolicyTemplate : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Multi Tenant Organization Identity Sync Policy Template'
 
         $null = $this.Connect('MicrosoftGraph')

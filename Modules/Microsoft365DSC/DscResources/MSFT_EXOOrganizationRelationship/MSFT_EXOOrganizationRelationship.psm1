@@ -130,13 +130,6 @@ class EXOOrganizationRelationship : M365DSCResourceBase
 
     [EXOOrganizationRelationship] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOrganizationRelationship]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Exchange Online Organization Relationship with Name {$($this.Name)}"
 
         try
@@ -235,12 +228,6 @@ class EXOOrganizationRelationship : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Exchange Online Organization Relationship with Name {$($this.Name)}"
 
         $currentOrgRelationshipConfig = $this.Get().ToHashtable()

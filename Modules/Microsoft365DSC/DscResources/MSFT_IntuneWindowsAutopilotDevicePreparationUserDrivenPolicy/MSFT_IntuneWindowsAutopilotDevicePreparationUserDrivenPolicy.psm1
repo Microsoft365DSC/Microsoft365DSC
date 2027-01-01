@@ -119,13 +119,6 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
 
     [IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -261,12 +254,6 @@ class IntuneWindowsAutopilotDevicePreparationUserDrivenPolicy : M365DSCIntuneRes
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Windows Autopilot Device Preparation User Driven Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

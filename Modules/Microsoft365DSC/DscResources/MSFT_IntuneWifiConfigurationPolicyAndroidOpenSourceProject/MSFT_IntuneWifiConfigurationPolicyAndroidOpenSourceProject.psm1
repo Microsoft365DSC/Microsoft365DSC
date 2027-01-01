@@ -119,13 +119,6 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCIntuneResou
 
     [IntuneWifiConfigurationPolicyAndroidOpenSourceProject] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneWifiConfigurationPolicyAndroidOpenSourceProject]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -207,12 +200,6 @@ class IntuneWifiConfigurationPolicyAndroidOpenSourceProject : M365DSCIntuneResou
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Wifi Configuration Policy for Android Open Source Project with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

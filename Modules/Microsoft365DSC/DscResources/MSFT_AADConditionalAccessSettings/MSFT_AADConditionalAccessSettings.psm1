@@ -50,13 +50,6 @@ class AADConditionalAccessSettings : M365DSCResourceBase
 
     [AADConditionalAccessSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADConditionalAccessSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Conditional Access Settings'
 
         try
@@ -95,12 +88,6 @@ class AADConditionalAccessSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Conditional Access Settings'
 
         Confirm-M365DSCDependencies

@@ -89,13 +89,6 @@ class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
     {
         $complexMobileAppIdentifier = $null
         $complexAppsArray = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneAppConfigurationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune App Configuration Policy with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -209,12 +202,6 @@ class IntuneAppConfigurationPolicy : M365DSCIntuneResourceBase
     [void] Set()
     {
         $mobileAppIdentifierHashtable = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune App Configuration Policy with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

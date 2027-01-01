@@ -120,13 +120,6 @@ class SCLabelPolicy : M365DSCResourceBase
     [SCLabelPolicy] Get()
     {
         $advancedSettingsValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCLabelPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Label Policy with Name {$($this.Name)}"
 
         try
@@ -233,12 +226,6 @@ class SCLabelPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Label Policy with Name {$($this.Name)}"
 
         if ($this.GetBoundParameters().ContainsKey('Labels') -and `

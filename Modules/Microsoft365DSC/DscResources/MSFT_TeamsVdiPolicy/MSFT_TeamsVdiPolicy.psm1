@@ -63,13 +63,6 @@ class TeamsVdiPolicy : M365DSCResourceBase
     [TeamsVdiPolicy] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsVdiPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams VDI Policy with Identity {$($this.Identity)}"
 
         try
@@ -118,12 +111,6 @@ class TeamsVdiPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams VDI Policy with Identity {$($this.Identity)}"
 
         Confirm-M365DSCDependencies

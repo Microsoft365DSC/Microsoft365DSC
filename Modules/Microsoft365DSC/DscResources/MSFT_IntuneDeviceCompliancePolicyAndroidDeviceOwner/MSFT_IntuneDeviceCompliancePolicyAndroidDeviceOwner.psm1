@@ -175,13 +175,6 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 
     [IntuneDeviceCompliancePolicyAndroidDeviceOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceCompliancePolicyAndroidDeviceOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
         try
@@ -272,12 +265,6 @@ class IntuneDeviceCompliancePolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for Android Device Owner with DisplayName {$($this.DisplayName)}"
 
         Write-Verbose -Message "Intune Android Device Owner Device Compliance Policy {$($this.DisplayName)}"

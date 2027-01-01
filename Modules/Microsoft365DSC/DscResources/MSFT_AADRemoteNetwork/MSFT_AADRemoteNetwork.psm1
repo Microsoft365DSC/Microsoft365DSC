@@ -69,13 +69,6 @@ class AADRemoteNetwork : M365DSCResourceBase
     [AADRemoteNetwork] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRemoteNetwork]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Remote Network with Id {$($this.Id)} and Name {$($this.Name)}"
 
         try
@@ -153,12 +146,6 @@ class AADRemoteNetwork : M365DSCResourceBase
     [void] Set()
     {
         $deviceLinksItem = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Remote Network with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

@@ -69,13 +69,6 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCIntuneResourceBase
 
     [IntuneMobileAppsManagedGooglePlayApp] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMobileAppsManagedGooglePlayApp]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Mobile Apps Managed Google Play App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -155,12 +148,6 @@ class IntuneMobileAppsManagedGooglePlayApp : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Mobile Apps Managed Google Play App with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

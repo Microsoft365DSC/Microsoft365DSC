@@ -47,13 +47,6 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCIntuneResourceBase
 
     [IntuneDeviceEnrollmentScopeConfigurationMdm] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceEnrollmentScopeConfigurationMdm]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Intune Device Enrollment Scope Configuration MDM'
 
         try
@@ -117,12 +110,6 @@ class IntuneDeviceEnrollmentScopeConfigurationMdm : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Intune Device Enrollment Scope Configuration MDM'
 
         if ($this.AppliesTo -eq 'Selected' -and $this.IncludedGroups.Count -eq 0)

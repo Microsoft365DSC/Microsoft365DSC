@@ -62,13 +62,6 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
     {
         ${$Identity} = $null
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsEmergencyCallRoutingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
 
         try
@@ -131,12 +124,6 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Emergency Call Routing Policy with Identity {$($this.Identity)}"
 
         # Check that at least one optional parameter is specified
@@ -211,11 +198,6 @@ class TeamsEmergencyCallRoutingPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

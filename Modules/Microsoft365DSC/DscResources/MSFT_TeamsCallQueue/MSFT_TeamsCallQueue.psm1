@@ -428,13 +428,6 @@ class TeamsCallQueue : M365DSCResourceBase
     [TeamsCallQueue] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsCallQueue]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Teams Call Queue with Name {$($this.Name)}"
 
         try
@@ -585,12 +578,6 @@ class TeamsCallQueue : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Teams Call Queue with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies
@@ -656,11 +643,6 @@ class TeamsCallQueue : M365DSCResourceBase
     [string] Export()
     {
         $currentBatch = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftTeams')
 
         Confirm-M365DSCDependencies

@@ -80,13 +80,6 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
     {
         $PersonInsights = $null
         $PersonInsightsDisabledForGroupValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365SearchAndIntelligenceConfigurations]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         try
@@ -198,12 +191,6 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft 365 Search and Intelligence Configurations'
 
         Confirm-M365DSCDependencies
@@ -277,11 +264,6 @@ class O365SearchAndIntelligenceConfigurations : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('ExchangeOnline')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

@@ -70,13 +70,6 @@ class SCCaseHoldPolicy : M365DSCResourceBase
 
     [SCCaseHoldPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SCCaseHoldPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
 
         try
@@ -136,12 +129,6 @@ class SCCaseHoldPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Purview Case Hold Policy with Name {$($this.Name)} and Case {$($this.Case)}"
 
         Confirm-M365DSCDependencies
@@ -224,11 +211,6 @@ class SCCaseHoldPolicy : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('SecurityComplianceCenter')
 
         Confirm-M365DSCDependencies

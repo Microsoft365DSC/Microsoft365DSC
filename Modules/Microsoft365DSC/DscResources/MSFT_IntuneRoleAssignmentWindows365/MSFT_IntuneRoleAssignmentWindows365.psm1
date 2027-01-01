@@ -77,13 +77,6 @@ class IntuneRoleAssignmentWindows365 : M365DSCIntuneResourceBase
     [IntuneRoleAssignmentWindows365] Get()
     {
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneRoleAssignmentWindows365]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Role Assignment for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -214,12 +207,6 @@ class IntuneRoleAssignmentWindows365 : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Role Assignment for Windows 365 with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

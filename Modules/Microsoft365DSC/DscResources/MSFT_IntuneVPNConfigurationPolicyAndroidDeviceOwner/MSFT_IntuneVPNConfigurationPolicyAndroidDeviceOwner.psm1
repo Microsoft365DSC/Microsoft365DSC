@@ -139,13 +139,6 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 
     [IntuneVPNConfigurationPolicyAndroidDeviceOwner] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneVPNConfigurationPolicyAndroidDeviceOwner]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune VPN Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         try
@@ -232,12 +225,6 @@ class IntuneVPNConfigurationPolicyAndroidDeviceOwner : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune VPN Configuration Policy for Android Device Owner with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

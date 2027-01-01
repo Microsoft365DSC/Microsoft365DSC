@@ -59,13 +59,6 @@ class SPOTheme : M365DSCResourceBase
     [SPOTheme] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOTheme]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online Theme with Name {$($this.Name)}"
 
         try
@@ -124,12 +117,6 @@ class SPOTheme : M365DSCResourceBase
     [void] Set()
     {
         $existingTheme = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online Theme with Name {$($this.Name)}"
 
         Confirm-M365DSCDependencies

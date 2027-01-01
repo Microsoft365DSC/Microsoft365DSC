@@ -59,13 +59,6 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
 
     [AADGroupsNamingPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADGroupsNamingPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Groups Naming Policy'
 
         try
@@ -123,12 +116,6 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
     [void] Set()
     {
         $Policy = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Groups Naming Policy'
 
         Confirm-M365DSCDependencies
@@ -189,11 +176,6 @@ class AADGroupsNamingPolicy : M365DSCResourceBase
     [string] Export()
     {
         $currentDSCBlock = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

@@ -57,13 +57,6 @@ class TeamsEducationConfiguration : M365DSCResourceBase
 
     [TeamsEducationConfiguration] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [TeamsEducationConfiguration]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Teams Education Configuration'
 
         try
@@ -96,12 +89,6 @@ class TeamsEducationConfiguration : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Teams Education Configuration'
 
         $null = $this.Connect('MicrosoftTeams')

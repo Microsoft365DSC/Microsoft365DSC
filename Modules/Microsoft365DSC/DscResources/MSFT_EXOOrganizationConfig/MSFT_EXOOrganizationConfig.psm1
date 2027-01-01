@@ -555,13 +555,6 @@ class EXOOrganizationConfig : M365DSCResourceBase
         $EndUserMailNotificationForDelayedDelicensingEnabledValue = $null
         $TenantAdminNotificationForDelayedDelicensingEnabledValue = $null
         $DelayedDelicensingEnabledStateValue = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [EXOOrganizationConfig]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Exchange Online Organization Config'
 
         try
@@ -798,12 +791,6 @@ class EXOOrganizationConfig : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')

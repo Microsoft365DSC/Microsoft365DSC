@@ -73,13 +73,6 @@ class O365Group : M365DSCResourceBase
 
     [O365Group] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [O365Group]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
 
         try
@@ -153,12 +146,6 @@ class O365Group : M365DSCResourceBase
         $ADGroup = $null
         $groupCreated = $false
         $newGroup = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         $this.WarnResourceDeprecated("'AADGroup' and 'EXOGroupSettings'", '')
 
         Write-Verbose -Message "Setting configuration of the Microsoft 365 Group with DisplayName {$($this.DisplayName)} and MailNickName {$($this.MailNickName)}"
@@ -482,11 +469,6 @@ class O365Group : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $this.WarnResourceDeprecated("'AADGroup' and 'EXOGroupSettings'", '')
 
         $ConnectionMode = $this.Connect('MicrosoftGraph')

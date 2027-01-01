@@ -92,13 +92,6 @@ class IntuneMicrosoftTunnelSite : M365DSCIntuneResourceBase
 
     [IntuneMicrosoftTunnelSite] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneMicrosoftTunnelSite]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Microsoft Tunnel Site with Id {$($this.Id)}"
 
         try
@@ -187,12 +180,6 @@ class IntuneMicrosoftTunnelSite : M365DSCIntuneResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Microsoft Tunnel Site with Id {$($this.Id)}"
 
         Confirm-M365DSCDependencies

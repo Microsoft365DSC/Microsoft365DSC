@@ -82,13 +82,6 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
     {
         $DisplayName = $null
         $resolvedPolicyId = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRoleManagementPolicyRule]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Role Management Policy Rule with Id {$($this.Id)} and RoleDisplayName {$($this.RoleDisplayName)}"
 
         try
@@ -266,12 +259,6 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Confirm-M365DSCDependencies
 
         $this.AddTelemetry('Set')
@@ -384,11 +371,6 @@ class AADRoleManagementPolicyRule : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

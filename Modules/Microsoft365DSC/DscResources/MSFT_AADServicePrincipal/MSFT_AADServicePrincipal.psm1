@@ -177,13 +177,6 @@ class AADServicePrincipal : M365DSCResourceBase
     {
         $permissionClassifications = $null
         $AADServicePrincipal = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADServicePrincipal]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Service Principal with AppId {$($this.AppId)}"
 
         try
@@ -518,12 +511,6 @@ class AADServicePrincipal : M365DSCResourceBase
     {
         $diffOwners = $null
         $IdentifierUris = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Service Principal with AppId {$($this.AppId)}"
         Confirm-M365DSCDependencies
 
@@ -900,11 +887,6 @@ class AADServicePrincipal : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

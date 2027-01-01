@@ -56,13 +56,6 @@ class AADB2CAuthenticationMethodsPolicy : M365DSCResourceBase
 
     [AADB2CAuthenticationMethodsPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADB2CAuthenticationMethodsPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID B2C Authentication Methods Policy'
 
         try
@@ -102,12 +95,6 @@ class AADB2CAuthenticationMethodsPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID B2C Authentication Methods Policy'
 
         $null = $this.Connect('MicrosoftGraph')

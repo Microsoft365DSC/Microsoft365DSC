@@ -9,18 +9,11 @@ This guide defines the shared logic patterns used throughout the project.
 
 ## Method Preamble
 
-Every `Get()`, `Set()`, `Test()` and `Export()` starts with the edition bridge, then connects and records telemetry:
+Every `Get()`, `Set()` and `Export()` connects and records telemetry first:
 
 ```powershell
 [AADExample] Get()
 {
-    if ($this.RequiresPowerShellCore())
-    {
-        $remote = [AADExample]::new()
-        $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-        return $remote
-    }
-
     $null = $this.Connect('MicrosoftGraph')
 
     #Ensure the proper dependencies are installed in the current environment.
@@ -33,7 +26,7 @@ Every `Get()`, `Set()`, `Test()` and `Export()` starts with the edition bridge, 
 }
 ```
 
-`Set()` returns nothing, so its bridge is `$null = $this.InvokeInPowerShellCore('Set'); return`. `Test()` returns `[bool] $this.InvokeInPowerShellCore('Test')` and `Export()` returns `[string] $this.InvokeInPowerShellCore('Export')`.
+The build adds the hand-off from Windows PowerShell to PowerShell 7 at the start of `Get()`, `Set()` and an own `Export()`. Do not write it in the source file. An own `Test()` calls `$this.InvokeInPowerShellCore('Test')` itself when it needs PowerShell 7.
 
 ## Authentication Requirements
 
@@ -123,29 +116,18 @@ For detailed patterns on working with complex types (embedded classes, nested ar
 
 ## Drift Detection Patterns
 
-`Test()` always uses the pre-defined comparison block:
+`M365DSCResourceBase` implements the comparison. DSC requires the method in the class itself:
 
 ```powershell
 [bool] Test()
 {
-    if ($this.RequiresPowerShellCore())
-    {
-        return [bool] $this.InvokeInPowerShellCore('Test')
-    }
-
-    #region Telemetry
-    $this.AddTelemetry('Test')
-    #endregion
-
-    $compareParameters = $this.GetCompareParameters()
-    $result = Test-M365DSCTargetResource -DesiredValues $this.GetBoundParameters() `
-        -ResourceName $this.GetResourceName() `
-        @compareParameters -CurrentValues $this.Get().ToHashtable()
-    return $result
+    return ([M365DSCResourceBase] $this).Test()
 }
 ```
 
-Customise the comparison by overriding `GetCompareParameters()`, which returns the extra arguments splatted above:
+Add code before the `return` only when `Test()` does more than the comparison, for example a check of the configured values.
+
+Customise the comparison by overriding `GetCompareParameters()`, which returns extra arguments for `Test-M365DSCTargetResource`:
 
 ```powershell
 [System.Collections.Hashtable] GetCompareParameters()

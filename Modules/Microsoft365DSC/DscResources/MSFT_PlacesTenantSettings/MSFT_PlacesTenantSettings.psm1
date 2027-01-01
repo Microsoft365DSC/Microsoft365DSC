@@ -62,13 +62,6 @@ class PlacesTenantSettings : M365DSCResourceBase
 
     [PlacesTenantSettings] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [PlacesTenantSettings]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Microsoft Places Tenant Settings'
 
         try
@@ -127,12 +120,6 @@ class PlacesTenantSettings : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Microsoft Places Tenant Settings'
 
         if (-not [System.String]::IsNullOrEmpty($this.ApplicationId))

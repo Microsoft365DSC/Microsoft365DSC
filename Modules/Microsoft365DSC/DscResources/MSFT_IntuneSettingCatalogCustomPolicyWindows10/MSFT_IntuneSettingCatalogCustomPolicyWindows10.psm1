@@ -87,13 +87,6 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneSettingCatalogRes
 
     [IntuneSettingCatalogCustomPolicyWindows10] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneSettingCatalogCustomPolicyWindows10]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
         return $this.GetPolicy()
@@ -101,12 +94,6 @@ class IntuneSettingCatalogCustomPolicyWindows10 : M365DSCIntuneSettingCatalogRes
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Setting Catalog Custom Policy for $($this.GetPlatform()) with Id {$($this.Id)} and Name {$($this.Name)}"
 
         #TODO: Remove during the next breaking change

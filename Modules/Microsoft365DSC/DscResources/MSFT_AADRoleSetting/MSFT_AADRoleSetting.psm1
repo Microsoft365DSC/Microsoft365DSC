@@ -221,13 +221,6 @@ class AADRoleSetting : M365DSCResourceBase
     [AADRoleSetting] Get()
     {
         $policyId = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADRoleSetting]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Role Setting with Id {$($this.Id)} and DisplayName {$($this.DisplayName)}"
 
         if (-not $this.ExportedInstance -or $this.ExportedInstance.DisplayName -ne $this.DisplayName)
@@ -444,12 +437,6 @@ class AADRoleSetting : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Role Setting with DisplayName {$($this.DisplayName)}"
 
         $null = $this.Connect('MicrosoftGraph')
@@ -684,11 +671,6 @@ class AADRoleSetting : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('MicrosoftGraph')
 
         Confirm-M365DSCDependencies

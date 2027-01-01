@@ -84,13 +84,6 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
         $executionConditionsResults = $null
         $taskResults = $null
         $nullResult = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADIdentityGovernanceLifecycleWorkflow]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
 
         try
@@ -156,12 +149,6 @@ class AADIdentityGovernanceLifecycleWorkflow : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Entra ID Identity Governance Lifecycle Workflow with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

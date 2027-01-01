@@ -110,13 +110,6 @@ class IntuneDeviceCompliancePolicyAndroidOpenSourceProject : M365DSCIntuneResour
 
     [IntuneDeviceCompliancePolicyAndroidOpenSourceProject] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [IntuneDeviceCompliancePolicyAndroidOpenSourceProject]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Intune Device Compliance Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         try
@@ -196,12 +189,6 @@ class IntuneDeviceCompliancePolicyAndroidOpenSourceProject : M365DSCIntuneResour
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Intune Device Compliance Policy for Android Open Source Project with DisplayName {$($this.DisplayName)}"
 
         Confirm-M365DSCDependencies

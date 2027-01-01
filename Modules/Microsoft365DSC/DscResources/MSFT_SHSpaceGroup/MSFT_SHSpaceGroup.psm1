@@ -56,13 +56,6 @@ class SHSpaceGroup : M365DSCResourceBase
 
     [SHSpaceGroup] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SHSpaceGroup]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
 
         try
@@ -133,12 +126,6 @@ class SHSpaceGroup : M365DSCResourceBase
     [void] Set()
     {
         $group = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the Services Hub Space Group with SpaceName {$($this.SpaceName)} and GroupName {$($this.GroupName)}"
 
         Confirm-M365DSCDependencies
@@ -217,11 +204,6 @@ class SHSpaceGroup : M365DSCResourceBase
 
     [string] Export()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         $ConnectionMode = $this.Connect('EngageHub')
 
         Confirm-M365DSCDependencies

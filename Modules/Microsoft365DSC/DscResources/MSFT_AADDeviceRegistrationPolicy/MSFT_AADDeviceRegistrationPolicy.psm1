@@ -97,13 +97,6 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
 
     [AADDeviceRegistrationPolicy] Get()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [AADDeviceRegistrationPolicy]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message 'Getting configuration of the Entra ID Device Registration Policy'
 
         try
@@ -200,12 +193,6 @@ class AADDeviceRegistrationPolicy : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message 'Setting configuration of the Entra ID Device Registration Policy'
 
         $null = $this.Connect('MicrosoftGraph')

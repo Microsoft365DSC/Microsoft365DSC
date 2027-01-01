@@ -67,13 +67,6 @@ class SPOApp : M365DSCResourceBase
     [SPOApp] Get()
     {
         $nullReturn = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            $remote = [SPOApp]::new()
-            $remote.FromHashtable($this.InvokeInPowerShellCore('Get'))
-            return $remote
-        }
-
         Write-Verbose -Message "Getting configuration of the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
 
         try
@@ -132,12 +125,6 @@ class SPOApp : M365DSCResourceBase
 
     [void] Set()
     {
-        if ($this.RequiresPowerShellCore())
-        {
-            $null = $this.InvokeInPowerShellCore('Set')
-            return
-        }
-
         Write-Verbose -Message "Setting configuration of the SharePoint Online App with Identity {$($this.Identity)} and Path {$($this.Path)}"
 
         Confirm-M365DSCDependencies
@@ -194,11 +181,6 @@ class SPOApp : M365DSCResourceBase
     [string] Export()
     {
         $dscContent = $null
-        if ($this.RequiresPowerShellCore())
-        {
-            return [string] $this.InvokeInPowerShellCore('Export')
-        }
-
         try
         {
             $ConnectionMode = $this.Connect('PnP')
