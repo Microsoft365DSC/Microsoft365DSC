@@ -1,0 +1,104 @@
+{
+  "resourceName": "AADOnPremisesDirectorySynchronization",
+  "generatedFrom": {
+    "workload": "MicrosoftGraph",
+    "apiVersion": "beta",
+    "entityType": "onPremisesDirectorySynchronization",
+    "odataSubtype": null,
+    "cmdletNoun": "MgBetaDirectoryOnPremiseSynchronization",
+    "cmdletVerb": "Update",
+    "includeNavigationProperties": false,
+    "createOnlyProperties": [],
+    "textPayloadProperties": [],
+    "generatorVersion": "2.0.0"
+  },
+  "excludedProperties": [
+    {
+      "name": "Configuration",
+      "reason": "Deferred",
+      "note": "The service accepts the values only in a tenant with an active synchronization."
+    },
+    {
+      "name": "Features.ConcurrentCredentialUpdateEnabled",
+      "reason": "Deferred",
+      "note": "Microsoft does not describe the effect of this feature."
+    },
+    {
+      "name": "Features.ConcurrentOrgIdProvisioningEnabled",
+      "reason": "Deferred",
+      "note": "Microsoft does not describe the effect of this feature."
+    },
+    {
+      "name": "Features.DeviceWritebackEnabled",
+      "reason": "NotConfigurable",
+      "note": "The service does not allow an update."
+    },
+    {
+      "name": "Features.DirectoryExtensionsEnabled",
+      "reason": "NotConfigurable",
+      "note": "The service does not allow an update."
+    },
+    {
+      "name": "Features.FopeConflictResolutionEnabled",
+      "reason": "NotConfigurable",
+      "note": "The service does not allow an update."
+    },
+    {
+      "name": "Features.PasswordWritebackEnabled",
+      "reason": "NotConfigurable",
+      "note": "The property is not in use and an update is not supported."
+    },
+    {
+      "name": "Features.UserWritebackEnabled",
+      "reason": "NotConfigurable",
+      "note": "The service does not allow an update."
+    },
+    {
+      "name": "Id",
+      "reason": "Accepted",
+      "note": "Set reads the id from the service. The resource keys on IsSingleInstance."
+    }
+  ],
+  "description": "This resource configures the Entra ID On-Premises Directory Synchronization.",
+  "roles": {
+    "read": [
+      "Global Administrator"
+    ],
+    "update": [
+      "Global Administrator"
+    ]
+  },
+  "permissions": {
+    "graph": {
+      "delegated": {
+        "read": [
+          {
+            "name": "OnPremDirectorySynchronization.Read.All"
+          }
+        ],
+        "update": [
+          {
+            "name": "OnPremDirectorySynchronization.ReadWrite.All"
+          }
+        ]
+      }
+    }
+  },
+  "requiredModules": [
+    "Microsoft.Graph.Beta.Identity.DirectoryManagement"
+  ],
+  "supportedEnvironments": [
+    "Global",
+    "USGov"
+  ],
+  "mode": "Configuration",
+  "commands": [
+    {
+      "module": "Microsoft.Graph.Beta.Identity.DirectoryManagement",
+      "cmdlets": [
+        "Get-MgBetaDirectoryOnPremiseSynchronization",
+        "Update-MgBetaDirectoryOnPremiseSynchronization"
+      ]
+    }
+  ]
+}

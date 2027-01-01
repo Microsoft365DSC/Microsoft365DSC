@@ -214,6 +214,7 @@
     'AADNetworkAccessSettingCrossTenantAccess',
     'AADNetworkAccessSettingCustomBlockPage',
     'AADNetworkAccessThreatIntelligencePolicy',
+    'AADOnPremisesDirectorySynchronization',
     'AADOnPremisesPublishingProfilesSettings',
     'AADOrganizationalBranding',
     'AADOrganizationCertificateBasedAuthConfiguration',
