@@ -394,6 +394,8 @@
     was exported incorrectly.
 * IntuneDeviceConfigurationSCEPCertificatePolicyAndroidDeviceOwner
   * Initial release.
+* IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource
+  * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork
   * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyIOS

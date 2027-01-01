@@ -1061,6 +1061,11 @@
         Update = 'RootCertificate'
         Export = 'RootCertificate'
     }
+    IntuneDeviceConfigurationSCEPCertificatePolicyAndroidOpenSource = @{
+        Get    = 'RootCertificate'
+        Update = 'RootCertificate'
+        Export = 'RootCertificate'
+    }
     IntuneDeviceConfigurationSCEPCertificatePolicyAndroidWork = @{
         Get    = 'RootCertificate'
         Update = 'RootCertificate'
