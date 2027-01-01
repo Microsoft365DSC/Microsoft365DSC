@@ -29,7 +29,14 @@ Configuration Example
             AuthenticationModeConfiguration = MSFT_MicrosoftGraphx509CertificateAuthenticationModeConfiguration{
                 X509CertificateAuthenticationDefaultMode    = 'x509CertificateSingleFactor'
                 X509CertificateDefaultRequiredAffinityLevel = 'low'
-                Rules                                       = @()
+                Rules                                       = @(
+                    MSFT_MicrosoftGraphX509CertificateRule{
+                        Identifier                           = 'CN=Contoso Smart Card CA#1.2.3.4'
+                        X509CertificateAuthenticationMode    = 'x509CertificateMultiFactor'
+                        X509CertificateRequiredAffinityLevel = 'low'
+                        X509CertificateRuleType              = 'issuerSubjectAndPolicyOID'
+                    }
+                )
             };
             CertificateAuthorityScopes      = @(
                 MSFT_MicrosoftGraphx509CertificateAuthorityScope{

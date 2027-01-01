@@ -615,7 +615,7 @@ class SPOSite : M365DSCResourceBase
                 }
             }
             $UpdateParams = @{
-                Url                                         = $this.Url
+                Identity                                    = $this.Url
                 AllowFileArchive                            = $this.AllowFileArchive
                 AllowWebPropertyBagUpdateWhenDenyAddAndCustomizePagesIsEnabled = $this.AllowWebPropertyBagUpdateWhenDenyAddAndCustomizePagesIsEnabled
                 DisableFlows                                = $DisableFlowsValue
@@ -628,8 +628,8 @@ class SPOSite : M365DSCResourceBase
                 RestrictContentOrgWideSearch                = $this.RestrictContentOrgWideSearch
                 RestrictedAccessControl                     = $this.RestrictedAccessControl
                 SharingCapability                           = $this.SharingCapability
-                StorageMaximumLevel                         = $this.StorageMaximumLevel
-                StorageWarningLevel                         = $this.StorageWarningLevel
+                StorageQuota                                = $this.StorageMaximumLevel
+                StorageQuotaWarningLevel                    = $this.StorageWarningLevel
                 # Cannot be set, throws an error about Object not being in a valid state;
                 #AllowSelfServiceUpgrade        = $AllowSelfServiceUpgrade
                 Owners                                      = $this.Owner
@@ -718,13 +718,6 @@ class SPOSite : M365DSCResourceBase
                     $UpdateParams.Add('AddRestrictedAccessControlGroups', $groupsToAdd)
                 }
             }
-
-            $UpdateParams.Add('StorageQuota', $this.StorageMaximumLevel)
-            $UpdateParams.Remove('StorageMaximumLevel') | Out-Null
-            $UpdateParams.Add('StorageQuotaWarningLevel', $this.StorageWarningLevel)
-            $UpdateParams.Remove('StorageWarningLevel') | Out-Null
-            $UpdateParams.Add('Identity', $this.Url)
-            $UpdateParams.Remove('Url') | Out-Null
 
             Set-PnPTenantSite @UpdateParams -Force -ErrorAction Stop
 

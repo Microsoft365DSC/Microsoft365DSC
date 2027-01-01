@@ -448,11 +448,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             It 'Should not send the limited access settings for another policy' {
                 $fullAccessParams = @{} + $testParams
                 $fullAccessParams.ConditionalAccessPolicy = 'AllowFullAccess'
+                $fullAccessParams.Remove('StorageMaximumLevel')
+                $fullAccessParams.Remove('StorageWarningLevel')
                 (New-M365DSCResourceInstance -ResourceName 'SPOSite' -Property $fullAccessParams).Set()
                 Should -Invoke -CommandName Set-PnPTenantSite -Exactly 1 -ParameterFilter {
                     $ConditionalAccessPolicy -eq 'AllowFullAccess' -and
                     -not $PSBoundParameters.ContainsKey('AllowEditing') -and
-                    -not $PSBoundParameters.ContainsKey('LimitedAccessFileType')
+                    -not $PSBoundParameters.ContainsKey('LimitedAccessFileType') -and
+                    -not $PesterBoundParameters.ContainsKey('StorageQuota') -and
+                    -not $PesterBoundParameters.ContainsKey('StorageQuotaWarningLevel')
                 }
             }
 

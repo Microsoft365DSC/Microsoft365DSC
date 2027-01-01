@@ -70,7 +70,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             @{
-                                x509CertificateRuleType = "issuerSubject"
+                                x509CertificateRuleType = "issuerSubjectAndPolicyOID"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
                                 x509CertificateRequiredAffinityLevel = "high"
@@ -114,7 +114,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
-                                x509CertificateRuleType = "issuerSubject"
+                                x509CertificateRuleType = "issuerSubjectAndPolicyOID"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
                                 x509CertificateRequiredAffinityLevel = "high"
@@ -185,7 +185,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
-                                x509CertificateRuleType = "issuerSubject"
+                                x509CertificateRuleType = "issuerSubjectAndPolicyOID"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
                                 x509CertificateRequiredAffinityLevel = "high"
@@ -254,7 +254,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
-                                x509CertificateRuleType = "issuerSubject"
+                                x509CertificateRuleType = "issuerSubjectAndPolicyOID"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
                                 x509CertificateRequiredAffinityLevel = "high"
@@ -316,7 +316,7 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                         x509CertificateDefaultRequiredAffinityLevel = "low"
                         rules = @(
                             ([MSFT_MicrosoftGraphX509CertificateRule] @{
-                                x509CertificateRuleType = "issuerSubject"
+                                x509CertificateRuleType = "issuerSubjectAndPolicyOID"
                                 identifier = "FakeStringValue"
                                 x509CertificateAuthenticationMode = "x509CertificateSingleFactor"
                                 x509CertificateRequiredAffinityLevel = "high"

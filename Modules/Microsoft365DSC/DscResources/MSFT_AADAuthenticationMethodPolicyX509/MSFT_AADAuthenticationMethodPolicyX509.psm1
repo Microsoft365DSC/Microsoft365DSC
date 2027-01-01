@@ -389,7 +389,7 @@ class MSFT_MicrosoftGraphIncludeTarget
 class MSFT_MicrosoftGraphX509CertificateRule
 {
     [DscProperty(Key)]
-    [System.ComponentModel.Description('The identifier of the X.509 certificate. Required.')]
+    [System.ComponentModel.Description('The identifier of the X.509 certificate. Required. The format for issuerSubjectAndPolicyOID is <issuer subject>#<policy OID>.')]
     [System.String] $Identifier
 
     [DscProperty(Mandatory)]
@@ -403,7 +403,7 @@ class MSFT_MicrosoftGraphX509CertificateRule
     [System.String] $X509CertificateRequiredAffinityLevel
 
     [DscProperty()]
-    [System.ComponentModel.Description('The type of the X.509 certificate mode configuration rule. The possible values are: issuerSubject, policyOID, unknownFutureValue. Required.')]
-    [ValidateSet('issuerSubject', 'policyOID', 'unknownFutureValue')]
+    [System.ComponentModel.Description('The type of the X.509 certificate mode configuration rule. The possible values are: issuerSubject, policyOID, unknownFutureValue, issuerSubjectAndPolicyOID. Required.')]
+    [ValidateSet('issuerSubject', 'policyOID', 'unknownFutureValue', 'issuerSubjectAndPolicyOID')]
     [System.String] $X509CertificateRuleType
 }

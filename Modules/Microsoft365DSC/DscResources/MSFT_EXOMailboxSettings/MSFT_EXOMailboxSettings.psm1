@@ -287,6 +287,22 @@ class EXOMailboxSettings : M365DSCResourceBase
     [System.String] $SimpleDisplayName
 
     [DscProperty()]
+    [System.ComponentModel.Description('The ArchiveName parameter specifies the name of the archive mailbox. This is the name displayed to users in Outlook on the web (formerly known as Outlook Web App). In Exchange Online, the default value is In-Place Archive -<Display Name>. In Outlook in Exchange Online, the value of this parameter is ignored. The name of the archive mailbox that''s shown in the folder list is Online Archive - <PrimarySMTPAddress>.')]
+    [System.String] $ArchiveName
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The BypassModerationFromSendersOrMembers parameter specifies who is allowed to send messages to this moderated recipient without approval from a moderator. Valid values for this parameter are individual senders and groups in your organization. Specifying a group means all members of the group are allowed to send messages to this recipient without approval from a moderator. This parameter is meaningful only when moderation is enabled for the recipient.')]
+    [System.String[]] $BypassModerationFromSendersOrMembers
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The StartDateForRetentionHold parameter specifies the start date for the retention hold that''s placed on the mailbox. To use this parameter, you need to set the RetentionHoldEnabled parameter to value $true.')]
+    [System.String] $StartDateForRetentionHold
+
+    [DscProperty()]
+    [System.ComponentModel.Description('The EndDateForRetentionHold parameter specifies the end date for retention hold for messaging records management (MRM). To use this parameter, you need to set the RetentionHoldEnabled parameter to the value $true. Using this parameter does not change the RetentionHoldEnabled value to $false after the specified date. The RetentionHoldEnabled is still $true on the mailbox after the specified date, but MRM starts processing mailbox items as normal.')]
+    [System.String] $EndDateForRetentionHold
+
+    [DscProperty()]
     [System.ComponentModel.Description('Present ensures the Mailbox Settings are applied')]
     [ValidateSet('Present')]
     [System.String] $Ensure
@@ -334,7 +350,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                           'CustomAttribute12', 'CustomAttribute13', 'CustomAttribute14', 'CustomAttribute15', 'ElcProcessingDisabled', 'ExtensionCustomAttribute1', 'ExtensionCustomAttribute2',
                           'ExtensionCustomAttribute3', 'ExtensionCustomAttribute4', 'ExtensionCustomAttribute5', 'MailTipTranslations', 'MessageTrackingReadStatusEnabled', 'ModeratedBy', 'ModerationEnabled',
                           'RulesQuota', 'SendModerationNotifications', 'SimpleDisplayName', 'AuditAdmin', 'AuditDelegate', 'AuditOwner', 'IssueWarningQuota', 'ProhibitSendQuota',
-                          'ProhibitSendReceiveQuota', 'RejectMessagesFromSendersOrMembers', 'LitigationHoldDuration')
+                          'ProhibitSendReceiveQuota', 'RejectMessagesFromSendersOrMembers', 'LitigationHoldDuration', 'BypassModerationFromSendersOrMembers')
         $this.ResourceCache['RecipientAddresses'] = @{}
     }
 
@@ -443,6 +459,10 @@ class EXOMailboxSettings : M365DSCResourceBase
                 RulesQuota                                = $mailboxInfo.RulesQuota
                 SendModerationNotifications               = $mailboxInfo.SendModerationNotifications
                 SimpleDisplayName                         = $mailboxInfo.SimpleDisplayName
+                ArchiveName                               = [System.String]$mailboxInfo.ArchiveName
+                BypassModerationFromSendersOrMembers      = Get-M365DSCRecipientAddress -Identity $mailboxInfo.BypassModerationFromSendersOrMembers -Cache $this.ResourceCache['RecipientAddresses']
+                StartDateForRetentionHold                 = [M365DSCResourceBase]::FormatDateTime($mailboxInfo.StartDateForRetentionHold)
+                EndDateForRetentionHold                   = [M365DSCResourceBase]::FormatDateTime($mailboxInfo.EndDateForRetentionHold)
                 Ensure                                    = 'Present'
             }
 
@@ -549,6 +569,14 @@ class EXOMailboxSettings : M365DSCResourceBase
             $updateParams.Add('RejectMessagesFrom', $null)
             $updateParams.Add('RejectMessagesFromDLMembers', $null)
         }
+        if ($boundParameters.ContainsKey('BypassModerationFromSendersOrMembers') -and $this.BypassModerationFromSendersOrMembers.Count -eq 0)
+        {
+            # Exchange Online also ignores an empty list in BypassModerationFromSendersOrMembers
+            $currentSenders = (Get-Mailbox -Identity $this.DisplayName -ErrorAction Stop).BypassModerationFromSendersOrMembers
+            $updateParams.BypassModerationFromSendersOrMembers = @{
+                Remove = @($currentSenders)
+            }
+        }
         if ($boundParameters.ContainsKey('LitigationHoldEnabled'))
         {
             # Exchange Online replaces the date and the owner of the hold with each update of LitigationHoldEnabled
@@ -559,7 +587,7 @@ class EXOMailboxSettings : M365DSCResourceBase
                 $updateParams.Add('LitigationHoldEnabled', $this.LitigationHoldEnabled)
             }
         }
-        foreach ($param in @('ForwardingAddress', 'ForwardingSmtpAddress'))
+        foreach ($param in @('ArchiveName', 'EndDateForRetentionHold', 'ForwardingAddress', 'ForwardingSmtpAddress', 'StartDateForRetentionHold'))
         {
             if ($boundParameters.ContainsKey($param))
             {
@@ -689,6 +717,7 @@ class EXOMailboxSettings : M365DSCResourceBase
         return @{
             CompareRules = @(
                 @{ Type = 'Normalize'; Paths = @('IssueWarningQuota', 'MaxReceiveSize', 'MaxSendSize', 'ProhibitSendQuota', 'ProhibitSendReceiveQuota', 'RulesQuota'); Using = 'FormatSize' }
+                @{ Type = 'Normalize'; Paths = @('EndDateForRetentionHold', 'StartDateForRetentionHold'); Using = 'FormatDateTime' }
             )
         }
     }
