@@ -26,46 +26,51 @@ Configuration Example
     {
         SCSensitivityLabel 'SCSensitivityLabel-Example'
         {
-            Name                                           = "Finance Confidential"
-            Comment                                        = "Applied to internal business documents"
-            ToolTip                                        = "Use for information that must stay inside the company"
-            DisplayName                                    = "Finance Confidential"
-            Priority                                       = 0
-            ContentType                                    = @("File", "Email", "Site", "UnifiedGroup")
-            ApplyContentMarkingFooterAlignment             = "Center"
-            ApplyContentMarkingFooterEnabled               = $true
-            ApplyContentMarkingFooterFontColor             = "#FF0000"
-            ApplyContentMarkingFooterFontName              = "Calibri"
-            ApplyContentMarkingFooterFontSize              = 10
-            ApplyContentMarkingFooterMargin                = 5
-            ApplyContentMarkingFooterText                  = "Contoso Confidential"
-            ApplyContentMarkingHeaderAlignment             = "Center"
-            ApplyContentMarkingHeaderEnabled               = $true
-            ApplyContentMarkingHeaderFontColor             = "#FF0000"
-            ApplyContentMarkingHeaderFontName              = "Calibri"
-            ApplyContentMarkingHeaderFontSize              = 10
-            ApplyContentMarkingHeaderMargin                = 5
-            ApplyContentMarkingHeaderText                  = "Confidential - Do Not Distribute"
-            ApplyWaterMarkingEnabled                       = $true
-            ApplyWaterMarkingFontColor                     = "#FF0000"
-            ApplyWaterMarkingFontName                      = "Calibri"
-            ApplyWaterMarkingFontSize                      = 10
-            ApplyWaterMarkingLayout                        = "Diagonal"
-            ApplyWaterMarkingText                          = "Confidential"
-            EncryptionEnabled                              = $true
-            EncryptionProtectionType                       = "Template"
-            EncryptionRightsDefinitions                    = "contoso.com:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,PRINT,EXTRACT,REPLY,REPLYALL,FORWARD"
-            EncryptionOfflineAccessDays                    = 30
-            EncryptionContentExpiredOnDateInDaysOrNever    = "Never"
-            SiteAndGroupProtectionAllowAccessToGuestUsers  = $true
-            SiteAndGroupProtectionAllowEmailFromGuestUsers = $true
-            SiteAndGroupProtectionAllowFullAccess          = $true
-            SiteAndGroupProtectionAllowLimitedAccess       = $false
-            SiteAndGroupProtectionBlockAccess              = $false
-            SiteAndGroupProtectionEnabled                  = $true
-            SiteAndGroupProtectionPrivacy                  = "Private"
-            SiteAndGroupExternalSharingControlType         = "ExternalUserSharingOnly"
-            LocaleSettings                                 = @(
+            Name                                              = "Finance Confidential"
+            Comment                                           = "Applied to internal business documents"
+            ToolTip                                           = "Use for information that must stay inside the company"
+            DisplayName                                       = "Finance Confidential"
+            Priority                                          = 0
+            ContentType                                       = @("File", "Email", "Site", "UnifiedGroup")
+            ApplyContentMarkingFooterAlignment                = "Center"
+            ApplyContentMarkingFooterEnabled                  = $true
+            ApplyContentMarkingFooterFontColor                = "#FF0000"
+            ApplyContentMarkingFooterFontName                 = "Calibri"
+            ApplyContentMarkingFooterFontSize                 = 10
+            ApplyContentMarkingFooterMargin                   = 5
+            ApplyContentMarkingFooterText                     = "Contoso Confidential"
+            ApplyContentMarkingHeaderAlignment                = "Center"
+            ApplyContentMarkingHeaderEnabled                  = $true
+            ApplyContentMarkingHeaderFontColor                = "#FF0000"
+            ApplyContentMarkingHeaderFontName                 = "Calibri"
+            ApplyContentMarkingHeaderFontSize                 = 10
+            ApplyContentMarkingHeaderMargin                   = 5
+            ApplyContentMarkingHeaderText                     = "Confidential - Do Not Distribute"
+            ApplyWaterMarkingEnabled                          = $true
+            ApplyWaterMarkingFontColor                        = "#FF0000"
+            ApplyWaterMarkingFontName                         = "Calibri"
+            ApplyWaterMarkingFontSize                         = 10
+            ApplyWaterMarkingLayout                           = "Diagonal"
+            ApplyWaterMarkingText                             = "Confidential"
+            EncryptionEnabled                                 = $true
+            EncryptionProtectionType                          = "Template"
+            EncryptionRightsDefinitions                       = "contoso.com:VIEW,VIEWRIGHTSDATA,DOCEDIT,EDIT,PRINT,EXTRACT,REPLY,REPLYALL,FORWARD"
+            EncryptionOfflineAccessDays                       = 30
+            EncryptionContentExpiredOnDateInDaysOrNever       = "Never"
+            SiteAndGroupProtectionAllowAccessToGuestUsers     = $true
+            SiteAndGroupProtectionAllowEmailFromGuestUsers    = $true
+            SiteAndGroupProtectionAllowFullAccess             = $true
+            SiteAndGroupProtectionAllowLimitedAccess          = $false
+            SiteAndGroupProtectionBlockAccess                 = $false
+            SiteAndGroupProtectionEnabled                     = $true
+            SiteAndGroupProtectionPrivacy                     = "Private"
+            SiteAndGroupExternalSharingControlType            = "ExternalUserSharingOnly"
+            TeamsChannelProtectionEnabled                     = $true
+            TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch = $false
+            TeamsChannelSharedWithExternalTenants             = $false
+            TeamsChannelSharedWithPrivateTeamsOnly            = $false
+            TeamsChannelSharedWithSameLabelOnly               = $true
+            LocaleSettings                                    = @(
                 MSFT_SCLabelLocaleSettings{
                     LocaleKey     = "DisplayName"
                     LabelSettings = @(
@@ -93,7 +98,7 @@ Configuration Example
                     )
                 }
             )
-            AdvancedSettings                               = @(
+            AdvancedSettings                                  = @(
                 MSFT_SCLabelSetting{
                     Key   = "color"
                     Value = "#40e0d0"
@@ -103,7 +108,7 @@ Configuration Example
                     Value = "SpecificPeople"
                 }
             )
-            AutoLabelingSettings                           = MSFT_SCSLAutoLabelingSettings{
+            AutoLabelingSettings                              = MSFT_SCSLAutoLabelingSettings{
                 Operator      = "And"
                 AutoApplyType = "Recommend"
                 PolicyTip     = "This document contains financial data and will be labelled Confidential."
@@ -144,10 +149,10 @@ Configuration Example
                     }
                 )
             }
-            Ensure                                         = "Present"
-            ApplicationId                                  = $ApplicationId
-            TenantId                                       = $TenantId
-            CertificateThumbprint                          = $CertificateThumbprint
+            Ensure                                            = "Present"
+            ApplicationId                                     = $ApplicationId
+            TenantId                                          = $TenantId
+            CertificateThumbprint                             = $CertificateThumbprint
         }
     }
 }

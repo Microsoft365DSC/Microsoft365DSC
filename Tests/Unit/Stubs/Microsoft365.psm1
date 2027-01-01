@@ -105165,6 +105165,34 @@ function New-Label
     param(
         [Parameter()]
         [System.Object]
+        $ApplyDynamicWatermarkingEnabled,
+
+        [Parameter()]
+        [System.String]
+        $DynamicWatermarkDisplay,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelProtectionEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithExternalTenants,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithPrivateTeamsOnly,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithSameLabelOnly,
+
+        [Parameter()]
+        [System.Object]
         $EncryptionEncryptOnly,
 
         [Parameter()]
@@ -108202,6 +108230,34 @@ function Set-Label
 {
     [CmdletBinding()]
     param(
+        [Parameter()]
+        [System.Object]
+        $ApplyDynamicWatermarkingEnabled,
+
+        [Parameter()]
+        [System.String]
+        $DynamicWatermarkDisplay,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelProtectionEnabled,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithExternalTenants,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithPrivateTeamsOnly,
+
+        [Parameter()]
+        [System.Object]
+        $TeamsChannelSharedWithSameLabelOnly,
+
         [Parameter()]
         [System.Object]
         $EncryptionEncryptOnly,

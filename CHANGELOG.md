@@ -770,8 +770,18 @@
   * Fixed an issue where the filters could not be read.
 * SCSensitivityLabel
   * Added properties `ApplyContentMarkingFooterFontName`,
-    `ApplyContentMarkingHeaderFontName` and `ApplyWaterMarkingFontName`.
+    `ApplyContentMarkingHeaderFontName`, `ApplyDynamicWatermarkingEnabled`,
+    `ApplyWaterMarkingFontName`, `DynamicWatermarkDisplay`,
+    `EncryptionDoubleKeyEncryptionUrl`,
+    `TeamsAllowPrivateTeamsToBeDiscoverableUsingSearch`,
+    `TeamsChannelProtectionEnabled`, `TeamsChannelSharedWithExternalTenants`,
+    `TeamsChannelSharedWithPrivateTeamsOnly` and
+    `TeamsChannelSharedWithSameLabelOnly`.
   * Changed the LCM runs to reuse the list of labels for up to one minute.
+  * Fixed an issue where `EncryptionRightsUrl` returned the Double Key Encryption
+    address.
+  * Fixed an issue where an update removed the address in `EncryptionRightsUrl` from the
+    label. The update stops with an error now.
 * SentinelAlertRule
   * Fixed an issue where `alertSeverityColumnName` and `alertTacticsColumnName` were not
     applied and not returned.
