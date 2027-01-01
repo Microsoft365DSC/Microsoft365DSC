@@ -26,7 +26,7 @@ Configuration Example
     {
         IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10 'IntuneWindowsUpdateForBusinessFeatureUpdateProfileWindows10-Example'
         {
-            DisplayName                                       = "Feature Updates - Windows 10 22H2";
+            DisplayName                                       = "Feature Updates - Windows 11 26H2";
             Assignments                                       = @(
                 MSFT_DeviceManagementConfigurationPolicyAssignments{
                     dataType                                   = "#microsoft.graph.allDevicesAssignmentTarget"
@@ -37,15 +37,15 @@ Configuration Example
                     groupDisplayName = "Intune Excluded Devices"
                 }
             );
-            Description                                       = "Holds managed devices on Windows 10 version 22H2";
-            FeatureUpdateVersion                              = "Windows 10, version 22H2";
+            Description                                       = "Holds managed devices on Windows 11 version 26H2";
+            FeatureUpdateVersion                              = "Windows 11, version 26H2";
             InstallFeatureUpdatesOptional                     = $false;
             InstallLatestWindows10OnWindows11IneligibleDevice = $false;
             RoleScopeTagIds                                   = @("0");
             RolloutSettings                                   = MSFT_MicrosoftGraphwindowsUpdateRolloutSettings{
-                OfferEndDateTimeInUTC   = "2026-05-29T09:00:00.0000000Z"
+                OfferEndDateTimeInUTC   = "2029-05-31T09:00:00.0000000Z"
                 OfferIntervalInDays     = 7
-                OfferStartDateTimeInUTC = "2026-03-02T09:00:00.0000000Z"
+                OfferStartDateTimeInUTC = "2029-03-05T09:00:00.0000000Z"
             };
             Ensure                                            = "Present";
             ApplicationId                                     = $ApplicationId;

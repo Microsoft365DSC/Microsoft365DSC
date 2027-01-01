@@ -34,10 +34,10 @@ Configuration Example
             Justification         = "Making the principal eligible for the Teams Communications Administrator role";
             ScheduleInfo          = MSFT_AADRoleEligibilityScheduleRequestSchedule{
                 expiration = MSFT_AADRoleEligibilityScheduleRequestScheduleExpiration{
-                    duration = "P180D" # Updated Property
-                    type     = "afterDuration"
+                    endDateTime = "2030-12-31T00:00:00Z" # Updated Property
+                    type        = "afterDateTime"
                 }
-                startDateTime = "2026-01-01T00:00:00.0000000Z"
+                startDateTime = "2026-01-01T00:00:00Z"
             };
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId

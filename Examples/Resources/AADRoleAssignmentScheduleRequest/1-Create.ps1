@@ -34,10 +34,10 @@ Configuration Example
             Justification         = "Assigning the Teams Communications Administrator role";
             ScheduleInfo          = MSFT_AADRoleAssignmentScheduleRequestSchedule{
                 expiration = MSFT_AADRoleAssignmentScheduleRequestScheduleExpiration{
-                    duration = "P180D"
-                    type     = "afterDuration"
+                    endDateTime = "2030-06-30T00:00:00Z"
+                    type        = "afterDateTime"
                 }
-                startDateTime = "2026-01-01T00:00:00.0000000Z"
+                startDateTime = "2026-01-01T00:00:00Z"
             };
             ApplicationId         = $ApplicationId
             TenantId              = $TenantId
