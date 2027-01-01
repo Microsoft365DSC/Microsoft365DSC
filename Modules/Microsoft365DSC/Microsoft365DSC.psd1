@@ -519,6 +519,7 @@
     'IntuneSecurityBaselineWindows365ForAgents',
     'IntuneSettingCatalogASRRulesPolicyWindows10',
     'IntuneSettingCatalogCustomPolicyAndroidEnterprise',
+    'IntuneSettingCatalogCustomPolicyAndroidOpenSourceProject',
     'IntuneSettingCatalogCustomPolicyiOS',
     'IntuneSettingCatalogCustomPolicyLinux',
     'IntuneSettingCatalogCustomPolicyMacOS',
