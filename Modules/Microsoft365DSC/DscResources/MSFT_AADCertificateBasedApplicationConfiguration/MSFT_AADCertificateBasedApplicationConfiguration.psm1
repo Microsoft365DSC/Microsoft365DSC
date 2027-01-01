@@ -240,32 +240,35 @@ class AADCertificateBasedApplicationConfiguration : M365DSCResourceBase
                 # Note: For simplicity, we'll check if the count differs or if any certificate data changed
                 $updateCAs = $false
 
-                if ($null -eq $this.TrustedCertificateAuthorities -and $null -ne $currentInstance.TrustedCertificateAuthorities)
+                if ($this.GetBoundParameters().ContainsKey('TrustedCertificateAuthorities'))
                 {
-                    $updateCAs = $true
-                }
-                elseif ($null -ne $this.TrustedCertificateAuthorities -and $null -eq $currentInstance.TrustedCertificateAuthorities)
-                {
-                    $updateCAs = $true
-                }
-                elseif ($null -ne $this.TrustedCertificateAuthorities -and $null -ne $currentInstance.TrustedCertificateAuthorities)
-                {
-                    if ($this.TrustedCertificateAuthorities.Count -ne $currentInstance.TrustedCertificateAuthorities.Count)
+                    if ($null -eq $this.TrustedCertificateAuthorities -and $null -ne $currentInstance.TrustedCertificateAuthorities)
                     {
                         $updateCAs = $true
                     }
-                    else
+                    elseif ($null -ne $this.TrustedCertificateAuthorities -and $null -eq $currentInstance.TrustedCertificateAuthorities)
                     {
-                        # Check if any certificate differs
-                        for ($i = 0; $i -lt $this.TrustedCertificateAuthorities.Count; $i++)
+                        $updateCAs = $true
+                    }
+                    elseif ($null -ne $this.TrustedCertificateAuthorities -and $null -ne $currentInstance.TrustedCertificateAuthorities)
+                    {
+                        if ($this.TrustedCertificateAuthorities.Count -ne $currentInstance.TrustedCertificateAuthorities.Count)
                         {
-                            $desiredCertificate = $this.ConvertToBase64CertificateValue($this.TrustedCertificateAuthorities[$i].Certificate)
-                            $currentCertificate = $this.ConvertToBase64CertificateValue($currentInstance.TrustedCertificateAuthorities[$i].Certificate)
-                            if ($desiredCertificate -ne $currentCertificate -or
-                                $this.TrustedCertificateAuthorities[$i].IsRootAuthority -ne $currentInstance.TrustedCertificateAuthorities[$i].IsRootAuthority)
+                            $updateCAs = $true
+                        }
+                        else
+                        {
+                            # Check if any certificate differs
+                            for ($i = 0; $i -lt $this.TrustedCertificateAuthorities.Count; $i++)
                             {
-                                $updateCAs = $true
-                                break
+                                $desiredCertificate = $this.ConvertToBase64CertificateValue($this.TrustedCertificateAuthorities[$i].Certificate)
+                                $currentCertificate = $this.ConvertToBase64CertificateValue($currentInstance.TrustedCertificateAuthorities[$i].Certificate)
+                                if ($desiredCertificate -ne $currentCertificate -or
+                                    $this.TrustedCertificateAuthorities[$i].IsRootAuthority -ne $currentInstance.TrustedCertificateAuthorities[$i].IsRootAuthority)
+                                {
+                                    $updateCAs = $true
+                                    break
+                                }
                             }
                         }
                     }

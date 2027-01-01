@@ -244,9 +244,38 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 (New-M365DSCResourceInstance -ResourceName 'AADCertificateBasedApplicationConfiguration' -Property $testParams).Test() | Should -Be $false
             }
 
-            It 'Should call the Set method' {
+            It 'Should call the Set method without removing unspecified trusted certificate authorities' {
                 (New-M365DSCResourceInstance -ResourceName 'AADCertificateBasedApplicationConfiguration' -Property $testParams).Set()
                 Should -Invoke -CommandName Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfiguration -Exactly 1
+                Should -Invoke -CommandName Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 0
+            }
+        }
+
+        Context -Name "Explicitly empty TrustedCertificateAuthorities removes existing CAs" -Fixture {
+            BeforeAll {
+                Mock -CommandName Get-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -MockWith {
+                    return @(
+                        [PSCustomObject]@{
+                            Id              = "ca-id"
+                            Certificate     = [System.Text.Encoding]::UTF8.GetBytes("publickeydata")
+                            IsRootAuthority = $true
+                            Issuer          = "CN=Contoso Root CA"
+                        }
+                    )
+                }
+
+                $testParams = @{
+                    DisplayName                   = "Contoso Root CA"
+                    Description                   = "Trusted CAs from Contoso"
+                    TrustedCertificateAuthorities = @()
+                    Ensure                        = 'Present'
+                    Credential                    = $Credential
+                }
+            }
+
+            It 'Should remove existing trusted certificate authorities when explicitly set to empty array' {
+                (New-M365DSCResourceInstance -ResourceName 'AADCertificateBasedApplicationConfiguration' -Property $testParams).Set()
+                Should -Invoke -CommandName Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 1
             }
         }
 

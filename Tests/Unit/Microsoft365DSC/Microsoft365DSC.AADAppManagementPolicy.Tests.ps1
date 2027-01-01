@@ -410,6 +410,70 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name "The instance exists and unspecified restriction properties are preserved during Set" -Fixture {
+            It 'Should omit Restrictions from update payload when Restrictions is not specified' {
+                $testParams = @{
+                    DisplayName = "MyPolicy"
+                    Description = "UpdatedDescription"
+                    IsEnabled   = $true
+                    Ensure      = 'Present'
+                    Credential  = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    -not $BodyParameter.ContainsKey('Restrictions')
+                }
+            }
+
+            It 'Should omit keyCredentials when only PasswordCredentials is specified' {
+                $testParams = @{
+                    DisplayName  = "MyPolicy"
+                    Description  = "MyDescription"
+                    IsEnabled    = $true
+                    Restrictions = ([MSFT_AADAppManagementPolicyRestrictions] @{
+                        PasswordCredentials = @(
+                            ([MSFT_AADAppManagementPolicyRestrictionsCredential] @{
+                                restrictForAppsCreatedAfterDateTime = "0001-01-01T00:00:00.0000000"
+                                restrictionType                     = "passwordAddition"
+                                state                               = "enabled"
+                            })
+                        )
+                    })
+                    Ensure       = 'Present'
+                    Credential   = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.ContainsKey('Restrictions') -and
+                    $BodyParameter.Restrictions.ContainsKey('passwordCredentials') -and
+                    -not $BodyParameter.Restrictions.ContainsKey('keyCredentials')
+                }
+            }
+
+            It 'Should send empty keyCredentials when explicitly set to empty array' {
+                $testParams = @{
+                    DisplayName  = "MyPolicy"
+                    Description  = "MyDescription"
+                    IsEnabled    = $true
+                    Restrictions = ([MSFT_AADAppManagementPolicyRestrictions] @{
+                        KeyCredentials = @()
+                    })
+                    Ensure       = 'Present'
+                    Credential   = $Credential
+                }
+
+                (New-M365DSCResourceInstance -ResourceName 'AADAppManagementPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaPolicyAppManagementPolicy -Exactly 1 -ParameterFilter {
+                    $BodyParameter.ContainsKey('Restrictions') -and
+                    $BodyParameter.Restrictions.ContainsKey('keyCredentials') -and
+                    $BodyParameter.Restrictions.keyCredentials.Count -eq 0 -and
+                    -not $BodyParameter.Restrictions.ContainsKey('passwordCredentials')
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

@@ -189,48 +189,67 @@ class AADAppManagementPolicy : M365DSCResourceBase
         $currentInstance = $this.Get().ToHashtable()
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
 
-        $restrictionsValue = @{
-            passwordCredentials = @()
-            keyCredentials      = @()
-        }
-
-        foreach ($passwordCred in $this.Restrictions.PasswordCredentials)
+        if ($setParameters.ContainsKey('Restrictions') -and $null -ne $this.Restrictions)
         {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = [M365DSCResourceBase]::FormatDateTime($passwordCred.RestrictForAppsCreatedAfterDateTime)
-                restrictionType                     = $passwordCred.RestrictionType
-                state                               = $passwordCred.State
-            }
-            if ($null -ne $passwordCred.MaxLifetime)
-            {
-                $newItem.Add('maxLifetime', [M365DSCResourceBase]::FormatDuration($passwordCred.MaxLifetime))
-            }
-            $restrictionsValue.passwordCredentials += $newItem
-        }
+            $restrictionsValue = @{}
 
-        foreach ($keyCred in $this.Restrictions.KeyCredentials)
-        {
-            $newItem = @{
-                restrictForAppsCreatedAfterDateTime = [M365DSCResourceBase]::FormatDateTime($keyCred.RestrictForAppsCreatedAfterDateTime)
-                restrictionType                     = $keyCred.RestrictionType
-                state                               = $keyCred.State
-            }
-            if ($null -ne $keyCred.MaxLifetime)
+            if ($null -ne $this.Restrictions.PasswordCredentials)
             {
-                $newItem.Add('maxLifetime', [M365DSCResourceBase]::FormatDuration($keyCred.MaxLifetime))
+                $restrictionsValue.passwordCredentials = @()
+                foreach ($passwordCred in $this.Restrictions.PasswordCredentials)
+                {
+                    $newItem = @{
+                        restrictForAppsCreatedAfterDateTime = [M365DSCResourceBase]::FormatDateTime($passwordCred.RestrictForAppsCreatedAfterDateTime)
+                        restrictionType                     = $passwordCred.RestrictionType
+                        state                               = $passwordCred.State
+                    }
+                    if ($null -ne $passwordCred.MaxLifetime)
+                    {
+                        $newItem.Add('maxLifetime', [M365DSCResourceBase]::FormatDuration($passwordCred.MaxLifetime))
+                    }
+                    $restrictionsValue.passwordCredentials += $newItem
+                }
             }
-            if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
-            {
-                $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
-            }
-            $restrictionsValue.keyCredentials += $newItem
-        }
 
-        $setParameters.Restrictions = $restrictionsValue
+            if ($null -ne $this.Restrictions.KeyCredentials)
+            {
+                $restrictionsValue.keyCredentials = @()
+                foreach ($keyCred in $this.Restrictions.KeyCredentials)
+                {
+                    $newItem = @{
+                        restrictForAppsCreatedAfterDateTime = [M365DSCResourceBase]::FormatDateTime($keyCred.RestrictForAppsCreatedAfterDateTime)
+                        restrictionType                     = $keyCred.RestrictionType
+                        state                               = $keyCred.State
+                    }
+                    if ($null -ne $keyCred.MaxLifetime)
+                    {
+                        $newItem.Add('maxLifetime', [M365DSCResourceBase]::FormatDuration($keyCred.MaxLifetime))
+                    }
+                    if ($null -ne $keyCred.CertificateBasedApplicationConfigurationIds -and $keyCred.CertificateBasedApplicationConfigurationIds.Count -gt 0)
+                    {
+                        $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$keyCred.CertificateBasedApplicationConfigurationIds)
+                    }
+                    $restrictionsValue.keyCredentials += $newItem
+                }
+            }
+
+            if ($restrictionsValue.Count -gt 0)
+            {
+                $setParameters.Restrictions = $restrictionsValue
+            }
+            else
+            {
+                $setParameters.Remove('Restrictions') | Out-Null
+            }
+        }
 
         # CREATE
         if ($this.Ensure -eq 'Present' -and $currentInstance.Ensure -eq 'Absent')
         {
+            if (-not $setParameters.ContainsKey('Restrictions'))
+            {
+                $setParameters.Restrictions = @{}
+            }
             Write-Verbose -Message "Creating the Entra ID App Management Policy with DisplayName {$($this.DisplayName)}"
             Write-Verbose -Message "Creating new App Management Policy {$($this.DisplayName)} with:`r`n$(ConvertTo-Json $setParameters -Depth 10)"
             New-MgBetaPolicyAppManagementPolicy -BodyParameter $setParameters

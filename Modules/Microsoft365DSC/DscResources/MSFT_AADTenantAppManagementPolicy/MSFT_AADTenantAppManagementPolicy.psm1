@@ -134,8 +134,30 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
         $null = $this.Get().ToHashtable()
 
         $setParameters = Remove-M365DSCAuthenticationParameter -BoundParameters $this.GetBoundParameters()
-        $setParameters.ApplicationRestrictions = $this.ConvertRestrictions($this.ApplicationRestrictions)
-        $setParameters.ServicePrincipalRestrictions = $this.ConvertRestrictions($this.ServicePrincipalRestrictions)
+        if ($setParameters.ContainsKey('ApplicationRestrictions') -and $null -ne $this.ApplicationRestrictions)
+        {
+            $appRestrictionsValue = $this.ConvertRestrictions($this.ApplicationRestrictions, $true)
+            if ($appRestrictionsValue.Count -gt 0)
+            {
+                $setParameters.ApplicationRestrictions = $appRestrictionsValue
+            }
+            else
+            {
+                $setParameters.Remove('ApplicationRestrictions') | Out-Null
+            }
+        }
+        if ($setParameters.ContainsKey('ServicePrincipalRestrictions') -and $null -ne $this.ServicePrincipalRestrictions)
+        {
+            $spnRestrictionsValue = $this.ConvertRestrictions($this.ServicePrincipalRestrictions, $true)
+            if ($spnRestrictionsValue.Count -gt 0)
+            {
+                $setParameters.ServicePrincipalRestrictions = $spnRestrictionsValue
+            }
+            else
+            {
+                $setParameters.Remove('ServicePrincipalRestrictions') | Out-Null
+            }
+        }
         $setParameters.Remove('IsSingleInstance') | Out-Null
 
         Write-Verbose -Message 'Updating the Default App Management Policy'
@@ -168,12 +190,20 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
 
     hidden [System.Collections.Hashtable] ConvertRestrictions([System.Object] $Restrictions)
     {
-        $result = @{
-            passwordCredentials = @()
-            keyCredentials      = @()
-        }
+        return $this.ConvertRestrictions($Restrictions, $false)
+    }
+
+    hidden [System.Collections.Hashtable] ConvertRestrictions([System.Object] $Restrictions, [System.Boolean] $OmitUnspecified)
+    {
+        $result = @{}
         foreach ($credentialType in @('passwordCredentials', 'keyCredentials'))
         {
+            if ($OmitUnspecified -and ($null -eq $Restrictions -or $null -eq $Restrictions.$credentialType))
+            {
+                continue
+            }
+
+            $result[$credentialType] = @()
             foreach ($credential in $Restrictions.$credentialType)
             {
                 $createdAfter = $credential.RestrictForAppsCreatedAfterDateTime
@@ -195,7 +225,7 @@ class AADTenantAppManagementPolicy : M365DSCResourceBase
                 {
                     $newItem.Add('certificateBasedApplicationConfigurationIds', [System.String[]]$credential.CertificateBasedApplicationConfigurationIds)
                 }
-                $result.$credentialType += $newItem
+                $result[$credentialType] += $newItem
             }
         }
 
