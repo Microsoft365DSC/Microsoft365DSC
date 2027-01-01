@@ -81,6 +81,7 @@
     }
     SCRetentionComplianceRule = @{ Value = @{ ApplyComplianceTag = 'ContractName' } }
     SPOApp = @{ Skip = 'StoreAssetId' }
+    SPOSiteGroup = @{ Map = @{ RequestToJoinEmail = 'RequestToJoinLeaveEmailSetting' } }
     TeamsOnlineVoicemailPolicy = @{ Skip = 'MaximumRecordingLength' }
     TeamsVoiceRoute = @{ Service = @{ Usage = 'ContractOnlinePstnUsages'; Identity = 'ContractOnlinePstnGatewayList' }; Value = @{ Identity = 'ContractOnlinePstnGatewayList' }; Always = 'Get-CsOnlinePstnUsage', 'Get-CsOnlinePSTNGateway' }
     TeamsVoiceRoutingPolicy = @{ Service = @{ Usage = 'ContractOnlinePstnUsages' }; Always = 'Get-CsOnlinePstnUsage' }
