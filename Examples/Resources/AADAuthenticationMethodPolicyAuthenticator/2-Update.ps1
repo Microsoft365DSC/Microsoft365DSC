@@ -59,12 +59,14 @@ Configuration Example
             Id                    = "MicrosoftAuthenticator";
             IncludeTargets        = @(
                 MSFT_AADAuthenticationMethodPolicyAuthenticatorIncludeTarget{
-                    Id         = 'Finance Team'
-                    TargetType = 'group'
+                    Id                 = 'Finance Team'
+                    TargetType         = 'group'
+                    AuthenticationMode = 'any'
                 }
                 MSFT_AADAuthenticationMethodPolicyAuthenticatorIncludeTarget{
-                    Id         = 'Northwind Traders'
-                    TargetType = 'group'
+                    Id                 = 'Northwind Traders'
+                    TargetType         = 'group'
+                    AuthenticationMode = 'push'
                 }
             );
             IsSoftwareOathEnabled = $False;

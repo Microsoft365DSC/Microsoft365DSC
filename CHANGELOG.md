@@ -63,12 +63,14 @@
   * Fixed an issue where user targets of `SystemCredentialPreferences` were returned
     without `Id`.
 * AADAuthenticationMethodPolicyAuthenticator
+  * Added property `AuthenticationMode` to `IncludeTargets`.
   * Fixed an issue where nothing was returned or exported when a target group in
     `FeatureSettings` was deleted.
 * AADAuthenticationMethodPolicyPassword
   * Initial release.
 * AADAuthenticationMethodPolicySms
   * Added property `TelecomProviderSettings`.
+  * Added property `IsUsableForSignIn` to `IncludeTargets`.
 * AADAuthenticationMethodPolicyVoice
   * Added property `TelecomProviderSettings`.
 * AADAuthenticationMethodPolicyX509

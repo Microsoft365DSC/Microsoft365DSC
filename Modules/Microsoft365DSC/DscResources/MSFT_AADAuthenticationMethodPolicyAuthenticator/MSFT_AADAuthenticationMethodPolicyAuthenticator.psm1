@@ -132,7 +132,7 @@ class AADAuthenticationMethodPolicyAuthenticator : M365DSCResourceBase
             $complexExcludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.ExcludeTargets
             #endregion
 
-            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets
+            $complexIncludeTargets = Get-M365DSCAuthenticationTargets -Targets $getValue.includeTargets -AdditionalProperties @('AuthenticationMode')
 
             $results = @{
                 #region resource generator code
@@ -275,6 +275,11 @@ class MSFT_AADAuthenticationMethodPolicyAuthenticatorIncludeTarget
     [System.ComponentModel.Description('The type of the authentication method target. Possible values are: group and unknownFutureValue.')]
     [ValidateSet('group', 'unknownFutureValue')]
     [System.String] $TargetType
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Determines which types of notifications can be used for sign-in. The possible values are: deviceBasedPush (passwordless only), push, and any.')]
+    [ValidateSet('deviceBasedPush', 'push', 'any')]
+    [System.String] $AuthenticationMode
 }
 
 class MSFT_MicrosoftGraphAuthenticationMethodFeatureConfiguration

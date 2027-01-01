@@ -37,8 +37,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 return @{
                     IncludeTargets        = @(
                         @{
-                            TargetType = 'group'
-                            Id         = 'Fakegroup'
+                            TargetType        = 'group'
+                            Id                = 'Fakegroup'
+                            IsUsableForSignIn = $false
                         }
                     )
                     '@odata.type' = "#microsoft.graph.smsAuthenticationMethodConfiguration"
@@ -160,8 +161,9 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     )
                     IncludeTargets        = @(
                         ([MSFT_AADAuthenticationMethodPolicySmsIncludeTarget] @{
-                            TargetType = 'group'
-                            Id         = 'Fakegroup'
+                            TargetType        = 'group'
+                            Id                = 'Fakegroup'
+                            IsUsableForSignIn = $false
                         })
                     )
                     Id = "Sms"
