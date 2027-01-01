@@ -197,21 +197,38 @@ class SPOApp : M365DSCResourceBase
                 }
                 foreach ($file in $filesToDownload)
                 {
-                    Write-M365DSCHost -Message "    |---[$i/$($filesToDownload.Count)] $($file.Name)" -DeferWrite
+                    $displayName = $file.Name
+                    if ($file.IsStoreApp)
+                    {
+                        $displayName = $file.Title
+                    }
+                    Write-M365DSCHost -Message "    |---[$i/$($filesToDownload.Count)] $displayName" -DeferWrite
 
-                    $identityValue = $file.Name.ToLower().Replace('.app', '').Replace('.sppkg', '')
-                    $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $identityValue -ErrorAction Stop } -SuppressNotFoundError
-
-                    if ($null -eq $app)
+                    if ($file.IsStoreApp)
                     {
                         $identityValue = $file.Title
-                        $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $file.Title -ErrorAction Stop } -SuppressNotFoundError
+                        $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $identityValue -ErrorAction Stop } -SuppressNotFoundError
+                    }
+                    else
+                    {
+                        $identityValue = $file.Name.ToLower().Replace('.app', '').Replace('.sppkg', '')
+                        $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $identityValue -ErrorAction Stop } -SuppressNotFoundError
+
+                        if ($null -eq $app)
+                        {
+                            $identityValue = $file.Title
+                            $app = Invoke-M365DSCCommand -ScriptBlock { Get-PnPApp -Identity $file.Title -ErrorAction Stop } -SuppressNotFoundError
+                        }
                     }
                     if ($null -ne $app)
                     {
                         $Params = @{
                             Identity = $identityValue
-                            Path     = ("`$PSScriptRoot\" + $file.Name)
+                            Path     = ''
+                        }
+                        if (-not $file.IsStoreApp)
+                        {
+                            $Params.Path = ("`$PSScriptRoot\" + $file.Name)
                         }
 
                         $this.ExportedInstance = $app
@@ -231,6 +248,10 @@ class SPOApp : M365DSCResourceBase
 
                 foreach ($file in $filesToDownload)
                 {
+                    if ($file.IsStoreApp)
+                    {
+                        continue
+                    }
                     $appInstanceUrl = $tenantAppCatalogPath + '/AppCatalog/' + $file.Name
                     $appFileName = $appInstanceUrl.Split('/')[$appInstanceUrl.Split('/').Length - 1]
                     Get-PnPFile -Url $appInstanceUrl -Path $env:TEMP -Filename $appFileName -AsFile -Force | Out-Null

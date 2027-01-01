@@ -721,6 +721,10 @@ function Start-M365DSCConfigurationExtract
                 {
                     foreach ($fileToCopy in $filesToDownload)
                     {
+                        if ($fileToCopy.IsStoreApp)
+                        {
+                            continue
+                        }
                         $filePath = Join-Path -Path $env:TEMP -ChildPath $fileToCopy.Name
                         if (Test-Path -LiteralPath $filePath)
                         {
@@ -2675,14 +2679,40 @@ function Get-AllSPOPackages
 
     [System.Array]$spfxFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.sppkg' -ErrorAction Stop)
     [System.Array]$appFiles = @(Find-PnPFile -List 'AppCatalog' -Match '*.app' -ErrorAction Stop)
+    [System.Array]$catalogApps = @(Get-PnPApp -ErrorAction SilentlyContinue)
 
     $filesToDownload = @()
+    $matchedAppTitles = @()
     foreach ($file in ($spfxFiles + $appFiles))
     {
         $filesToDownload += @{
             Name  = $file.Name
             Site  = $tenantAppCatalogUrl
             Title = $file.Title
+        }
+
+        $identityValue = $file.Name.ToLower().Replace('.app', '').Replace('.sppkg', '')
+        $app = $catalogApps | Where-Object -Property Title -EQ $identityValue | Select-Object -First 1
+        if ($null -eq $app)
+        {
+            $app = $catalogApps | Where-Object -Property Title -EQ $file.Title | Select-Object -First 1
+        }
+        if ($null -ne $app)
+        {
+            $matchedAppTitles += $app.Title
+        }
+    }
+
+    foreach ($app in $catalogApps)
+    {
+        if (-not [System.String]::IsNullOrEmpty($app.Title) -and $app.Title -notin $matchedAppTitles)
+        {
+            $filesToDownload += @{
+                Name       = $null
+                Site       = $tenantAppCatalogUrl
+                Title      = $app.Title
+                IsStoreApp = $true
+            }
         }
     }
 

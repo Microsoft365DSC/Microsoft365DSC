@@ -147,13 +147,29 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                             Name  = 'TestApp.app'
                             Site  = 'https://contoso.sharepoint.com/sites/apps'
                             Title = 'Test App'
+                        },
+                        @{
+                            Name       = $null
+                            Site       = 'https://contoso.sharepoint.com/sites/apps'
+                            Title      = 'Store App'
+                            IsStoreApp = $true
                         }
                     )
                 }
 
                 Mock -CommandName Get-PnPApp -MockWith {
+                    param ($Identity)
+                    $title = $Identity
+                    if ($Identity -eq 'testpkg')
+                    {
+                        $title = 'Test Pkg'
+                    }
+                    elseif ($Identity -eq 'testapp')
+                    {
+                        $title = 'Test App'
+                    }
                     return @{
-                        Identity = 'MyTestApp'
+                        Title    = $title
                         Deployed = $true
                     }
                 }
@@ -175,6 +191,13 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
                 Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $secretParams | Should -Not -BeNullOrEmpty
                 Should -Invoke -CommandName Get-AllSPOPackages -Exactly 1 -ParameterFilter { $null -ne $ApplicationSecret -and $ApplicationId -eq 'app-id' }
+            }
+
+            It 'Should export apps installed from the SharePoint Store without downloading a package' {
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'SPOApp' -MethodName 'Export' -Parameters $testParams
+                $result | Should -Match 'Store App'
+                $result | Should -Match 'Path\s*=\s*""'
+                Should -Invoke -CommandName Get-PnPFile -Times 2 -Exactly
             }
 
             It 'Shouldn''t return anything without an app catalog' {

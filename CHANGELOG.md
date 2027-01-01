@@ -747,6 +747,8 @@
     credentials together with an application or tenant id.
   * Fixed an issue where the export reported success when the app catalog could not be read.
   * Fixed an issue where the export failed in a tenant without an app catalog.
+  * Fixed an issue where apps from the store catalog were not exported.
+    FIXES [#4685](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/4685)
 * SPOHubSite
   * Added properties `EnablePermissionsSync`, `HideNameInNavigation` and
     `ParentHubSiteUrl`.
