@@ -509,7 +509,7 @@ function Update-M365DSCAdministrativeUnitMembership
 
     $desiredUnitIds = Resolve-M365DSCAdministrativeUnitId -Values $Values
     $memberOf = Invoke-M365DSCCommand -ScriptBlock {
-        Invoke-M365DSCGraphRequest -Method GET -Uri "/v1.0/$($MemberType.ToLower())s/$MemberId/memberOf?`$top=999"
+        Invoke-M365DSCGraphRequest -Method GET -Uri "/v1.0/$($MemberType.ToLower())s/$MemberId/memberOf" -All
     } -RetryOnNotFoundError
     $assignedUnits = $memberOf.value | Where-Object -FilterScript { $_.'@odata.type' -eq '#microsoft.graph.administrativeUnit' -and $_.membershipType -ne 'Dynamic' }
 
