@@ -292,6 +292,17 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.Certificate -eq $script:expectedCertUpdate -and
                     $BodyParameter.IsRootAuthority -eq $false
                 }
+
+                $newRoot = New-TestTrustedCA -CertificateBytes ([System.Text.Encoding]::UTF8.GetBytes("newrootkey")) -IsRoot $true
+                $testParams.TrustedCertificateAuthorities = @($newRoot)
+                (New-M365DSCResourceInstance -ResourceName 'AADCertificateBasedApplicationConfiguration' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 1 -ParameterFilter {
+                    $CertificateAuthorityAsEntityId -eq 'ca-id' -and
+                    $BodyParameter.Certificate -eq $newRoot.Certificate -and
+                    $BodyParameter.IsRootAuthority -eq $true
+                }
+                Should -Invoke -CommandName Remove-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 0
+                Should -Invoke -CommandName New-MgBetaDirectoryCertificateAuthorityCertificateBasedApplicationConfigurationTrustedCertificateAuthority -Exactly 0
             }
         }
 

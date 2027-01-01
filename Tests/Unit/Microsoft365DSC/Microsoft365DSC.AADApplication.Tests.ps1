@@ -655,9 +655,15 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                 }
 
                 Mock -CommandName Get-MgApplicationOwner -MockWith {
-                    return @{
-                        UserPrincipalName = 'owner@contoso.com'
-                    }
+                    return @(
+                        @{
+                            UserPrincipalName = 'owner@contoso.com'
+                        }
+                        @{
+                            Id          = '3c9a7f52-0d1e-4b68-a5c4-7e2f8b6d1a93'
+                            DisplayName = 'Deployment Automation'
+                        }
+                    )
                 }
 
                 Mock -CommandName Get-M365DSCUserIdByPrincipalName -MockWith {
@@ -690,6 +696,14 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
                     $BodyParameter.api.PreAuthorizedApplications.permissionIds -contains '6a5b2c1d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'
                 } -Exactly 1
                 Should -Invoke -CommandName 'Remove-MgApplicationOwnerDirectoryObjectByRef' -Exactly 0
+
+                $ownerParams = $testParams.Clone()
+                $ownerParams.Owners = @('owner@contoso.com')
+                (New-M365DSCResourceInstance -ResourceName 'AADApplication' -Property $ownerParams).Set()
+                Should -Invoke -CommandName 'Remove-MgApplicationOwnerDirectoryObjectByRef' -Exactly 1
+                Should -Invoke -CommandName 'Remove-MgApplicationOwnerDirectoryObjectByRef' -ParameterFilter {
+                    $DirectoryObjectId -eq '3c9a7f52-0d1e-4b68-a5c4-7e2f8b6d1a93'
+                } -Exactly 1
             }
         }
 
