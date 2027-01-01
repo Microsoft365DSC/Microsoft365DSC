@@ -386,6 +386,8 @@
     was exported incorrectly.
 * IntuneDeviceConfigurationSCEPCertificatePolicyIOS
   * Initial release.
+* IntuneDeviceConfigurationSCEPCertificatePolicyMacOS
+  * Initial release.
 * IntuneDeviceConfigurationSCEPCertificatePolicyWindows10
   * Fixed an issue where a policy without a root certificate could not be created,
     updated or exported.

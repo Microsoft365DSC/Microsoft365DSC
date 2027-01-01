@@ -217,6 +217,21 @@
         "IntuneDeviceConfigurationSCEPCertificatePolicyIOS"
       ]
     },
+    "IntuneRootCertificateProfileMacOS": {
+      "relations": [
+        {
+          "property": "RootCertificate",
+          "targetResource": "IntuneTrustedRootCertificateMacOS",
+          "targetKeyProperty": "DisplayName"
+        },
+        {
+          "$ref": "#/templates/IntuneAssignments"
+        }
+      ],
+      "resources": [
+        "IntuneDeviceConfigurationSCEPCertificatePolicyMacOS"
+      ]
+    },
     "IntuneMobileAppCategories": {
       "relations": [
         {
@@ -369,6 +384,7 @@
         "IntuneDeviceConfigurationPolicyWindows10",
         "IntuneDeviceConfigurationPolicyiOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyIOS",
+        "IntuneDeviceConfigurationSCEPCertificatePolicyMacOS",
         "IntuneDeviceConfigurationSCEPCertificatePolicyWindows10",
         "IntuneDeviceConfigurationSecureAssessmentPolicyWindows10",
         "IntuneDeviceConfigurationSharedMultiDevicePolicyWindows10",
