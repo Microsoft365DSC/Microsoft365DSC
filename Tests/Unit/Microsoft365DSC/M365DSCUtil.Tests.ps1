@@ -255,6 +255,22 @@ Describe 'Get-M365DSCPrincipalByName' {
         Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgUser -MockWith { throw 'Forbidden' }
         { Get-M365DSCPrincipalByName -Name 'john@contoso.com' } | Should -Throw -ExpectedMessage 'Forbidden'
     }
+
+    It 'finds an agent identity when another service principal has the same name' {
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning
+        Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith {
+            return @(
+                @{ Id = 'blueprint-principal-id'; DisplayName = 'Invoice agent'; ServicePrincipalType = 'Application' }
+                @{ Id = 'agent-id'; DisplayName = 'Invoice agent'; ServicePrincipalType = 'ServiceIdentity' }
+            )
+        }
+
+        $principal = Get-M365DSCPrincipalByName -Name 'Invoice agent' -Type 'AgentIdentity'
+        $principal.Id | Should -Be 'agent-id'
+        $principal.Type | Should -Be 'AgentIdentity'
+        Get-M365DSCPrincipalByName -Name 'Invoice agent' -Type 'ServicePrincipal' | Should -BeNullOrEmpty
+        Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Write-Warning -Exactly -Times 1
+    }
 }
 
 Describe 'Get-M365DSCApplicationNameByAppId' {

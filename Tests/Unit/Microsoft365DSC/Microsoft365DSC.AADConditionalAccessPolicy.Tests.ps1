@@ -1054,6 +1054,208 @@ Describe -Name $Global:DscHelper.DescribeHeader -Fixture {
             }
         }
 
+        Context -Name 'Agent identity conditions' -Fixture {
+            BeforeEach {
+                $agentId = '44444444-4444-4444-4444-444444444444'
+                $otherAgentId = '55555555-5555-5555-5555-555555555555'
+                $testParams = @{
+                    DisplayName          = 'Block high-risk agents'
+                    Ensure               = 'Present'
+                    State                = 'disabled'
+                    Credential           = $Credscredential
+                    IncludeApplications  = @('All')
+                    GrantControlOperator = 'OR'
+                    BuiltInControls      = @('block')
+                }
+                $Script:agentPolicy = @{
+                    Id            = 'AgentPolicy'
+                    DisplayName   = $testParams.DisplayName
+                    State         = 'disabled'
+                    Conditions    = @{
+                        Applications       = @{ IncludeApplications = @('All') }
+                        ClientApplications = @{
+                            IncludeServicePrincipals        = @()
+                            ExcludeServicePrincipals        = @()
+                            IncludeAgentIdServicePrincipals = @('All')
+                            ExcludeAgentIdServicePrincipals = @()
+                        }
+                        AgentIdRiskLevels  = 'high'
+                    }
+                    GrantControls = @{ Operator = 'OR'; BuiltInControls = @('block') }
+                }
+                Mock -CommandName Get-MgBetaIdentityConditionalAccessPolicy -MockWith {
+                    return $Script:agentPolicy
+                }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -MockWith { }
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter {
+                    $ServicePrincipalId -eq $agentId -or $Filter -eq "displayName eq 'Invoice agent'"
+                } -MockWith {
+                    return @{ Id = $agentId; DisplayName = 'Invoice agent'; ServicePrincipalType = 'ServiceIdentity' }
+                }
+            }
+
+            It 'Should export the agent target and risk level of a disabled block policy' {
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AADConditionalAccessPolicy' -MethodName 'Export' -Parameters @{ Credential = $Credscredential }
+                $result | Should -Match 'IncludeAgentIdServicePrincipals\s*=\s*@\("All"\)'
+                $result | Should -Match 'AgentIdRiskLevels\s*=\s*@\("high"\)'
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -Exactly 0 -Scope It
+            }
+
+            It 'Should detect a change to the excluded agent from the retrieved configuration' {
+                $Script:agentPolicy.Conditions.ClientApplications.ExcludeAgentIdServicePrincipals = @($agentId)
+                $current = (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Get().ToHashtable()
+                $current.Credential = $Credscredential
+                $resource = New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $current
+                $resource.Test() | Should -BeTrue
+                $Script:agentPolicy.Conditions.ClientApplications.ExcludeAgentIdServicePrincipals = @($otherAgentId)
+                $resource.Test() | Should -BeFalse
+                $Global:AllDrifts.DriftInfo.PropertyName | Should -Be 'ExcludeAgentIdServicePrincipals'
+            }
+
+            It 'Should read agent names, declared IDs, the filter, and multiple risk levels' {
+                $testParams.IncludeAgentIdServicePrincipals = @('Invoice agent', $otherAgentId)
+                $clients = $Script:agentPolicy.Conditions.ClientApplications
+                $clients.IncludeAgentIdServicePrincipals = @($agentId, $otherAgentId)
+                $clients.AgentIdServicePrincipalFilter = @{
+                    Mode = 'exclude'
+                    Rule = "CustomSecurityAttribute.Finance_Department -eq 'Payroll'"
+                }
+                $Script:agentPolicy.Conditions.AgentIdRiskLevels = 'medium, high'
+                $result = (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Get()
+                $result.IncludeAgentIdServicePrincipals | Should -Be @('Invoice agent', $otherAgentId)
+                $result.AgentIdServicePrincipalFilterMode | Should -Be 'exclude'
+                $result.AgentIdServicePrincipalFilterRule | Should -Be $clients.AgentIdServicePrincipalFilter.Rule
+                $result.AgentIdRiskLevels | Should -Be @('medium', 'high')
+            }
+
+            It 'Should create an agent policy with All, an exclusion by name, and a risk condition' {
+                $Script:agentPolicy = $null
+                $testParams.IncludeAgentIdServicePrincipals = @('All')
+                $testParams.ExcludeAgentIdServicePrincipals = @('Invoice agent')
+                $testParams.AgentIdRiskLevels = @('high')
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $conditions = $BodyParameter.conditions
+                    $conditions.clientApplications.includeAgentIdServicePrincipals[0] -ceq 'All' -and
+                    $conditions.clientApplications.excludeAgentIdServicePrincipals[0] -eq $agentId -and
+                    $conditions.agentIdRiskLevels -ceq 'high' -and -not $conditions.ContainsKey('users')
+                }
+                Should -Invoke -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -Exactly 1 -Scope It
+            }
+
+            It 'Should update the agent ID, filter, and comma-separated risk levels' {
+                $testParams.IncludeAgentIdServicePrincipals = @($agentId)
+                $testParams.AgentIdServicePrincipalFilterMode = 'include'
+                $testParams.AgentIdServicePrincipalFilterRule = "CustomSecurityAttribute.Finance_Department -eq 'Payroll'"
+                $testParams.AgentIdRiskLevels = @('low', 'medium')
+                Mock -CommandName Get-MgDirectoryCustomSecurityAttributeDefinition -MockWith {
+                    return @(@{ Id = 'Finance_Department' })
+                }
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $clients = $BodyParameter.conditions.clientApplications
+                    $clients.includeAgentIdServicePrincipals[0] -eq $agentId -and
+                    $clients.agentIdServicePrincipalFilter.mode -ceq 'include' -and
+                    $clients.agentIdServicePrincipalFilter.rule -eq $testParams.AgentIdServicePrincipalFilterRule -and
+                    $BodyParameter.conditions.agentIdRiskLevels -ceq 'low,medium'
+                }
+                Should -Invoke -CommandName Get-MgDirectoryCustomSecurityAttributeDefinition -Exactly 1 -Scope It
+            }
+
+            It 'Should send an empty list to remove the last agent exclusion' {
+                $Script:agentPolicy.Conditions.ClientApplications.ExcludeAgentIdServicePrincipals = @($agentId)
+                $testParams.IncludeAgentIdServicePrincipals = @('All')
+                $testParams.ExcludeAgentIdServicePrincipals = @()
+                $resource = New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams
+                $resource.Test() | Should -BeFalse
+                $resource.Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $clients = $BodyParameter.conditions.clientApplications
+                    $clients.ContainsKey('excludeAgentIdServicePrincipals') -and
+                    $clients.excludeAgentIdServicePrincipals -is [array] -and $clients.excludeAgentIdServicePrincipals.Count -eq 0
+                }
+                $Script:agentPolicy.Conditions.ClientApplications.ExcludeAgentIdServicePrincipals = @()
+                $resource.Test() | Should -BeTrue
+            }
+
+            It 'Should find an agent by name when its blueprint principal has the same name' {
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter {
+                    $Filter -eq "displayName eq 'Invoice agent'"
+                } -MockWith {
+                    return @(
+                        @{ Id = '66666666-6666-6666-6666-666666666666'; DisplayName = 'Invoice agent'; ServicePrincipalType = 'Application' }
+                        @{ Id = $agentId; DisplayName = 'Invoice agent'; ServicePrincipalType = 'ServiceIdentity' }
+                    )
+                }
+                $testParams.IncludeAgentIdServicePrincipals = @('Invoice agent')
+                $resource = New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams
+                $resource.Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    "$($BodyParameter.conditions.clientApplications.includeAgentIdServicePrincipals)" -eq $agentId
+                }
+                $Script:agentPolicy.Conditions.ClientApplications.IncludeAgentIdServicePrincipals = @($agentId)
+                $resource.Get().IncludeAgentIdServicePrincipals | Should -Be @('Invoice agent')
+            }
+
+            It 'Should keep the ID of an agent named <_>' -ForEach @('All', '44444444-4444-4444-4444-444444444444') {
+                $agentName = $_
+                Mock -ModuleName M365DSCPrincipalUtil -CommandName Get-MgServicePrincipal -ParameterFilter {
+                    $ServicePrincipalId -eq $otherAgentId
+                } -MockWith {
+                    return @{ Id = $otherAgentId; DisplayName = $agentName; ServicePrincipalType = 'ServiceIdentity' }
+                }
+                $clients = $Script:agentPolicy.Conditions.ClientApplications
+                $clients.IncludeAgentIdServicePrincipals = @($otherAgentId)
+                $clients.ExcludeAgentIdServicePrincipals = @($otherAgentId)
+                $result = (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Get()
+                $result.IncludeAgentIdServicePrincipals | Should -Be @($otherAgentId)
+                $result.ExcludeAgentIdServicePrincipals | Should -Be @($otherAgentId)
+
+                $testParams.IncludeAgentIdServicePrincipals = @($agentName)
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Test() | Should -BeFalse
+            }
+
+            It 'Should reject an incomplete agent filter before sending a policy' {
+                $testParams.IncludeAgentIdServicePrincipals = @('All')
+                $testParams.AgentIdServicePrincipalFilterMode = 'exclude'
+                { (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set() } | Should -Throw '*AgentIdServicePrincipalFilterRule*'
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 0 -Scope It
+            }
+
+            It 'Should omit empty agent lists when applying a user policy' {
+                $testParams.IncludeUsers = @('All')
+                $testParams.IncludeAgentIdServicePrincipals = @()
+                $testParams.ExcludeAgentIdServicePrincipals = @()
+                $testParams.AgentIdRiskLevels = @()
+                $Script:agentPolicy = $null
+                (New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams).Set()
+                Should -Invoke -CommandName New-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    -not $BodyParameter.conditions.ContainsKey('clientApplications') -and
+                    -not $BodyParameter.conditions.ContainsKey('agentIdRiskLevels')
+                }
+            }
+
+            It 'Should not add agent conditions to a service principal policy' {
+                $testParams.IncludeServicePrincipals = @('ServicePrincipalsInMyTenant')
+                $Script:agentPolicy.Conditions.Remove('AgentIdRiskLevels')
+                $clients = $Script:agentPolicy.Conditions.ClientApplications
+                $clients.IncludeServicePrincipals = @('ServicePrincipalsInMyTenant')
+                $clients.IncludeAgentIdServicePrincipals = @()
+                $resource = New-M365DSCResourceInstance -ResourceName 'AADConditionalAccessPolicy' -Property $testParams
+                $resource.Test() | Should -BeTrue
+                $Global:PartialExportFileName = "$(New-Guid).partial.ps1"
+                $result = Invoke-M365DSCResourceMethod -ResourceName 'AADConditionalAccessPolicy' -MethodName 'Export' -Parameters @{ Credential = $Credscredential }
+                $result | Should -Not -Match 'AgentId'
+                $resource.Set()
+                Should -Invoke -CommandName Update-MgBetaIdentityConditionalAccessPolicy -Exactly 1 -Scope It -ParameterFilter {
+                    $conditions = $BodyParameter.conditions
+                    $conditions.clientApplications.includeServicePrincipals[0] -eq 'ServicePrincipalsInMyTenant' -and
+                    -not ($conditions.clientApplications.Keys -match 'AgentId') -and -not $conditions.ContainsKey('agentIdRiskLevels')
+                }
+            }
+        }
+
         Context -Name 'ReverseDSC Tests' -Fixture {
             BeforeAll {
                 $Global:CurrentModeIsExport = $true

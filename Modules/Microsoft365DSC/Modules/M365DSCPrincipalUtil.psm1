@@ -270,7 +270,7 @@ function Get-M365DSCPrincipalNameById
 
 <#
 .SYNOPSIS
-    Finds a user, group, service principal or administrative unit by its name.
+    Finds a user, group, service principal, agent identity or administrative unit by its name.
 
 .DESCRIPTION
     Users are found by their user principal name, all other objects by their display name.
@@ -303,7 +303,7 @@ function Get-M365DSCPrincipalByName
         $Name,
 
         [Parameter()]
-        [ValidateSet('User', 'Group', 'ServicePrincipal', 'AdministrativeUnit')]
+        [ValidateSet('User', 'Group', 'ServicePrincipal', 'AgentIdentity', 'AdministrativeUnit')]
         [System.String[]]
         $Type = @('User', 'Group')
     )
@@ -322,6 +322,12 @@ function Get-M365DSCPrincipalByName
         elseif ($currentType -eq 'AdministrativeUnit')
         {
             $principals = @(Get-MgDirectoryAdministrativeUnit -Filter "displayName eq '$escapedName'" -Property 'id,displayName' -ErrorAction Stop)
+        }
+        elseif ($currentType -eq 'AgentIdentity')
+        {
+            # The principal of an agent's blueprint is a service principal too, and can have the same name as the agent.
+            $principals = @(Get-MgServicePrincipal -Filter "displayName eq '$escapedName'" -Property 'id,displayName,servicePrincipalType' -ErrorAction Stop |
+                    Where-Object -FilterScript { $_.ServicePrincipalType -eq 'ServiceIdentity' })
         }
         else
         {
