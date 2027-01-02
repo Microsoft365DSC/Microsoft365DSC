@@ -30,6 +30,9 @@ Configuration Example
             ClientAppTypes                           = @("all");
             ExcludeApplications                      = @("Office365");
             IncludeUsers                             = @("AdeleV@$TenantId");
+            IncludeAgentIdServicePrincipals          = @();
+            ExcludeAgentIdServicePrincipals          = @();
+            AgentIdRiskLevels                        = @();
             IncludeGroups                            = @("Sales and Marketing");
             ExcludeGroups                            = @("Retail");
             ExcludeRoles                             = @("Global Administrator");

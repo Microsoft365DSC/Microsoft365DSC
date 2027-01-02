@@ -92,6 +92,9 @@
     FIXES [#7993](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7993)
   * Fixed an issue where the root authority could not be replaced.
 * AADConditionalAccessPolicy
+  * Added properties `AgentIdRiskLevels`, `AgentIdServicePrincipalFilterMode`,
+    `AgentIdServicePrincipalFilterRule`, `ExcludeAgentIdServicePrincipals` and
+    `IncludeAgentIdServicePrincipals` to target agent identities.
   * Added support for display names in `IncludeServicePrincipals` and
     `ExcludeServicePrincipals`.
     FIXES [#7846](https://github.com/Microsoft365DSC/Microsoft365DSC/issues/7846)

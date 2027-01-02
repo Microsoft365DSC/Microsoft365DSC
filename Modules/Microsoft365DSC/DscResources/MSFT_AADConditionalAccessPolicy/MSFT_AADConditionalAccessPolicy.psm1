@@ -107,6 +107,23 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.String] $ServicePrincipalFilterRule
 
     [DscProperty()]
+    [System.ComponentModel.Description('Agent identities in scope. Accepts object IDs, display names, or All.')]
+    [System.String[]] $IncludeAgentIdServicePrincipals
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Agent identities excluded from the policy. Accepts object IDs or display names.')]
+    [System.String[]] $ExcludeAgentIdServicePrincipals
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Whether to include or exclude agents that match the filter.')]
+    [ValidateSet('include', 'exclude')]
+    [System.String] $AgentIdServicePrincipalFilterMode
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Rule that filters agent identities by custom security attributes.')]
+    [System.String] $AgentIdServicePrincipalFilterRule
+
+    [DscProperty()]
     [System.ComponentModel.Description('Client Device Platforms in scope of the Policy.')]
     [System.String[]] $IncludePlatforms
 
@@ -233,6 +250,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     [System.ComponentModel.Description('Insider risk levels conditions.')]
     [ValidateSet('minor', 'moderate', 'elevated', 'unknownFutureValue')]
     [System.String[]] $InsiderRiskLevels
+
+    [DscProperty()]
+    [System.ComponentModel.Description('Agent identity risk levels included in the policy.')]
+    [ValidateSet('low', 'medium', 'high')]
+    [System.String[]] $AgentIdRiskLevels
 
     [DscProperty()]
     [System.ComponentModel.Description('Service principal risk levels included in the policy.')]
@@ -660,8 +682,8 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 ExcludeExternalTenantsMembershipKind     = [System.String]$Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.MembershipKind
                 ExcludeExternalTenantsMembers            = Get-M365DSCArrayFromProperty -PropertyValue $Policy.Conditions.Users.ExcludeGuestsOrExternalUsers.ExternalTenants.members -ElementType ([System.String])
 
-                IncludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.IncludeServicePrincipals, $this.IncludeServicePrincipals)
-                ExcludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.ExcludeServicePrincipals, $this.ExcludeServicePrincipals)
+                IncludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.IncludeServicePrincipals, $this.IncludeServicePrincipals, 'ServicePrincipalsInMyTenant')
+                ExcludeServicePrincipals                 = $this.GetServicePrincipalNames($Policy.Conditions.ClientApplications.ExcludeServicePrincipals, $this.ExcludeServicePrincipals, 'ServicePrincipalsInMyTenant')
                 ServicePrincipalFilterMode               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Mode
                 ServicePrincipalFilterRule               = $Policy.Conditions.ClientApplications.ServicePrincipalFilter.Rule
 
@@ -720,6 +742,22 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 TermsOfUse                               = [System.String[]]$termsOfUseNames
                 InsiderRiskLevels                        = $InsiderRiskLevelsValue
                 Ensure                                   = 'Present'
+            }
+
+            $clients = $Policy.Conditions.ClientApplications
+            if ($clients.IncludeAgentIdServicePrincipals.Count -gt 0 -or $clients.ExcludeAgentIdServicePrincipals.Count -gt 0)
+            {
+                $result.IncludeAgentIdServicePrincipals = $this.GetServicePrincipalNames($clients.IncludeAgentIdServicePrincipals, $this.IncludeAgentIdServicePrincipals, 'All')
+                $result.ExcludeAgentIdServicePrincipals = $this.GetServicePrincipalNames($clients.ExcludeAgentIdServicePrincipals, $this.ExcludeAgentIdServicePrincipals, 'All')
+            }
+            if ($null -ne $clients.AgentIdServicePrincipalFilter)
+            {
+                $result.AgentIdServicePrincipalFilterMode = $clients.AgentIdServicePrincipalFilter.Mode
+                $result.AgentIdServicePrincipalFilterRule = $clients.AgentIdServicePrincipalFilter.Rule
+            }
+            if (-not [System.String]::IsNullOrWhiteSpace($Policy.Conditions.AgentIdRiskLevels))
+            {
+                $result.AgentIdRiskLevels = $Policy.Conditions.AgentIdRiskLevels.Trim() -split '\s*,\s*'
             }
 
             return $this.AsResult($result)
@@ -793,7 +831,7 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
     }
 
     # Returns display names. Ids that are declared or cannot be found stay as they are.
-    hidden [System.String[]] GetServicePrincipalNames([System.String[]] $ServicePrincipals, [System.String[]] $DeclaredValues)
+    hidden [System.String[]] GetServicePrincipalNames([System.String[]] $ServicePrincipals, [System.String[]] $DeclaredValues, [System.String] $AllValue)
     {
         if ($null -eq $ServicePrincipals)
         {
@@ -804,12 +842,13 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         foreach ($servicePrincipal in $ServicePrincipals)
         {
             $name = $null
-            if ($servicePrincipal -ne 'ServicePrincipalsInMyTenant' -and $servicePrincipal -notin $DeclaredValues)
+            if ($servicePrincipal -ne $AllValue -and $servicePrincipal -notin $DeclaredValues)
             {
                 $name = Get-M365DSCPrincipalNameById -PrincipalId $servicePrincipal -Type 'ServicePrincipal'
             }
 
-            if ([System.String]::IsNullOrEmpty($name))
+            # Set() takes the all value and a GUID as they are, so neither can stand for a name.
+            if ([System.String]::IsNullOrEmpty($name) -or $name -eq $AllValue -or [System.Guid]::TryParse($name, [ref][System.Guid]::Empty))
             {
                 $name = $servicePrincipal
             }
@@ -819,18 +858,18 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
         return $names
     }
 
-    hidden [System.String[]] GetServicePrincipalIds([System.String] $PropertyName)
+    hidden [System.String[]] GetServicePrincipalIds([System.String] $PropertyName, [System.String] $AllValue, [System.String] $Type)
     {
         $ids = @()
         foreach ($servicePrincipal in $this.$PropertyName)
         {
-            if ($servicePrincipal -eq 'ServicePrincipalsInMyTenant' -or [System.Guid]::TryParse($servicePrincipal, [ref][System.Guid]::Empty))
+            if ($servicePrincipal -eq $AllValue -or [System.Guid]::TryParse($servicePrincipal, [ref][System.Guid]::Empty))
             {
                 $ids += $servicePrincipal
                 continue
             }
 
-            $principal = Get-M365DSCPrincipalByName -Name $servicePrincipal -Type 'ServicePrincipal'
+            $principal = Get-M365DSCPrincipalByName -Name $servicePrincipal -Type $Type
             if ($null -eq $principal)
             {
                 throw "Could not resolve the service principal {$servicePrincipal} in $PropertyName of policy {$($this.DisplayName)}."
@@ -1176,30 +1215,46 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                 $conditions.Users.Add('excludeGuestsOrExternalUsers', $excludeGuestsOrExternalUsers)
             }
 
-            Write-Verbose -Message 'Set(): process includeServicePrincipals'
-            if ($currentParameters.ContainsKey('IncludeServicePrincipals'))
+            foreach ($target in @('includeServicePrincipals', 'excludeServicePrincipals', 'includeAgentIdServicePrincipals', 'excludeAgentIdServicePrincipals'))
             {
+                if (-not $currentParameters.ContainsKey($target))
+                {
+                    continue
+                }
+                $allValue = 'ServicePrincipalsInMyTenant'
+                $type = 'ServicePrincipal'
+                if ($target -like '*AgentIdServicePrincipals')
+                {
+                    if ($this.$target.Count -eq 0 -and $currentPolicy[$target].Count -eq 0)
+                    {
+                        continue
+                    }
+                    $allValue = 'All'
+                    $type = 'AgentIdentity'
+                }
                 if (-not $conditions.ContainsKey('clientApplications'))
                 {
-                    $conditions.Add('clientApplications', @{})
+                    $conditions.clientApplications = @{}
                 }
-                $conditions.clientApplications.Add('includeServicePrincipals', $this.GetServicePrincipalIds('IncludeServicePrincipals'))
+                $conditions.clientApplications[$target] = $this.GetServicePrincipalIds($target, $allValue, $type)
             }
 
-            Write-Verbose -Message 'Set(): process excludeServicePrincipals'
-            if ($currentParameters.ContainsKey('ExcludeServicePrincipals'))
+            foreach ($filterName in @('servicePrincipalFilter', 'agentIdServicePrincipalFilter'))
             {
-                if (-not $conditions.ContainsKey('clientApplications'))
+                $modeKey = "${filterName}Mode"
+                $ruleKey = "${filterName}Rule"
+                if ($filterName -eq 'agentIdServicePrincipalFilter' -and ($currentParameters.ContainsKey($modeKey) -or $currentParameters.ContainsKey($ruleKey)))
                 {
-                    $conditions.Add('clientApplications', @{})
+                    if ([System.String]::IsNullOrEmpty($this.$modeKey) -or [System.String]::IsNullOrWhiteSpace($this.$ruleKey))
+                    {
+                        throw "Specify both AgentIdServicePrincipalFilterMode and AgentIdServicePrincipalFilterRule for policy '$($this.DisplayName)'."
+                    }
                 }
-                $conditions.clientApplications.Add('excludeServicePrincipals', $this.GetServicePrincipalIds('ExcludeServicePrincipals'))
-            }
-
-            Write-Verbose -Message 'Set(): process servicePrincipalFilter'
-            if ($currentParameters.ContainsKey('ServicePrincipalFilterMode') -and $currentParameters.ContainsKey('ServicePrincipalFilterRule'))
-            {
-                $attributeMatches = [regex]::Matches($this.ServicePrincipalFilterRule, 'CustomSecurityAttribute\.(\w+)')
+                if (-not $currentParameters.ContainsKey($modeKey) -or -not $currentParameters.ContainsKey($ruleKey))
+                {
+                    continue
+                }
+                $attributeMatches = [regex]::Matches($this.$ruleKey, 'CustomSecurityAttribute\.(\w+)')
                 $referencedAttributes = $attributeMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
 
                 $missingAttributes = @()
@@ -1222,14 +1277,13 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
                     $this.LogError($_, $message)
                     throw $message
                 }
-                else {
-                    # Only reachable when ALL referenced attributes are validated
-                    if (-not $conditions.ContainsKey('clientApplications')) {
-                        $conditions.Add('clientApplications', @{})
-                    }
-                    $conditions.clientApplications.Add('servicePrincipalFilter', @{})
-                    $conditions.clientApplications.servicePrincipalFilter.Add('mode', $this.ServicePrincipalFilterMode)
-                    $conditions.clientApplications.servicePrincipalFilter.Add('rule', $this.ServicePrincipalFilterRule)
+                if (-not $conditions.ContainsKey('clientApplications'))
+                {
+                    $conditions.clientApplications = @{}
+                }
+                $conditions.clientApplications[$filterName] = @{
+                    mode = $this.$modeKey
+                    rule = $this.$ruleKey
                 }
             }
 
@@ -1390,6 +1444,11 @@ class AADConditionalAccessPolicy : M365DSCResourceBase
             if ([String]::IsNullOrEmpty($this.InsiderRiskLevels) -eq $false)
             {
                 $conditions.Add('insiderRiskLevels', $($this.InsiderRiskLevels -join ','))
+            }
+
+            if ($this.AgentIdRiskLevels.Count -gt 0)
+            {
+                $conditions.Add('agentIdRiskLevels', ($this.AgentIdRiskLevels -join ','))
             }
 
             if ($this.ServicePrincipalRiskLevels -is [string[]] -and $this.ServicePrincipalRiskLevels.Count -gt 0)
